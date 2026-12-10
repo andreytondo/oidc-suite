@@ -33,9 +33,11 @@ final class TokenHandler implements Handler<RoutingContext> {
     private final ProviderRegistry providers;
     private final CodeExchange exchange;
     private final IdentityProviderManager identities;
+    private final AppJwt appJwt;
 
     TokenHandler(String rootPath, ProviderRegistry providers, CodeExchange exchange,
-            IdentityProviderManager identities) {
+            IdentityProviderManager identities, AppJwt appJwt) {
+        this.appJwt = appJwt;
         this.rootPath = rootPath;
         this.providers = providers;
         this.exchange = exchange;
@@ -105,14 +107,20 @@ final class TokenHandler implements Handler<RoutingContext> {
         }
     }
 
-    private static Void respond(RoutingContext context, SecurityIdentity identity, Tokens tokens) {
+    private Void respond(RoutingContext context, SecurityIdentity identity, Tokens tokens) {
         OidcSuiteUser user = OidcSuiteUser.from(identity).orElseThrow();
-        JsonObject response = new JsonObject().put("user", UserJson.of(user)).put("id_token", tokens.idToken());
-        if (tokens.accessToken() != null) {
-            response.put("access_token", tokens.accessToken());
-        }
-        if (tokens.expiresIn() != null) {
-            response.put("expires_in", tokens.expiresIn());
+        JsonObject response = new JsonObject().put("user", UserJson.of(user));
+        if (appJwt.enabled()) {
+            response.put("access_token", appJwt.issue(user)).put("token_type", "Bearer")
+                    .put("expires_in", appJwt.lifespanSeconds());
+        } else {
+            response.put("id_token", tokens.idToken());
+            if (tokens.accessToken() != null) {
+                response.put("access_token", tokens.accessToken());
+            }
+            if (tokens.expiresIn() != null) {
+                response.put("expires_in", tokens.expiresIn());
+            }
         }
         context.response().putHeader(HttpHeaders.CONTENT_TYPE, "application/json")
                 .putHeader(HttpHeaders.CACHE_CONTROL, "no-store").end(response.encode());

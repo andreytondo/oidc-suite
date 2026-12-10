@@ -31,10 +31,12 @@ public class OidcSuiteRoutes {
     private final ProviderRegistry providers;
     private final CodeExchange exchange;
     private final IdentityProviderManager identities;
+    private final AppJwt appJwt;
 
     @Inject
     OidcSuiteRoutes(OidcSuiteConfig config, ProviderRegistry providers, CodeExchange exchange,
-            IdentityProviderManager identities) {
+            IdentityProviderManager identities, AppJwt appJwt) {
+        this.appJwt = appJwt;
         this.config = config;
         this.providers = providers;
         this.exchange = exchange;
@@ -55,7 +57,7 @@ public class OidcSuiteRoutes {
         if (enabled(endpoints.token())) {
             router.post(root + "/:provider/token")
                     .handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
-                    .handler(new TokenHandler(root, providers, exchange, identities));
+                    .handler(new TokenHandler(root, providers, exchange, identities, appJwt));
         }
         if (enabled(endpoints.me())) {
             router.get(root + "/me").handler(this::me);

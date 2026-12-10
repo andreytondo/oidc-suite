@@ -17,6 +17,10 @@
             <artifactId>quarkus-oidc-deployment</artifactId>
         </dependency>
         <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt-build-deployment</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.github.andreytondo.oidcsuite</groupId>
             <artifactId>quarkus-oidc-suite-core</artifactId>
             <version>${project.version}</version>

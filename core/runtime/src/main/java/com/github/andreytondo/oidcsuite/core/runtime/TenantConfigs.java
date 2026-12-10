@@ -19,8 +19,11 @@ public class TenantConfigs {
 
     private final Map<String, OidcTenantConfig> byProvider = new LinkedHashMap<>();
 
+    private final OidcTenantConfig app;
+
     @Inject
-    TenantConfigs(ProviderRegistry providers, OidcSuiteConfig config) {
+    TenantConfigs(ProviderRegistry providers, OidcSuiteConfig config, AppJwt appJwt) {
+        this.app = appJwt.enabled() ? appJwt.tenant() : null;
         for (OidcSuiteProvider provider : providers.all()) {
             byProvider.put(provider.id(), TenantConfigFactory.create(provider, config.rootPath(), config.postLogoutRedirect()));
         }
@@ -28,6 +31,11 @@ public class TenantConfigs {
 
     Optional<OidcTenantConfig> find(String providerId) {
         return Optional.ofNullable(byProvider.get(providerId));
+    }
+
+    /** The tenant that verifies the application's own tokens; only meaningful when they are enabled. */
+    OidcTenantConfig app() {
+        return app;
     }
 
     Collection<OidcTenantConfig> all() {

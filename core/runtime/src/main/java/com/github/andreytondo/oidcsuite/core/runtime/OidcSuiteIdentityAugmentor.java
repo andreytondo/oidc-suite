@@ -31,18 +31,23 @@ public class OidcSuiteIdentityAugmentor implements SecurityIdentityAugmentor {
     private final List<OidcSuiteUserResolver> resolvers;
     private final OidcSuiteEvents events;
     private final UserCache cache;
+    private final AppJwt appJwt;
 
     @Inject
     OidcSuiteIdentityAugmentor(ProviderRegistry providers, @All List<OidcSuiteUserResolver> resolvers,
-            OidcSuiteEvents events, UserCache cache) {
+            OidcSuiteEvents events, UserCache cache, AppJwt appJwt) {
         this.providers = providers;
         this.resolvers = resolvers;
         this.events = events;
         this.cache = cache;
+        this.appJwt = appJwt;
     }
 
     @Override
     public Uni<SecurityIdentity> augment(SecurityIdentity identity, AuthenticationRequestContext context) {
+        if (AppJwt.TENANT_ID.equals(identity.getAttribute(OidcUtils.TENANT_ID_ATTRIBUTE))) {
+            return Uni.createFrom().item(withUser(identity, appJwt.toUser(identity)));
+        }
         return providerOf(identity)
                 .map(provider -> augment(provider, identity, context))
                 .orElseGet(() -> Uni.createFrom().item(identity));

@@ -133,6 +133,90 @@ endif::add-copy-button-to-env-var[]
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
 |`+++PT1M+++`
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-credential-mode]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-credential-mode[`+++quarkus.oidc-suite.credential.mode+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.credential.mode+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+`oidc-session` gives the provider's ID token back, so the application keeps trusting the provider; `app-jwt` gives a token signed by the application itself.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_CREDENTIAL_MODE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_CREDENTIAL_MODE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`oidc-session`, `app-jwt`
+|`+++oidc-session+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-issuer]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-issuer[`+++quarkus.oidc-suite.credential.app-jwt.issuer+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.credential.app-jwt.issuer+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The `iss` claim of the tokens the application issues.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_ISSUER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_ISSUER+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++oidc-suite+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-lifespan]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-lifespan[`+++quarkus.oidc-suite.credential.app-jwt.lifespan+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.credential.app-jwt.lifespan+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long an issued token is valid.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_LIFESPAN+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_LIFESPAN+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1H+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-sign-key-location]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-sign-key-location[`+++quarkus.oidc-suite.credential.app-jwt.sign-key-location+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.credential.app-jwt.sign-key-location+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Location of the RSA private key (PEM, PKCS++#++8) that signs the tokens. Its public half is derived to verify them. Without it a key is generated at startup, which invalidates every token on restart and is not shared between instances.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_SIGN_KEY_LOCATION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_SIGN_KEY_LOCATION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-providers-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-providers-enabled[`+++quarkus.oidc-suite.endpoints.providers.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.endpoints.providers.enabled+++[]

@@ -55,6 +55,11 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
+     * What the application hands to a signed-in single-page application.
+     */
+    Credential credential();
+
+    /**
      * The endpoints the suite serves under {@code root-path}.
      */
     Endpoints endpoints();
@@ -98,5 +103,49 @@ public interface OidcSuiteConfig {
          */
         @WithDefault("true")
         boolean enabled();
+    }
+
+    @ConfigGroup
+    interface Credential {
+
+        /**
+         * {@code oidc-session} gives the provider's ID token back, so the application keeps trusting the
+         * provider; {@code app-jwt} gives a token signed by the application itself.
+         */
+        @WithDefault("oidc-session")
+        Mode mode();
+
+        /**
+         * Settings of the application's own token, used when {@code mode} is {@code app-jwt}.
+         */
+        AppJwt appJwt();
+
+        enum Mode {
+            OIDC_SESSION,
+            APP_JWT
+        }
+    }
+
+    @ConfigGroup
+    interface AppJwt {
+
+        /**
+         * The {@code iss} claim of the tokens the application issues.
+         */
+        @WithDefault("oidc-suite")
+        String issuer();
+
+        /**
+         * How long an issued token is valid.
+         */
+        @WithDefault("PT1H")
+        Duration lifespan();
+
+        /**
+         * Location of the RSA private key (PEM, PKCS#8) that signs the tokens. Its public half is derived to
+         * verify them. Without it a key is generated at startup, which invalidates every token on restart and
+         * is not shared between instances.
+         */
+        Optional<String> signKeyLocation();
     }
 }
