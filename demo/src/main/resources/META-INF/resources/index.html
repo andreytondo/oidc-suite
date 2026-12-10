@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OIDC Suite – demonstração</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        h1 { margin-bottom: 0; }
+        section { margin-top: 2rem; }
+        button, .login { margin-right: .5rem; padding: .4rem .9rem; }
+        pre { background: #f4f4f4; padding: .75rem; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>OIDC Suite</h1>
+    <p>Em desenvolvimento, os provedores abaixo são simulados: escolha um usuário fictício na tela de login.</p>
+
+    <section>
+        <h2>Entrar</h2>
+        <div id="providers"></div>
+    </section>
+
+    <section>
+        <h2>Usuário</h2>
+        <pre id="user">Carregando…</pre>
+        <a id="logout" hidden>Sair</a>
+    </section>
+
+    <section>
+        <h2>API protegida</h2>
+        <button data-path="/api/hello">Olá</button>
+        <button data-path="/api/ouro">Área ouro (gov.br)</button>
+        <button data-path="/api/empresas">Empresas (gov.br)</button>
+        <pre id="result"></pre>
+        <img id="photo" alt="Foto do cidadão (gov.br)" hidden>
+    </section>
+
+    <script>
+        const show = (element, text) => { element.textContent = text; };
+
+        async function loadProviders() {
+            const providers = await (await fetch('/auth/providers')).json();
+            document.getElementById('providers').replaceChildren(...providers.map(provider => {
+                const link = document.createElement('a');
+                link.className = 'login';
+                link.href = `${provider.loginUrl}?redirect=/`;
+                link.textContent = `Entrar com ${provider.id}`;
+                return link;
+            }));
+        }
+
+        async function loadUser() {
+            const response = await fetch('/auth/me');
+            const logout = document.getElementById('logout');
+            if (!response.ok) {
+                show(document.getElementById('user'), 'Ninguém conectado.');
+                logout.hidden = true;
+                return;
+            }
+            const user = await response.json();
+            show(document.getElementById('user'), JSON.stringify(user, null, 2));
+            logout.href = `/auth/${user.provider}/logout`;
+            logout.hidden = false;
+        }
+
+        async function call(path) {
+            const response = await fetch(path, { redirect: 'manual', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            const text = response.type === 'opaqueredirect' ? 'É preciso entrar primeiro.' : await response.text();
+            show(document.getElementById('result'), `${response.status || 401} ${text}`);
+        }
+
+        document.querySelectorAll('button[data-path]').forEach(button =>
+            button.addEventListener('click', () => call(button.dataset.path)));
+
+        loadProviders();
+        loadUser().then(() => {
+            const photo = document.getElementById('photo');
+            photo.onload = () => { photo.hidden = false; };
+            photo.src = '/api/foto';
+        });
+    </script>
+</body>
+</html>
