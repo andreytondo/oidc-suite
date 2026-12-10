@@ -48,7 +48,7 @@ quarkus.oidc-suite.credential.app-jwt.lifespan=PT30M
 
 A chave pública é derivada da privada, então só um arquivo é necessário.
 
-WARNING: Sem `sign-key-location`, a suíte gera uma chave a cada inicialização e avisa no log. Os tokens deixam de valer quando a aplicação reinicia e não são aceitos por outras instâncias. Isso serve para desenvolvimento, não para produção.
+IMPORTANT: Em produção, `app-jwt` sem `sign-key-location` impede a aplicação de subir. Em modo `dev` e `test`, a suíte gera uma chave a cada inicialização e avisa no log: os tokens deixam de valer quando a aplicação reinicia e não são aceitos por outras instâncias.
 
 == Trocando a chave
 

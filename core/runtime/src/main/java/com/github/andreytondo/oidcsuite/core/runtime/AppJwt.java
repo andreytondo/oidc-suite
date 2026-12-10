@@ -12,6 +12,7 @@ import java.security.spec.RSAPublicKeySpec;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -25,6 +26,8 @@ import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
 
 import io.quarkus.oidc.OidcTenantConfig;
 import io.quarkus.oidc.runtime.OidcTenantConfig.ApplicationType;
+import io.quarkus.runtime.LaunchMode;
+import io.quarkus.runtime.configuration.ConfigurationException;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.jwt.build.Jwt;
 import io.smallrye.jwt.build.JwtClaimsBuilder;
@@ -115,9 +118,22 @@ public class AppJwt {
                 attributes == null ? Map.of() : new JsonObject(attributes.toString()).getMap());
     }
 
+    /**
+     * A key generated at startup invalidates every token on restart and is not shared between instances, so
+     * outside development and tests the application must be told which key to use.
+     */
+    static void requireKeyInProduction(LaunchMode mode, Optional<String> signKeyLocation) {
+        if (mode == LaunchMode.NORMAL && signKeyLocation.isEmpty()) {
+            throw new ConfigurationException(
+                    "quarkus.oidc-suite.credential.app-jwt.sign-key-location is required when credential.mode is "
+                            + "app-jwt, because a generated key would not survive a restart or be shared between instances");
+        }
+    }
+
     private static KeyPair loadKeys(OidcSuiteConfig.AppJwt config) {
         try {
             if (config.signKeyLocation().isEmpty()) {
+                requireKeyInProduction(LaunchMode.current(), config.signKeyLocation());
                 LOG.warn("No quarkus.oidc-suite.credential.app-jwt.sign-key-location: using a key generated at "
                         + "startup, so issued tokens stop working on restart and across instances");
                 KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");

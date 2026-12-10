@@ -21,8 +21,8 @@ include::./includes/attributes.adoc[]
 | `POST /auth/<provedor>/token` recusa o ID token do Google
 | Audiência diferente do `client-id`, ou token expirado. O token do Google vale cerca de uma hora.
 
-| Tokens `app-jwt` deixam de valer depois de reiniciar ou em outra instância
-| Falta `credential.app-jwt.sign-key-location`; a chave foi gerada na inicialização. Veja xref:credenciais.adoc[Credenciais].
+| A aplicação não sobe em produção pedindo `credential.app-jwt.sign-key-location`, ou os tokens `app-jwt` deixam de valer em `dev` depois de reiniciar
+| Falta `credential.app-jwt.sign-key-location`. Em produção ela é obrigatória; em `dev` a chave é gerada na inicialização. Veja xref:credenciais.adoc[Credenciais].
 
 | Login do gov.br expira em um minuto
 | O ID token do gov.br vale 60 segundos e não há refresh token. Use `credential.mode=app-jwt` para a SPA.

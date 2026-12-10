@@ -103,7 +103,7 @@ quarkus.oidc-suite.credential.app-jwt.sign-key-location=META-INF/resources/app-p
 quarkus.oidc-suite.credential.app-jwt.lifespan=PT1H
 ----
 
-A resposta passa a ser `{user, access_token, token_type: "Bearer", expires_in}`. O token carrega o usuário já resolvido (roles e atributos), então os resolvers rodam uma vez, na emissão. A chave é uma RSA privada em PEM (PKCS#8); a pública é derivada dela. Sem `sign-key-location`, uma chave é gerada na inicialização, o que invalida os tokens a cada reinício e entre instâncias, e a suíte avisa no log.
+A resposta passa a ser `{user, access_token, token_type: "Bearer", expires_in}`. O token carrega o usuário já resolvido (roles e atributos), então os resolvers rodam uma vez, na emissão. A chave é uma RSA privada em PEM (PKCS#8); a pública é derivada dela. Em produção, `sign-key-location` é obrigatório. Em `dev` e `test`, sem ele uma chave é gerada na inicialização, o que invalida os tokens a cada reinício e entre instâncias, e a suíte avisa no log.
 
 == Cache do usuário
 
