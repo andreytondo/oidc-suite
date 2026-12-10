@@ -55,6 +55,12 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
+     * How many users the cache holds. When it is full, the one used least recently is dropped.
+     */
+    @WithDefault("10000")
+    int userCacheMaxEntries();
+
+    /**
      * How the suite talks to a provider when it trades an authorization code for tokens.
      */
     Exchange exchange();
