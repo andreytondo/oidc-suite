@@ -34,6 +34,54 @@ quarkus.oidc-suite.providers.govbr.client-secret=${GOVBR_CLIENT_SECRET}
 - Pontos de extensão: resolvers de usuário, eventos CDI e provedores próprios.
 - Dev Services (provedor falso) e card no Dev UI.
 
+## Instalação
+
+Os artefatos são publicados no GitHub Packages. O GitHub exige autenticação mesmo para pacotes públicos: crie um _personal access token_ com o escopo `read:packages` e declare-o no `~/.m2/settings.xml`:
+
+```xml
+<settings>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>SEU_USUARIO</username>
+      <password>SEU_TOKEN</password>
+    </server>
+  </servers>
+</settings>
+```
+
+No `pom.xml` da aplicação, adicione o repositório e o BOM, e depois as extensões que usar:
+
+```xml
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/andreytondo/oidc-suite</url>
+  </repository>
+</repositories>
+
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>com.github.andreytondo.oidcsuite</groupId>
+      <artifactId>quarkus-oidc-suite-bom</artifactId>
+      <version>0.1.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<dependencies>
+  <dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-google</artifactId>
+  </dependency>
+</dependencies>
+```
+
+As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/): enquanto a versão principal for `0`, a API pode mudar entre versões menores.
+
 ## Demonstração
 
 ```bash

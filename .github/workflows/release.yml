@@ -1,16 +1,17 @@
 name: Release
 
-# Publishes the artifacts to Maven Central when a version tag (for example v1.0.0) is pushed.
-# Needs the secrets CENTRAL_USERNAME and CENTRAL_PASSWORD (a Central Portal user token),
-# GPG_PRIVATE_KEY (armored) and GPG_PASSPHRASE.
+# Publishes the artifacts to GitHub Packages and creates the GitHub release
+# when a semantic version tag (for example v0.1.0 or v1.0.0-rc.1) is pushed.
+# Needs no extra secrets: the workflow token is enough.
 
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   release:
@@ -25,22 +26,23 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          server-id: central
-          server-username: CENTRAL_USERNAME
-          server-password: CENTRAL_PASSWORD
-          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
 
       - name: Set the version from the tag
         run: mvn -B versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
 
-      - name: Build, test, sign and publish
-        run: mvn -B -Ppublish -DperformRelease=true deploy
+      - name: Build, test and publish to GitHub Packages
+        run: mvn -B deploy
         env:
-          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
-          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create the GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          flags=""
+          case "$GITHUB_REF_NAME" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --generate-notes $flags
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -35,6 +35,13 @@
         <developerConnection>scm:git:git@github.com:andreytondo/oidc-suite.git</developerConnection>
         <url>https://github.com/andreytondo/oidc-suite</url>
     </scm>
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/andreytondo/oidc-suite</url>
+        </repository>
+    </distributionManagement>
 
     <modules>
         <module>bom</module>
