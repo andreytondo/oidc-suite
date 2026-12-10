@@ -1,6 +1,7 @@
 package com.github.andreytondo.oidcsuite.core.deployment;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,10 +42,15 @@ class DevServicesProcessor {
                 .description("Fake identity provider for '" + provider.id() + "'")
                 .serviceName("oidc-suite-mock-" + provider.id())
                 .startable(() -> new MockIdpService(provider))
-                .configProvider(mock -> Map.of(
-                        provider.property("auth-server-url"), mock.issuer(),
-                        provider.property("client-id"), mock.config().clientId(),
-                        provider.property("client-secret"), mock.config().clientSecret()))
+                .configProvider(mock -> properties(provider, mock))
                 .build();
+    }
+
+    private static Map<String, String> properties(ConfiguredProviders.Provider provider, MockIdpService mock) {
+        Map<String, String> properties = new HashMap<>(provider.extraProperties().apply(mock.issuer()));
+        properties.put(provider.property("auth-server-url"), mock.issuer());
+        properties.put(provider.property("client-id"), mock.config().clientId());
+        properties.put(provider.property("client-secret"), mock.config().clientSecret());
+        return properties;
     }
 }

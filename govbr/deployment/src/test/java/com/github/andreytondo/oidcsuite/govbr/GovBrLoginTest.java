@@ -21,7 +21,8 @@ class GovBrLoginTest {
     static final QuarkusExtensionTest TEST = new QuarkusExtensionTest()
             .withApplicationRoot(jar -> jar.addClasses(ProtectedResource.class, Browser.class))
             .overrideConfigKey("quarkus.oidc-suite.default-provider", "govbr")
-            .overrideConfigKey("quarkus.oidc-suite.govbr.enabled", "true");
+            .overrideConfigKey("quarkus.oidc-suite.govbr.enabled", "true")
+            .overrideConfigKey("quarkus.oidc-suite.govbr.companies.enabled", "true");
 
     @Test
     void citizenIsIdentifiedByCpfWithLevelAndSeals() {
@@ -40,6 +41,22 @@ class GovBrLoginTest {
 
         assertTrue(response.body().contains("roles=[govbr:nivel:bronze, govbr:nivel:ouro, govbr:nivel:prata]"),
                 response.body());
+    }
+
+    @Test
+    void photoIsFetchedWithTheCitizensAccessToken() {
+        HttpResponse<String> response = new Browser().signIn("/citizen/photo", MARIA);
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().startsWith("photo bytes="), response.body());
+    }
+
+    @Test
+    void companiesAreFetchedWhenTheScopeIsRequested() {
+        HttpResponse<String> response = new Browser().signIn("/citizen/companies", MARIA);
+
+        assertEquals(200, response.statusCode());
+        assertEquals("[12345678000195:Empresa Ouro Ltda]", response.body());
     }
 
     @Test

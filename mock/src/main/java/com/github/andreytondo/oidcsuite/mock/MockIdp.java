@@ -52,6 +52,11 @@ public final class MockIdp {
         router.get(Paths.JWKS).handler(new JwksHandler(context));
         router.get(Paths.USERINFO).handler(new UserInfoHandler(context));
         router.route(Paths.LOGOUT).handler(new LogoutHandler());
+        if (context.config().profile() == MockProfile.GOVBR) {
+            GovBrApiHandlers govBr = new GovBrApiHandlers(context);
+            router.get(Paths.PICTURE).handler(govBr::picture);
+            router.get(Paths.COMPANIES).handler(govBr::companies);
+        }
         return router;
     }
 }

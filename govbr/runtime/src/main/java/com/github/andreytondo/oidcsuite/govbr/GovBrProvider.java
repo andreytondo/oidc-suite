@@ -57,7 +57,12 @@ public class GovBrProvider implements OidcSuiteProvider {
 
     @Override
     public List<String> defaultScopes() {
-        return List.of("openid", "email", "profile", "govbr_confiabilidades", "govbr_confiabilidades_idtoken");
+        List<String> scopes = new ArrayList<>(
+                List.of("openid", "email", "profile", "govbr_confiabilidades", "govbr_confiabilidades_idtoken"));
+        if (config.companies().enabled()) {
+            scopes.add("govbr_empresa");
+        }
+        return scopes;
     }
 
     @Override

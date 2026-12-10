@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -16,7 +17,8 @@ final class ConfiguredProviders {
 
     private static final String GENERIC_PREFIX = "quarkus.oidc-suite.providers.";
 
-    record Provider(String id, String configPrefix, MockProfile profile, boolean needsDevService) {
+    record Provider(String id, String configPrefix, MockProfile profile, boolean needsDevService,
+            Function<String, Map<String, String>> extraProperties) {
 
         String property(String name) {
             return configPrefix + "." + name;
@@ -30,19 +32,21 @@ final class ConfiguredProviders {
         Config config = ConfigProvider.getConfig();
         Map<String, Provider> providers = new LinkedHashMap<>();
         dedicated.forEach(item -> providers.put(item.id(),
-                provider(config, item.id(), item.configPrefix(), item.profile())));
+                provider(config, item.id(), item.configPrefix(), item.profile(), item.extraProperties())));
         for (String id : genericIds(config)) {
             providers.putIfAbsent(id,
-                    provider(config, id, GENERIC_PREFIX + id, id.equals("govbr") ? MockProfile.GOVBR : MockProfile.GOOGLE));
+                    provider(config, id, GENERIC_PREFIX + id, id.equals("govbr") ? MockProfile.GOVBR : MockProfile.GOOGLE,
+                            issuer -> Map.of()));
         }
         return providers;
     }
 
-    private static Provider provider(Config config, String id, String prefix, MockProfile profile) {
+    private static Provider provider(Config config, String id, String prefix, MockProfile profile,
+            Function<String, Map<String, String>> extraProperties) {
         boolean hasEndpoint = config.getOptionalValue(prefix + ".client-id", String.class).isPresent()
                 || config.getOptionalValue(prefix + ".auth-server-url", String.class).isPresent();
         boolean enabled = config.getOptionalValue(prefix + ".enabled", Boolean.class).orElse(true);
-        return new Provider(id, prefix, profile, enabled && !hasEndpoint);
+        return new Provider(id, prefix, profile, enabled && !hasEndpoint, extraProperties);
     }
 
     private static Set<String> genericIds(Config config) {

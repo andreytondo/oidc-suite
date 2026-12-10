@@ -8,6 +8,8 @@ final class Paths {
     static final String JWKS = "/jwks";
     static final String USERINFO = "/userinfo";
     static final String LOGOUT = "/logout";
+    static final String PICTURE = "/userinfo/picture";
+    static final String COMPANIES = "/empresas/v2/empresas";
 
     private Paths() {
     }

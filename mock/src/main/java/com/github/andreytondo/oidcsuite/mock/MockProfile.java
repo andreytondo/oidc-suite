@@ -29,7 +29,8 @@ public enum MockProfile {
             return List.of(
                     MockUser.of("12345678909", "Maria Ouro", "maria.ouro@example.com")
                             .withClaim("phone_number", "+5561999990001")
-                            .withClaim("reliability_info", reliability("gold", "601", "626", "901")),
+                            .withClaim("reliability_info", reliability("gold", "601", "626", "901"))
+                            .withCompany("12345678000195", "Empresa Ouro Ltda"),
                     MockUser.of("52998224725", "João Bronze", "joao.bronze@example.com")
                             .withClaim("phone_number", "+5561999990002")
                             .withClaim("reliability_info", reliability("bronze", "101")));
