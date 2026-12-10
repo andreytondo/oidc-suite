@@ -79,6 +79,37 @@ O `@Tenant` estático do `quarkus-oidc` não escolhe provedores da suíte; eles 
 
 `OidcSuiteUser` é o mesmo para todos os provedores: `provider`, `subject`, `name`, `email`, `emailVerified`, `picture`, `roles` e `attributes`, onde ficam os dados específicos do provedor (por exemplo, o CPF no gov.br).
 
+== Onde fica cada opção
+
+As configurações ficam em três lugares. O que é comum a todos os provedores tem um só endereço; o que é próprio de uma extensão fica no prefixo dela.
+
+[cols="3,3,2"]
+|===
+| Opção | Prefixo | Documentada em
+
+| `root-path`, `default-provider`, redirecionamentos, `user-cache-ttl`, `credential.*`, `endpoints.*`
+| `quarkus.oidc-suite.*`
+| xref:index.adoc#extension-configuration-reference[Core]
+
+| `auth-server-url`, `client-id`, `client-secret`, `scopes`, `pkce`, `extra-params`, `roles-claim` de **qualquer** provedor, inclusive Google e gov.br
+| `quarkus.oidc-suite.providers.<provedor>.*`
+| xref:index.adoc#extension-configuration-reference[Core]
+
+| `dev-services.enabled`, `dev-services.token-lifetime`
+| `quarkus.oidc-suite.dev-services.*`
+| xref:index.adoc#extension-configuration-reference[Core]
+
+| `hosted-domains`, `offline-access`
+| `quarkus.oidc-suite.google.*`
+| xref:quarkus-oidc-suite-google::index.adoc#extension-configuration-reference[Google]
+
+| `environment`, `minimum-level`, `api-url`, `companies.enabled`
+| `quarkus.oidc-suite.govbr.*`
+| xref:quarkus-oidc-suite-govbr::index.adoc#extension-configuration-reference[gov.br]
+|===
+
+Por exemplo, para o gov.br o `client-id` é `quarkus.oidc-suite.providers.govbr.client-id`, e o nível mínimo é `quarkus.oidc-suite.govbr.minimum-level`.
+
 [[extension-configuration-reference]]
 == Referência de configuração
 
