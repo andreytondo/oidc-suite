@@ -28,7 +28,7 @@ class GovbrProcessor {
 
     @BuildStep
     DevProviderBuildItem devProvider() {
-        return new DevProviderBuildItem(GovBrProvider.ID, "quarkus.oidc-suite.govbr", MockProfile.GOVBR,
+        return new DevProviderBuildItem(GovBrProvider.ID, "quarkus.oidc-suite.providers.govbr", MockProfile.GOVBR,
                 issuer -> Map.of("quarkus.oidc-suite.govbr.api-url", issuer));
     }
 }

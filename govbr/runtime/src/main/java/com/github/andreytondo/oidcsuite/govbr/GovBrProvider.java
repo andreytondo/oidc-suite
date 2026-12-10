@@ -13,6 +13,7 @@ import jakarta.inject.Inject;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import com.github.andreytondo.oidcsuite.core.LoginDeniedException;
+import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
 import com.github.andreytondo.oidcsuite.core.ProviderConfig;
@@ -34,10 +35,12 @@ public class GovBrProvider implements OidcSuiteProvider {
     private static final String LEVEL_ATTRIBUTE = "level";
 
     private final GovBrConfig config;
+    private final ProviderConfig common;
 
     @Inject
-    GovBrProvider(GovBrConfig config) {
+    GovBrProvider(GovBrConfig config, OidcSuiteConfig suite) {
         this.config = config;
+        this.common = suite.providers().getOrDefault(ID, ProviderConfig.unconfigured());
     }
 
     @Override
@@ -47,12 +50,18 @@ public class GovBrProvider implements OidcSuiteProvider {
 
     @Override
     public ProviderConfig config() {
-        return config;
+        return common;
     }
 
     @Override
     public Optional<String> defaultAuthServerUrl() {
         return Optional.of(config.environment().authServerUrl());
+    }
+
+    /** The base URL of gov.br's single sign-on, without a trailing slash. */
+    public String authServerUrl() {
+        String url = common.authServerUrl().orElseGet(config.environment()::authServerUrl);
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
     @Override
@@ -67,9 +76,8 @@ public class GovBrProvider implements OidcSuiteProvider {
 
     @Override
     public Set<String> issuers() {
-        String url = config.authServerUrl().orElseGet(config.environment()::authServerUrl);
-        String bare = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
-        return Set.of(bare, bare + "/");
+        String url = authServerUrl();
+        return Set.of(url, url + "/");
     }
 
     @Override

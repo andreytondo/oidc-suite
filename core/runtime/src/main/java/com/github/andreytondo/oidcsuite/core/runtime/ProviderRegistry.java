@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -30,8 +32,13 @@ public class ProviderRegistry {
     }
 
     ProviderRegistry(List<OidcSuiteProvider> dedicated, Map<String, ProviderConfig> generic) {
+        Set<String> claimed = dedicated.stream().map(OidcSuiteProvider::id).collect(Collectors.toSet());
         dedicated.forEach(this::register);
-        generic.forEach((id, config) -> register(new GenericOidcProvider(id, config)));
+        generic.forEach((id, config) -> {
+            if (!claimed.contains(id)) {
+                register(new GenericOidcProvider(id, config));
+            }
+        });
     }
 
     void validateOnStartup(@Observes StartupEvent event) {

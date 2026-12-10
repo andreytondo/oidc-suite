@@ -35,11 +35,20 @@ class ProviderRegistryTest {
     }
 
     @Test
-    void rejectsAnIdUsedByADedicatedAndAGenericProvider() {
-        List<OidcSuiteProvider> dedicated = List.of(new DedicatedProvider("keycloak", COMPLETE));
-        Map<String, ProviderConfig> generic = Map.of("keycloak", COMPLETE);
+    void rejectsTwoDedicatedProvidersWithTheSameId() {
+        List<OidcSuiteProvider> dedicated = List.of(new DedicatedProvider("keycloak", COMPLETE),
+                new DedicatedProvider("keycloak", COMPLETE));
 
-        assertThrows(ConfigurationException.class, () -> new ProviderRegistry(dedicated, generic));
+        assertThrows(ConfigurationException.class, () -> new ProviderRegistry(dedicated, Map.of()));
+    }
+
+    @Test
+    void aConfigurationEntryOfADedicatedProviderDoesNotCreateAGenericOne() {
+        DedicatedProvider dedicated = new DedicatedProvider("keycloak", COMPLETE);
+
+        ProviderRegistry registry = new ProviderRegistry(List.of(dedicated), Map.of("keycloak", COMPLETE));
+
+        assertEquals(List.of(dedicated), List.copyOf(registry.all()));
     }
 
     @Test

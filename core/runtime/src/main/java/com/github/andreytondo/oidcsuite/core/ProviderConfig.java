@@ -8,9 +8,17 @@ import io.quarkus.runtime.annotations.ConfigDocMapKey;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.smallrye.config.WithDefault;
 
-/** Settings every provider shares; dedicated provider extensions extend it with their own options. */
+/**
+ * Settings every provider shares, configured under {@code quarkus.oidc-suite.providers.<id>}. A provider
+ * extension reads its entry from there and adds its own options under its own prefix.
+ */
 @ConfigGroup
 public interface ProviderConfig {
+
+    /** The settings of a provider that is not mentioned in the configuration. */
+    static ProviderConfig unconfigured() {
+        return UnconfiguredProviderConfig.INSTANCE;
+    }
 
     /**
      * Whether the provider takes part in the suite.

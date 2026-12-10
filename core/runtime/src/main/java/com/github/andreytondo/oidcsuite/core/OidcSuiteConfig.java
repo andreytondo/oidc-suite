@@ -65,7 +65,8 @@ public interface OidcSuiteConfig {
     Endpoints endpoints();
 
     /**
-     * Providers configured by properties only, for identity providers without a dedicated extension.
+     * The identity providers, by id. Providers without a dedicated extension exist only here; the ones with
+     * an extension, such as {@code govbr}, read their common settings from here too.
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();

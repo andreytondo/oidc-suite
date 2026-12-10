@@ -21,7 +21,7 @@ class GovBrLoginTest {
     static final QuarkusExtensionTest TEST = new QuarkusExtensionTest()
             .withApplicationRoot(jar -> jar.addClasses(ProtectedResource.class, Browser.class))
             .overrideConfigKey("quarkus.oidc-suite.default-provider", "govbr")
-            .overrideConfigKey("quarkus.oidc-suite.govbr.enabled", "true")
+            .overrideConfigKey("quarkus.oidc-suite.providers.govbr.enabled", "true")
             .overrideConfigKey("quarkus.oidc-suite.govbr.companies.enabled", "true");
 
     @Test

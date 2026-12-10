@@ -2,21 +2,23 @@ package com.github.andreytondo.oidcsuite.govbr;
 
 import java.util.Optional;
 
-import com.github.andreytondo.oidcsuite.core.ProviderConfig;
-
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 
-/** Login com gov.br (Login Único). */
+/**
+ * Options specific to gov.br. The settings every provider has, such as {@code client-id}, go under
+ * {@code quarkus.oidc-suite.providers.govbr}.
+ */
 @ConfigMapping(prefix = "quarkus.oidc-suite.govbr")
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
-public interface GovBrConfig extends ProviderConfig {
+public interface GovBrConfig {
 
     /**
-     * Which gov.br environment the application is registered in. Ignored when {@code auth-server-url} is set.
+     * Which gov.br environment the application is registered in. Ignored when
+     * {@code quarkus.oidc-suite.providers.govbr.auth-server-url} is set.
      */
     @WithDefault("staging")
     Environment environment();

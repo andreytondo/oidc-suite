@@ -27,18 +27,20 @@ public class GovBrApi {
     private static final String DATA_URI_SEPARATOR = "base64,";
 
     private final GovBrConfig config;
+    private final GovBrProvider provider;
     private final WebClient client;
 
     @Inject
-    GovBrApi(GovBrConfig config, Vertx vertx) {
+    GovBrApi(GovBrConfig config, GovBrProvider provider, Vertx vertx) {
         this.config = config;
+        this.provider = provider;
         this.client = WebClient.create(vertx);
     }
 
     /** The citizen's photo, decoded. */
     public Uni<byte[]> photo(SecurityIdentity identity) {
         return accessToken(identity)
-                .chain(token -> get(authServerUrl() + "/userinfo/picture", token))
+                .chain(token -> get(provider.authServerUrl() + "/userinfo/picture", token))
                 .map(response -> decode(response.bodyAsString()));
     }
 
@@ -72,10 +74,6 @@ public class GovBrApi {
                         throw new IllegalStateException("gov.br answered " + response.statusCode() + " for " + url);
                     }
                 });
-    }
-
-    private String authServerUrl() {
-        return withoutTrailingSlash(config.authServerUrl().orElseGet(config.environment()::authServerUrl));
     }
 
     private String apiUrl() {
