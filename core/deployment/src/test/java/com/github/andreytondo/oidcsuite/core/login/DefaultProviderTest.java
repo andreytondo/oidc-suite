@@ -21,6 +21,7 @@ class DefaultProviderTest {
             .withApplicationRoot(jar -> jar.addClasses(ProtectedResource.class, OwnResource.class, TestIdp.class,
                     Browser.class, Spa.class, ForgedToken.class))
             .overrideConfigKey("quarkus.oidc.devservices.enabled", "false")
+            .overrideConfigKey("quarkus.keycloak.devservices.enabled", "false")
             .overrideConfigKey("quarkus.oidc.application-type", "service")
             .overrideConfigKey("quarkus.oidc.public-key", ForgedToken.publicKey())
             .overrideConfigKey("quarkus.oidc.token.issuer", CoexistenceTest.OWN_ISSUER)
