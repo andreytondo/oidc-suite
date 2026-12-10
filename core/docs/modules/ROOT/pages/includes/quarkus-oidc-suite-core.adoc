@@ -7,6 +7,27 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
+a|icon:lock[title=Fixed at build time] [[quarkus-oidc-suite-core_quarkus-oidc-suite-dev-services-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-dev-services-enabled[`+++quarkus.oidc-suite.dev-services.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.dev-services.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the fake identity provider is started.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_DEV_SERVICES_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_DEV_SERVICES_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-root-path]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-root-path[`+++quarkus.oidc-suite.root-path+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.root-path+++[]
