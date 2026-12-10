@@ -72,6 +72,12 @@ O login passa a enviar `access_type=offline` e `prompt=consent`, o Google emite 
 
 Sem `client-id`, em modo `dev` e `test`, a extensão usa um Google falso, com um usuário de Workspace (`example.com`) e um pessoal.
 
+== Solução de problemas
+
+* *Login recusado para conta pessoal:* `hosted-domains` está configurado. Contas sem a _claim_ `hd` são recusadas por desenho.
+* *Sem refresh token:* o Google só o emite no primeiro consentimento. Com `offline-access=true` a suíte força `prompt=consent`; se ainda assim não vier, revogue o acesso da aplicação na conta Google e entre de novo.
+* *ID token recusado em `/auth/google/token`:* confira se o `client-id` da aplicação é o mesmo usado pelo Google Identity Services no navegador.
+
 [[extension-configuration-reference]]
 == Referência de configuração
 

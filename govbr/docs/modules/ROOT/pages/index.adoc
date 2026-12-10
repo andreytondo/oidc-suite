@@ -89,6 +89,13 @@ O ID token do gov.br vale 60 segundos e o Login Único não informa refresh toke
 
 Sem `client-id`, em modo `dev` e `test`, a extensão usa um gov.br falso com os usuários "Maria Ouro" (CPF 12345678909, nível ouro, uma empresa) e "João Bronze" (CPF 52998224725, nível bronze).
 
+== Solução de problemas
+
+* *Login recusado por nível:* `minimum-level` está acima do nível da conta. O cidadão eleva a conta no próprio aplicativo gov.br.
+* *Nível ou selos ausentes:* o escopo `govbr_confiabilidades_idtoken` precisa estar habilitado para a sua aplicação no Login Único.
+* *Foto e empresas indisponíveis:* só funcionam na sessão do `quarkus-oidc`, não com `app-jwt` nem em `POST /auth/govbr/token`.
+* *Homologação:* `environment=staging` (padrão) aponta para o ambiente de homologação; use `production` apenas com credenciais de produção.
+
 [[extension-configuration-reference]]
 == Referência de configuração
 

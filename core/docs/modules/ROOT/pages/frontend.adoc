@@ -1,0 +1,67 @@
+= Integrando um frontend
+
+include::./includes/attributes.adoc[]
+
+Há três jeitos de conectar uma SPA. Escolha pelo que você precisa guardar no navegador.
+
+[cols="2,3,3"]
+|===
+| Abordagem | Navegador guarda | Use quando
+
+| BFF (cookie de sessão)
+| Só o cookie, inacessível ao JavaScript.
+| A SPA é servida pela mesma aplicação, ou por um domínio do mesmo site. É a opção mais segura.
+
+| `code` entregue ao backend
+| Um token (ID token ou `app-jwt`).
+| A SPA e a API ficam em origens diferentes, ou há app móvel.
+
+| Bearer direto do provedor
+| O token do provedor.
+| A SPA já usa um SDK do provedor, e a API só valida o token.
+|===
+
+== BFF
+
+[source,javascript]
+----
+const provedores = await (await fetch('/auth/providers')).json();
+// [{ id: 'govbr', loginUrl: '/auth/govbr/login' }, ...]
+
+async function usuario() {
+  const resposta = await fetch('/auth/me', { credentials: 'include' });
+  return resposta.ok ? resposta.json() : null;   // 401 sem sessão
+}
+
+function entrar(provedor) {
+  window.location = `${provedor.loginUrl}?redirect=${encodeURIComponent('/')}`;
+}
+----
+
+`/auth/me` responde 401 em vez de redirecionar, para não quebrar chamadas `fetch`.
+
+== `code` entregue ao backend
+
+A SPA conduz o _authorization code_ com PKCE e envia o resultado ao backend, que guarda o segredo do cliente:
+
+[source,javascript]
+----
+// 1. gerar o verifier e o challenge (S256), guardar o verifier e redirecionar ao provedor
+// 2. na volta, com ?code=...:
+const resposta = await fetch('/auth/govbr/token', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    code: parametros.get('code'),
+    code_verifier: sessionStorage.getItem('verifier'),
+    redirect_uri: location.origin + '/callback'
+  })
+});
+const { user, access_token, id_token } = await resposta.json();
+----
+
+O `redirect_uri` precisa ser o mesmo usado no pedido de autorização e estar cadastrado no provedor. Com `credential.mode=app-jwt` a resposta traz `access_token`; no modo padrão, `id_token`. Veja xref:credenciais.adoc[Credenciais].
+
+== CORS
+
+Quando a SPA e a API estão em origens diferentes, habilite o CORS do Quarkus (`quarkus.http.cors.enabled=true` e `quarkus.http.cors.origins`). A suíte não altera essa configuração.

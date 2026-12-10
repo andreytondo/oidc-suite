@@ -1,0 +1,35 @@
+= Solução de problemas
+
+include::./includes/attributes.adoc[]
+
+[cols="2,3"]
+|===
+| Sintoma | Causa provável e solução
+
+| A aplicação não sobe em produção, citando um `client-id` ausente
+| O provedor está habilitado sem credenciais. Em `dev` e `test` o provedor falso cobre isso; em produção informe `client-id` e `client-secret`, ou desabilite com `providers.<id>.enabled=false`.
+
+| `redirect_uri_mismatch` (ou equivalente) no provedor
+| A URI de retorno cadastrada difere de `<aplicação>/auth/<provedor>/callback`. Atrás de proxy, configure `quarkus.http.proxy.proxy-address-forwarding=true` para a aplicação montar a URL com o esquema e o host públicos.
+
+| Depois de entrar, o navegador volta para `/` e não para `redirect`
+| O destino foi recusado. Use um caminho relativo ou adicione a origem a `allowed-redirect-origins`.
+
+| `GET /auth/me` responde 401
+| Não há sessão. Confira se o cookie está sendo enviado (`credentials: 'include'` no `fetch`) e se a SPA e a API compartilham o mesmo site.
+
+| `POST /auth/<provedor>/token` recusa o ID token do Google
+| Audiência diferente do `client-id`, ou token expirado. O token do Google vale cerca de uma hora.
+
+| Tokens `app-jwt` deixam de valer depois de reiniciar ou em outra instância
+| Falta `credential.app-jwt.sign-key-location`; a chave foi gerada na inicialização. Veja xref:credenciais.adoc[Credenciais].
+
+| Login do gov.br expira em um minuto
+| O ID token do gov.br vale 60 segundos e não há refresh token. Use `credential.mode=app-jwt` para a SPA.
+
+| Um provedor falso aparece em produção
+| Os Dev Services só atuam em `dev` e `test`, e só para provedores sem `client-id` e `auth-server-url`.
+
+| O provedor escolhido não é o esperado
+| Confira a ordem de seleção (caminho, sessão, `iss` do Bearer, `default-provider`) em xref:index.adoc[Início].
+|===

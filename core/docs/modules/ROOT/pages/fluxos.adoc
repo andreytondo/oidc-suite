@@ -34,6 +34,24 @@ O navegador vai para `/auth/<provedor>/login`. O `quarkus-oidc` conduz o fluxo _
 
 O parâmetro `redirect` só aceita caminhos da própria aplicação ou origens listadas em `quarkus.oidc-suite.allowed-redirect-origins`. Qualquer outro valor é ignorado, e o navegador vai para `post-login-redirect`. Isso impede _open redirect_.
 
+.Fluxo 1 e 2
+....
+Navegador            Aplicação (suíte)              Provedor
+    | GET /auth/x/login      |                          |
+    |----------------------->|                          |
+    |   302 authorize (PKCE) |                          |
+    |<-----------------------|                          |
+    |-------------------------------------------------->|
+    |            login e consentimento                  |
+    |   302 /auth/x/callback?code=...                   |
+    |<--------------------------------------------------|
+    | GET callback           |  troca code (segredo)    |
+    |----------------------->|------------------------->|
+    |                        |<-------------------------|
+    |  302 redirect + cookie |                          |
+    |<-----------------------|                          |
+....
+
 == 2. SPA com o servidor fazendo o papel de BFF
 
 A SPA só navega para `/auth/<provedor>/login?redirect=/` e usa a sessão em cookie nas chamadas seguintes, com `GET /auth/me` para saber quem está conectado. Nenhum token chega ao JavaScript.
@@ -61,6 +79,18 @@ O backend troca o `code` no provedor com o segredo do cliente, que nunca vai ao 
 ----
 
 O ID token só é aceito se a audiência for o `client-id` do provedor.
+
+.Fluxo 4
+....
+SPA                  Aplicação (suíte)              Provedor
+ | code + verifier       |                              |
+ | POST /auth/x/token    |  troca code (segredo)        |
+ |---------------------->|----------------------------->|
+ |                       |<-----------------------------|
+ |                       | valida ID token, resolvers   |
+ | {user, credencial}    |                              |
+ |<----------------------|                              |
+....
 
 == Credencial entregue à SPA
 
