@@ -61,6 +61,11 @@ public interface OidcSuiteConfig {
     int userCacheMaxEntries();
 
     /**
+     * The session cookie of the providers' login. It is always {@code HttpOnly}.
+     */
+    SessionCookie sessionCookie();
+
+    /**
      * How the suite talks to a provider when it trades an authorization code for tokens.
      */
     Exchange exchange();
@@ -81,6 +86,31 @@ public interface OidcSuiteConfig {
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface SessionCookie {
+
+        /**
+         * Whether the cookie is marked {@code Secure} even when the request reached the application over
+         * plain HTTP, which is what happens behind a proxy that terminates TLS and does not forward the
+         * scheme. Without it the cookie is {@code Secure} only on HTTPS requests.
+         */
+        @WithDefault("false")
+        boolean forceSecure();
+
+        /**
+         * The {@code SameSite} attribute. {@code lax} lets the cookie travel on the top-level navigation
+         * that ends a login; {@code strict} breaks that return, and {@code none} requires {@code Secure}.
+         */
+        @WithDefault("lax")
+        SameSite sameSite();
+
+        enum SameSite {
+            LAX,
+            STRICT,
+            NONE
+        }
+    }
 
     @ConfigGroup
     interface Exchange {

@@ -12,6 +12,7 @@ import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
 
 import io.quarkus.oidc.OidcTenantConfig;
+import io.quarkus.oidc.runtime.OidcTenantConfig.Authentication.CookieSameSite;
 
 /** The {@code quarkus-oidc} tenant of each provider, built once at startup. */
 @ApplicationScoped
@@ -25,7 +26,9 @@ public class TenantConfigs {
     TenantConfigs(ProviderRegistry providers, OidcSuiteConfig config, AppJwt appJwt) {
         this.app = appJwt.enabled() ? appJwt.tenant() : null;
         for (OidcSuiteProvider provider : providers.all()) {
-            byProvider.put(provider.id(), TenantConfigFactory.create(provider, config.rootPath(), config.postLogoutRedirect()));
+            byProvider.put(provider.id(), TenantConfigFactory.create(provider, config.rootPath(),
+                    config.postLogoutRedirect(), config.sessionCookie().forceSecure(),
+                    CookieSameSite.valueOf(config.sessionCookie().sameSite().name())));
         }
     }
 
