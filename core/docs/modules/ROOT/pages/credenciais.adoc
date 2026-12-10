@@ -1,6 +1,6 @@
 = Credenciais: sessão ou JWT da aplicação
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 `quarkus.oidc-suite.credential.mode` define o que a aplicação entrega a uma SPA depois do login em `POST /auth/<provedor>/token`.
 

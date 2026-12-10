@@ -1,6 +1,6 @@
 = Extensibilidade
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 == Resolver de usuário
 

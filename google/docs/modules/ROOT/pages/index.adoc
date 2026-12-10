@@ -1,6 +1,6 @@
 = Login com Google
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 Esta extensão adiciona o login com Google à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite], com restrição de domínio, suporte ao Google Identity Services (botão e One Tap) e acesso offline.
 
@@ -81,4 +81,4 @@ Sem `client-id`, em modo `dev` e `test`, a extensão usa um Google falso, com um
 [[extension-configuration-reference]]
 == Referência de configuração
 
-include::includes/quarkus-oidc-suite-google.adoc[leveloffset=+1, opts=optional]
+include::_includes/quarkus-oidc-suite-google.adoc[leveloffset=+1, opts=optional]

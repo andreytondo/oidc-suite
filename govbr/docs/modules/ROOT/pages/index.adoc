@@ -1,6 +1,6 @@
 = Login com gov.br
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 Esta extensão adiciona o login com gov.br (Login Único) à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]. O cidadão é identificado pelo CPF, e a suíte traz o nível da conta, os selos, a foto e as empresas vinculadas.
 
@@ -99,4 +99,4 @@ Sem `client-id`, em modo `dev` e `test`, a extensão usa um gov.br falso com os 
 [[extension-configuration-reference]]
 == Referência de configuração
 
-include::includes/quarkus-oidc-suite-govbr.adoc[leveloffset=+1, opts=optional]
+include::_includes/quarkus-oidc-suite-govbr.adoc[leveloffset=+1, opts=optional]

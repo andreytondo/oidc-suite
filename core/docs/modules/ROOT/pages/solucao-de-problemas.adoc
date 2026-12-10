@@ -1,6 +1,6 @@
 = Solução de problemas
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 [cols="2,3"]
 |===

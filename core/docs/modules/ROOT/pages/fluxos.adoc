@@ -1,6 +1,6 @@
 = Fluxos de login
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 A suíte atende aplicações com o login feito no servidor e aplicações com um frontend (SPA). As rotas ficam sob `quarkus.oidc-suite.root-path` (padrão `/auth`), e cada uma pode ser desligada em `quarkus.oidc-suite.endpoints.<rota>.enabled`.
 

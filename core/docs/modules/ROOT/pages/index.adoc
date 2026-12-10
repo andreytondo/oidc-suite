@@ -1,6 +1,6 @@
 = Quarkus OIDC Suite
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 A OIDC Suite padroniza o login com provedores OpenID Connect em aplicações Quarkus. Ela é construída sobre o `quarkus-oidc`: cada provedor vira um _tenant_ já configurado, e a extensão acrescenta o que normalmente se reescreve a cada projeto, como rotas de login prontas, um modelo de usuário único, eventos e pontos de extensão.
 
@@ -82,4 +82,4 @@ O `@Tenant` estático do `quarkus-oidc` não escolhe provedores da suíte; eles 
 [[extension-configuration-reference]]
 == Referência de configuração
 
-include::includes/quarkus-oidc-suite-core.adoc[leveloffset=+1, opts=optional]
+include::_includes/quarkus-oidc-suite-core.adoc[leveloffset=+1, opts=optional]

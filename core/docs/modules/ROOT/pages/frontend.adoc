@@ -1,6 +1,6 @@
 = Integrando um frontend
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 Há três jeitos de conectar uma SPA. Escolha pelo que você precisa guardar no navegador.
 

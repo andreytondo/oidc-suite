@@ -1,6 +1,6 @@
 = Segurança
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 O que a suíte faz por você, e o que continua sendo responsabilidade da aplicação.
 

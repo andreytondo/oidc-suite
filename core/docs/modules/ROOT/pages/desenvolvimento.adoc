@@ -1,6 +1,6 @@
 = Desenvolvimento e testes
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
 == Provedor falso (Dev Services)
 

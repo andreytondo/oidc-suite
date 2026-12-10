@@ -62,7 +62,7 @@
                 <artifactId>quarkus-config-doc-maven-plugin</artifactId>
                 <extensions>true</extensions>
                 <configuration>
-                    <targetDirectory>${project.basedir}/modules/ROOT/pages/includes/</targetDirectory>
+                    <targetDirectory>${project.basedir}/modules/ROOT/pages/_includes/</targetDirectory>
                 </configuration>
             </plugin>
             <plugin>
@@ -75,7 +75,7 @@
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${project.basedir}/modules/ROOT/pages/includes/</outputDirectory>
+                            <outputDirectory>${project.basedir}/modules/ROOT/pages/_includes/</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>${project.basedir}/templates/includes</directory>
