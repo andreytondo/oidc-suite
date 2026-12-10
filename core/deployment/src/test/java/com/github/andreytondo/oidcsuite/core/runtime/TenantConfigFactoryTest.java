@@ -21,7 +21,7 @@ class TenantConfigFactoryTest {
 
     @Test
     void buildsAHybridTenantNamedAfterTheProvider() {
-        OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", CONFIG), "/auth");
+        OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", CONFIG), "/auth", "/");
 
         assertEquals(Optional.of("keycloak"), tenant.tenantId());
         assertEquals(ApplicationType.HYBRID, tenant.applicationType().orElseThrow());
@@ -34,14 +34,14 @@ class TenantConfigFactoryTest {
     void readsRolesFromTheConfiguredClaim() {
         TestProviderConfig withRoles = CONFIG.withRolesClaim(Optional.of("realm_access/roles"));
 
-        OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", withRoles), "/auth");
+        OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", withRoles), "/auth", "/");
 
         assertEquals(Optional.of(List.of("realm_access/roles")), tenant.roles().roleClaimPath());
     }
 
     @Test
     void callbackLivesUnderTheRootPathOfTheProvider() {
-        OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", CONFIG), "/login");
+        OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", CONFIG), "/login", "/");
 
         assertEquals(Optional.of("/login/keycloak/callback"), tenant.authentication().redirectPath());
         assertEquals(Optional.of(true), tenant.authentication().pkceRequired());
@@ -49,11 +49,11 @@ class TenantConfigFactoryTest {
 
     @Test
     void usesTheDefaultScopesUnlessConfigured() {
-        OidcTenantConfig defaults = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth");
+        OidcTenantConfig defaults = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/");
         OidcTenantConfig configured = TenantConfigFactory.create(new GenericOidcProvider("a",
                 new TestProviderConfig(true, CONFIG.authServerUrl(), CONFIG.clientId(), CONFIG.clientSecret(),
                         Optional.of(List.of("openid", "custom")), true, Map.of(), Optional.empty())),
-                "/auth");
+                "/auth", "/");
 
         assertEquals(List.of("openid", "profile", "email"), defaults.authentication().scopes().orElseThrow());
         assertEquals(List.of("openid", "custom"), configured.authentication().scopes().orElseThrow());
@@ -78,7 +78,7 @@ class TenantConfigFactoryTest {
             }
         };
 
-        OidcTenantConfig tenant = TenantConfigFactory.create(provider, "/auth");
+        OidcTenantConfig tenant = TenantConfigFactory.create(provider, "/auth", "/");
 
         assertEquals(Map.of("prompt", "none", "access_type", "offline"), tenant.authentication().extraParams());
     }
@@ -103,6 +103,6 @@ class TenantConfigFactoryTest {
         };
 
         assertEquals(Optional.of("https://accounts.google.com"),
-                TenantConfigFactory.create(provider, "/auth").authServerUrl());
+                TenantConfigFactory.create(provider, "/auth", "/").authServerUrl());
     }
 }

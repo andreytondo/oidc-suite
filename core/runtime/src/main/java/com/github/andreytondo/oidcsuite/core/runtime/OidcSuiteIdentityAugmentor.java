@@ -6,6 +6,8 @@ import java.util.Optional;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
 import com.github.andreytondo.oidcsuite.core.LoginDeniedException;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
@@ -28,13 +30,15 @@ public class OidcSuiteIdentityAugmentor implements SecurityIdentityAugmentor {
     private final ProviderRegistry providers;
     private final List<OidcSuiteUserResolver> resolvers;
     private final OidcSuiteEvents events;
+    private final UserCache cache;
 
     @Inject
     OidcSuiteIdentityAugmentor(ProviderRegistry providers, @All List<OidcSuiteUserResolver> resolvers,
-            OidcSuiteEvents events) {
+            OidcSuiteEvents events, UserCache cache) {
         this.providers = providers;
         this.resolvers = resolvers;
         this.events = events;
+        this.cache = cache;
     }
 
     @Override
@@ -51,9 +55,29 @@ public class OidcSuiteIdentityAugmentor implements SecurityIdentityAugmentor {
 
     private Uni<SecurityIdentity> augment(OidcSuiteProvider provider, SecurityIdentity identity,
             AuthenticationRequestContext context) {
-        return provider.enrich(provider.toUser(identity), identity)
-                .chain(user -> context.runBlocking(() -> withUser(identity, resolve(user))))
+        OidcSuiteUser fromClaims = provider.toUser(identity);
+        UserCache.Key key = new UserCache.Key(provider.id(), fromClaims.subject(), tokenId(identity));
+        return cache.get(key)
+                .map(user -> Uni.createFrom().item(withUser(identity, user)))
+                .orElseGet(() -> build(provider, fromClaims, identity, context, key))
                 .onFailure(LoginDeniedException.class).transform(denied -> deny(provider, denied));
+    }
+
+    private Uni<SecurityIdentity> build(OidcSuiteProvider provider, OidcSuiteUser fromClaims,
+            SecurityIdentity identity, AuthenticationRequestContext context, UserCache.Key key) {
+        return provider.enrich(fromClaims, identity)
+                .chain(enriched -> context.runBlocking(() -> {
+                    OidcSuiteUser user = resolve(enriched);
+                    cache.put(key, user);
+                    return withUser(identity, user);
+                }));
+    }
+
+    private static String tokenId(SecurityIdentity identity) {
+        if (identity.getPrincipal() instanceof JsonWebToken token) {
+            return token.getTokenID() != null ? token.getTokenID() : token.getIssuedAtTime() + "/" + token.getExpirationTime();
+        }
+        return identity.getPrincipal().getName();
     }
 
     private OidcSuiteUser resolve(OidcSuiteUser user) {

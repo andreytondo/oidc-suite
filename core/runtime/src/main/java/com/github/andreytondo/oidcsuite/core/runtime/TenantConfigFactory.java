@@ -16,7 +16,7 @@ final class TenantConfigFactory {
     private TenantConfigFactory() {
     }
 
-    static OidcTenantConfig create(OidcSuiteProvider provider, String rootPath) {
+    static OidcTenantConfig create(OidcSuiteProvider provider, String rootPath, String postLogoutPath) {
         ProviderConfig config = provider.config();
         OidcTenantConfigBuilder tenant = OidcTenantConfig.builder()
                 .tenantId(provider.id())
@@ -32,6 +32,7 @@ final class TenantConfigFactory {
                 .scopes(config.scopes().orElseGet(provider::defaultScopes))
                 .extraParams(authorizationParams(provider))
                 .end();
+        tenant.logout().path(rootPath + "/" + provider.id() + "/logout").postLogoutPath(postLogoutPath).end();
         provider.customize(tenant);
         return tenant.build();
     }

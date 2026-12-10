@@ -1,9 +1,12 @@
 package com.github.andreytondo.oidcsuite.core;
 
+import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import io.quarkus.runtime.annotations.ConfigDocMapKey;
+import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
@@ -27,8 +30,73 @@ public interface OidcSuiteConfig {
     Optional<String> defaultProvider();
 
     /**
+     * Where the browser goes after a login that did not ask for a specific destination.
+     */
+    @WithDefault("/")
+    String postLoginRedirect();
+
+    /**
+     * Where the browser goes after logging out of a provider.
+     */
+    @WithDefault("/")
+    String postLogoutRedirect();
+
+    /**
+     * Origins, besides the application itself, a login may redirect back to. Only relative paths are
+     * accepted when empty.
+     */
+    Optional<List<String>> allowedRedirectOrigins();
+
+    /**
+     * How long the user built for a token (provider data and resolvers included) is reused instead of being
+     * rebuilt on every request. Zero disables the cache.
+     */
+    @WithDefault("PT1M")
+    Duration userCacheTtl();
+
+    /**
+     * The endpoints the suite serves under {@code root-path}.
+     */
+    Endpoints endpoints();
+
+    /**
      * Providers configured by properties only, for identity providers without a dedicated extension.
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface Endpoints {
+
+        /**
+         * {@code GET <root-path>/providers}: the providers a login page can offer.
+         */
+        Endpoint providers();
+
+        /**
+         * {@code GET <root-path>/<provider>/login}: starts a login and sends the browser back afterwards.
+         */
+        Endpoint login();
+
+        /**
+         * {@code POST <root-path>/<provider>/token}: signs in a single-page application that obtained a code or
+         * an ID token itself.
+         */
+        Endpoint token();
+
+        /**
+         * {@code GET <root-path>/me}: the signed-in user.
+         */
+        Endpoint me();
+    }
+
+    @ConfigGroup
+    interface Endpoint {
+
+        /**
+         * Whether the endpoint is served.
+         */
+        @WithDefault("true")
+        boolean enabled();
+    }
 }

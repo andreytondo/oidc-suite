@@ -49,6 +49,174 @@ endif::add-copy-button-to-env-var[]
 |string
 |
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-post-login-redirect]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-post-login-redirect[`+++quarkus.oidc-suite.post-login-redirect+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.post-login-redirect+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Where the browser goes after a login that did not ask for a specific destination.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_POST_LOGIN_REDIRECT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_POST_LOGIN_REDIRECT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++/+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-post-logout-redirect]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-post-logout-redirect[`+++quarkus.oidc-suite.post-logout-redirect+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.post-logout-redirect+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Where the browser goes after logging out of a provider.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_POST_LOGOUT_REDIRECT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_POST_LOGOUT_REDIRECT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++/+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-allowed-redirect-origins]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-allowed-redirect-origins[`+++quarkus.oidc-suite.allowed-redirect-origins+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.allowed-redirect-origins+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Origins, besides the application itself, a login may redirect back to. Only relative paths are accepted when empty.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ALLOWED_REDIRECT_ORIGINS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ALLOWED_REDIRECT_ORIGINS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-ttl]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-ttl[`+++quarkus.oidc-suite.user-cache-ttl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.user-cache-ttl+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long the user built for a token (provider data and resolvers included) is reused instead of being rebuilt on every request. Zero disables the cache.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_USER_CACHE_TTL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_USER_CACHE_TTL+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1M+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-providers-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-providers-enabled[`+++quarkus.oidc-suite.endpoints.providers.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.providers.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_PROVIDERS_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_PROVIDERS_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-login-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-login-enabled[`+++quarkus.oidc-suite.endpoints.login.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.login.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_LOGIN_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_LOGIN_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-enabled[`+++quarkus.oidc-suite.endpoints.token.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.token.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-me-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-me-enabled[`+++quarkus.oidc-suite.endpoints.me.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.me.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_ME_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_ME_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled[`+++quarkus.oidc-suite.providers."provider".enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.providers."provider".enabled+++[]
@@ -219,3 +387,22 @@ endif::add-copy-button-to-env-var[]
 
 |===
 
+ifndef::no-duration-note[]
+[NOTE]
+[id=duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite]
+.About the Duration format
+====
+To write duration values, use the standard `java.time.Duration` format.
+See the link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html#parse(java.lang.CharSequence)[Duration#parse() Java API documentation] for more information.
+
+You can also use a simplified format, starting with a number:
+
+* If the value is only a number, it represents time in seconds.
+* If the value is a number followed by `ms`, it represents time in milliseconds.
+
+In other cases, the simplified format is translated to the `java.time.Duration` format for parsing:
+
+* If the value is a number followed by `h`, `m`, or `s`, it is prefixed with `PT`.
+* If the value is a number followed by `d`, it is prefixed with `P`.
+====
+endif::no-duration-note[]

@@ -22,7 +22,7 @@ public class TenantConfigs {
     @Inject
     TenantConfigs(ProviderRegistry providers, OidcSuiteConfig config) {
         for (OidcSuiteProvider provider : providers.all()) {
-            byProvider.put(provider.id(), TenantConfigFactory.create(provider, config.rootPath()));
+            byProvider.put(provider.id(), TenantConfigFactory.create(provider, config.rootPath(), config.postLogoutRedirect()));
         }
     }
 

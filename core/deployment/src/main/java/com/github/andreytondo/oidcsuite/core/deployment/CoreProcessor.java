@@ -2,14 +2,17 @@ package com.github.andreytondo.oidcsuite.core.deployment;
 
 import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUserResolver;
+import com.github.andreytondo.oidcsuite.core.runtime.CodeExchange;
 import com.github.andreytondo.oidcsuite.core.runtime.CurrentUser;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSecurityEventBridge;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteEvents;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteIdentityAugmentor;
+import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteRoutes;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteTenantConfigResolver;
 import com.github.andreytondo.oidcsuite.core.runtime.ProviderRegistry;
 import com.github.andreytondo.oidcsuite.core.runtime.ProviderSelector;
 import com.github.andreytondo.oidcsuite.core.runtime.TenantConfigs;
+import com.github.andreytondo.oidcsuite.core.runtime.UserCache;
 
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
@@ -31,7 +34,8 @@ class CoreProcessor {
                 .setUnremovable()
                 .addBeanClasses(ProviderRegistry.class, TenantConfigs.class, ProviderSelector.class,
                         OidcSuiteTenantConfigResolver.class, OidcSuiteIdentityAugmentor.class,
-                        OidcSecurityEventBridge.class, OidcSuiteEvents.class, CurrentUser.class)
+                        OidcSecurityEventBridge.class, OidcSuiteEvents.class, CurrentUser.class,
+                        UserCache.class, CodeExchange.class, OidcSuiteRoutes.class)
                 .build();
     }
 
