@@ -1,0 +1,80 @@
+= Fluxos de login
+
+include::./includes/attributes.adoc[]
+
+A suíte atende aplicações com o login feito no servidor e aplicações com um frontend (SPA). As rotas ficam sob `quarkus.oidc-suite.root-path` (padrão `/auth`), e cada uma pode ser desligada em `quarkus.oidc-suite.endpoints.<rota>.enabled`.
+
+== Rotas
+
+[cols="2,3"]
+|===
+| Rota | Função
+
+| `GET /auth/providers`
+| Lista `[{id, loginUrl}]`, para montar os botões de login.
+
+| `GET /auth/<provedor>/login?redirect=`
+| Inicia o login e, depois dele, devolve o navegador para `redirect`.
+
+| `POST /auth/<provedor>/token`
+| Conecta uma SPA que obteve um `code` ou um ID token por conta própria.
+
+| `GET /auth/me`
+| Devolve o usuário conectado, ou 401 sem sessão (sem redirecionar, o que atrapalha chamadas `fetch`).
+
+| `GET /auth/<provedor>/logout`
+| Encerra a sessão e o login no provedor.
+|===
+
+Os erros saem como `application/problem+json`.
+
+== 1. Aplicação com login no servidor
+
+O navegador vai para `/auth/<provedor>/login`. O `quarkus-oidc` conduz o fluxo _authorization code_ com PKCE, guarda a sessão em cookie e, na volta, o navegador segue para `redirect`. Qualquer recurso protegido por `@Authenticated` já inicia o login do provedor padrão.
+
+O parâmetro `redirect` só aceita caminhos da própria aplicação ou origens listadas em `quarkus.oidc-suite.allowed-redirect-origins`. Qualquer outro valor é ignorado, e o navegador vai para `post-login-redirect`. Isso impede _open redirect_.
+
+== 2. SPA com o servidor fazendo o papel de BFF
+
+A SPA só navega para `/auth/<provedor>/login?redirect=/` e usa a sessão em cookie nas chamadas seguintes, com `GET /auth/me` para saber quem está conectado. Nenhum token chega ao JavaScript.
+
+== 3. SPA que faz o login e envia o token
+
+A SPA conduz o login sozinha, e o backend a reconhece pelo token enviado como `Authorization: Bearer`. O provedor é identificado pelo emissor do token, e o token passa pela verificação do `quarkus-oidc` e pelos resolvers da suíte. Em provedores cujo _access token_ é opaco, como o Google, use o ID token.
+
+== 4. SPA que entrega `code` ou ID token ao backend
+
+[source,http]
+----
+POST /auth/govbr/token
+Content-Type: application/json
+
+{"code": "...", "code_verifier": "...", "redirect_uri": "https://app.example.com/callback"}
+----
+
+O backend troca o `code` no provedor com o segredo do cliente, que nunca vai ao navegador. Também é aceito `{"id_token": "..."}`, por exemplo o credential do Google Identity Services. A resposta traz o usuário e as credenciais:
+
+[source,json]
+----
+{"user": {"provider": "govbr", "subject": "12345678909", "...": "..."},
+ "id_token": "...", "access_token": "...", "expires_in": 3599}
+----
+
+O ID token só é aceito se a audiência for o `client-id` do provedor.
+
+== Credencial entregue à SPA
+
+Com `quarkus.oidc-suite.credential.mode=oidc-session` (padrão), a SPA recebe o ID token do provedor. Com `app-jwt`, recebe um JWT assinado pela própria aplicação:
+
+[source,properties]
+----
+quarkus.oidc-suite.credential.mode=app-jwt
+quarkus.oidc-suite.credential.app-jwt.sign-key-location=META-INF/resources/app-private-key.pem
+quarkus.oidc-suite.credential.app-jwt.lifespan=PT1H
+----
+
+A resposta passa a ser `{user, access_token, token_type: "Bearer", expires_in}`. O token carrega o usuário já resolvido (roles e atributos), então os resolvers rodam uma vez, na emissão. A chave é uma RSA privada em PEM (PKCS#8); a pública é derivada dela. Sem `sign-key-location`, uma chave é gerada na inicialização, o que invalida os tokens a cada reinício e entre instâncias, e a suíte avisa no log.
+
+== Cache do usuário
+
+Os resolvers e os dados buscados no provedor rodam uma vez por token, não por requisição. O resultado fica em memória por `quarkus.oidc-suite.user-cache-ttl` (padrão 1 minuto; `PT0S` desliga). Logins recusados nunca são guardados.

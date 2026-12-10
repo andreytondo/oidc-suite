@@ -1,27 +1,78 @@
-= Quarkus Google Identity
+= Login com Google
 
 include::./includes/attributes.adoc[]
 
-TIP: Describe what the extension does here.
+Esta extensão adiciona o login com Google à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite], com restrição de domínio, suporte ao Google Identity Services (botão e One Tap) e acesso offline.
 
-== Installation
-
-If you want to use this extension, you need to add the `io.quarkiverse.google:quarkus-google` extension first to your build file.
-
-For instance, with Maven, add the following dependency to your POM file:
+== Instalação
 
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>io.quarkiverse.google</groupId>
-    <artifactId>quarkus-google</artifactId>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-google</artifactId>
     <version>{project-version}</version>
 </dependency>
 ----
 
+== Configuração
+
+Crie um cliente OAuth no Google Cloud Console, cadastre `<sua-aplicação>/auth/google/callback` como URI de redirecionamento e informe as credenciais. Elas ficam em `quarkus.oidc-suite.providers.google`; as opções do Google, em `quarkus.oidc-suite.google`.
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.google.client-id=${GOOGLE_CLIENT_ID}
+quarkus.oidc-suite.providers.google.client-secret=${GOOGLE_CLIENT_SECRET}
+----
+
+O usuário traz, em `attributes`, o domínio (`hd`), `given_name`, `family_name` e `locale` quando o Google os informa.
+
+== Restringir o domínio
+
+[source,properties]
+----
+quarkus.oidc-suite.google.hosted-domains=minhaempresa.com.br
+----
+
+A suíte dá a dica `hd` ao Google, mas não confia nela: confere a _claim_ `hd` do ID token e recusa (401) contas de outros domínios e contas pessoais. Com mais de um domínio, a dica enviada é `hd=*`.
+
+== Google Identity Services
+
+O botão e o One Tap do Google entregam ao navegador um _credential_, que é um ID token. Envie-o ao backend:
+
+[source,javascript]
+----
+google.accounts.id.initialize({
+  client_id: '...',
+  callback: async ({ credential }) => {
+    const resposta = await fetch('/auth/google/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: credential })
+    });
+    const { user, id_token } = await resposta.json();
+  }
+});
+----
+
+O Google nomeia o emissor como `https://accounts.google.com` no _discovery_ e às vezes como `accounts.google.com` nos tokens. A extensão aceita as duas formas e recusa qualquer outro emissor. O token também precisa ter o seu `client-id` como audiência.
+
+Como o _access token_ do Google é opaco, o ID token é o que a sua API recebe como Bearer. Se preferir uma credencial da própria aplicação, use `quarkus.oidc-suite.credential.mode=app-jwt`.
+
+== Acesso offline
+
+[source,properties]
+----
+quarkus.oidc-suite.google.offline-access=true
+----
+
+O login passa a enviar `access_type=offline` e `prompt=consent`, o Google emite um _refresh token_ e a sessão renova o ID token expirado em vez de pedir um novo login.
+
+== Desenvolvimento
+
+Sem `client-id`, em modo `dev` e `test`, a extensão usa um Google falso, com um usuário de Workspace (`example.com`) e um pessoal.
+
 [[extension-configuration-reference]]
-== Extension Configuration Reference
+== Referência de configuração
 
-TIP: Remove this section if you don't have Quarkus configuration properties in your extension.
-
-include::includes/quarkus-google.adoc[leveloffset=+1, opts=optional]
+include::includes/quarkus-oidc-suite-google.adoc[leveloffset=+1, opts=optional]

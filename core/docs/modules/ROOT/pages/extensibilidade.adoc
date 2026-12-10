@@ -1,0 +1,55 @@
+= Extensibilidade
+
+include::./includes/attributes.adoc[]
+
+== Resolver de usuário
+
+Um `OidcSuiteUserResolver` roda depois que o provedor autentica o usuário. Use-o para cadastrar a pessoa na sua base, mapear roles ou recusar o login:
+
+[source,java]
+----
+@ApplicationScoped
+@Priority(200)
+public class UsuarioLocalResolver implements OidcSuiteUserResolver {
+
+    @Inject
+    Usuarios usuarios;
+
+    @Override
+    public OidcSuiteUser resolve(OidcSuiteUser user) {
+        Usuario local = usuarios.buscarOuCriar(user.provider(), user.subject());
+        if (local.bloqueado()) {
+            throw new LoginDeniedException("Usuário bloqueado");
+        }
+        return user.withRoles(local.perfis());
+    }
+}
+----
+
+Vários resolvers formam uma cadeia, do maior `@Priority` para o menor. `LoginDeniedException` encerra o login com 401 e publica `LoginFailed`. O resolver roda em _worker thread_, então pode usar JDBC.
+
+== Eventos
+
+Observe os eventos com `@Observes` (síncrono) ou `@ObservesAsync`:
+
+[cols="2,3"]
+|===
+| Evento | Quando
+
+| `LoginSucceeded(user)` | Um login foi concluído.
+| `LoginFailed(provider, reason)` | Um login foi recusado.
+| `LoggedOut(provider)` | A sessão foi encerrada.
+| `TokensRefreshed(provider)` | A sessão renovou os tokens.
+|===
+
+Estão em `com.github.andreytondo.oidcsuite.core.event`.
+
+== Provedor próprio
+
+Para um provedor com particularidades, implemente `OidcSuiteProvider` como bean CDI. As extensões Google e gov.br são exemplos completos: elas definem a URL e os escopos padrão, ajustam o _tenant_ do `quarkus-oidc`, traduzem as _claims_ para o `OidcSuiteUser` e podem recusar logins em `enrich`.
+
+As configurações comuns de qualquer provedor ficam em `quarkus.oidc-suite.providers.<id>`; as opções próprias da extensão ficam num prefixo dela.
+
+== Autorização
+
+Como as roles do usuário entram na `SecurityIdentity`, `@RolesAllowed`, `@Authenticated` e as políticas HTTP do Quarkus funcionam normalmente.

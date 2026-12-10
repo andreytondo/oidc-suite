@@ -1,27 +1,95 @@
-= Quarkus GovBR Identity
+= Login com gov.br
 
 include::./includes/attributes.adoc[]
 
-TIP: Describe what the extension does here.
+Esta extensão adiciona o login com gov.br (Login Único) à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]. O cidadão é identificado pelo CPF, e a suíte traz o nível da conta, os selos, a foto e as empresas vinculadas.
 
-== Installation
-
-If you want to use this extension, you need to add the `io.quarkiverse.govbr:quarkus-govbr` extension first to your build file.
-
-For instance, with Maven, add the following dependency to your POM file:
+== Instalação
 
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>io.quarkiverse.govbr</groupId>
-    <artifactId>quarkus-govbr</artifactId>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-govbr</artifactId>
     <version>{project-version}</version>
 </dependency>
 ----
 
+== Configuração
+
+As credenciais são as da sua aplicação no Login Único. As configurações comuns a todos os provedores ficam em `quarkus.oidc-suite.providers.govbr`; as opções do gov.br, em `quarkus.oidc-suite.govbr`.
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.govbr.client-id=${GOVBR_CLIENT_ID}
+quarkus.oidc-suite.providers.govbr.client-secret=${GOVBR_CLIENT_SECRET}
+quarkus.oidc-suite.govbr.environment=production
+----
+
+`environment` vale `staging` (padrão, para homologação) ou `production`. A URL do servidor só precisa ser informada em `providers.govbr.auth-server-url` para apontar para outro endereço.
+
+Cadastre no Login Único a URI de retorno `<sua-aplicação>/auth/govbr/callback` e a de logout.
+
+Os escopos padrão são `openid email profile govbr_confiabilidades govbr_confiabilidades_idtoken`. Com `quarkus.oidc-suite.govbr.companies.enabled=true`, entra também `govbr_empresa`.
+
+== O usuário
+
+[cols="1,3"]
+|===
+| Campo | Conteúdo
+
+| `subject` e `attributes.cpf` | CPF, apenas dígitos.
+| `attributes.level` | `bronze`, `silver` ou `gold`.
+| `attributes.seals` | Identificadores dos selos de confiabilidade.
+| `attributes.amr` | Métodos de autenticação usados.
+| `attributes.social_name`, `attributes.phone_number` | Quando o cidadão os tem.
+|===
+
+O nível e os selos vêm no ID token (`reliability_info`), então não há chamada extra ao gov.br no login.
+
+== Nível da conta
+
+O nível vira roles hierárquicas: uma conta ouro tem `govbr:nivel:ouro`, `govbr:nivel:prata` e `govbr:nivel:bronze`. Basta usar `@RolesAllowed`:
+
+[source,java]
+----
+@GET
+@Path("/cofre")
+@RolesAllowed("govbr:nivel:prata")
+public String cofre() { ... }
+----
+
+Para recusar contas abaixo de um nível já no login:
+
+[source,properties]
+----
+quarkus.oidc-suite.govbr.minimum-level=silver
+----
+
+== Foto e empresas
+
+`GovBrApi` consulta os serviços do gov.br com o _access token_ do cidadão:
+
+[source,java]
+----
+@Inject GovBrApi govBr;
+@Inject SecurityIdentity identity;
+
+Uni<byte[]> foto = govBr.photo(identity);
+Uni<List<GovBrCompany>> empresas = govBr.companies(identity);   // exige companies.enabled=true
+----
+
+IMPORTANT: o _access token_ só existe para quem entrou pela sessão do `quarkus-oidc`. No fluxo `POST /auth/govbr/token` e com `credential.mode=app-jwt` essas consultas não estão disponíveis.
+
+== Sessão curta
+
+O ID token do gov.br vale 60 segundos e o Login Único não informa refresh token. A própria documentação do gov.br recomenda que a aplicação mantenha sessão própria. Para isso, use `quarkus.oidc-suite.credential.mode=app-jwt` nas SPAs.
+
+== Desenvolvimento
+
+Sem `client-id`, em modo `dev` e `test`, a extensão usa um gov.br falso com os usuários "Maria Ouro" (CPF 12345678909, nível ouro, uma empresa) e "João Bronze" (CPF 52998224725, nível bronze).
+
 [[extension-configuration-reference]]
-== Extension Configuration Reference
+== Referência de configuração
 
-TIP: Remove this section if you don't have Quarkus configuration properties in your extension.
-
-include::includes/quarkus-govbr.adoc[leveloffset=+1, opts=optional]
+include::includes/quarkus-oidc-suite-govbr.adoc[leveloffset=+1, opts=optional]
