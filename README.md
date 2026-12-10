@@ -45,7 +45,15 @@ Abra `http://localhost:8080`.
 
 ## Documentação
 
-A documentação em português está em `core/docs`, `google/docs` e `govbr/docs` (Antora).
+A documentação em português está em `core/docs`, `google/docs` e `govbr/docs` (Antora). Para gerar o site localmente:
+
+```bash
+npm install
+npm run docs
+npx http-server target/site
+```
+
+A cada alteração na `main`, o workflow `docs` publica o site no GitHub Pages.
 
 ## Desenvolvimento
 
