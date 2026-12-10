@@ -1,6 +1,6 @@
 package com.github.andreytondo.oidcsuite.mock;
 
-import static java.nio.charset.UTF_8;
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.security.MessageDigest;
 import java.time.Duration;
