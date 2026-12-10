@@ -19,11 +19,11 @@ class DevUiProcessor {
     private static final String DEFAULT_ROOT_PATH = "/auth";
 
     @BuildStep(onlyIf = IsLocalDevelopment.class)
-    CardPageBuildItem card() {
+    CardPageBuildItem card(List<DevProviderBuildItem> dedicated) {
         String rootPath = ConfigProvider.getConfig()
                 .getOptionalValue("quarkus.oidc-suite.root-path", String.class).orElse(DEFAULT_ROOT_PATH);
         List<Map<String, Object>> providers = new ArrayList<>();
-        for (ConfiguredProviders.Provider provider : ConfiguredProviders.read().values()) {
+        for (ConfiguredProviders.Provider provider : ConfiguredProviders.read(dedicated).values()) {
             providers.add(Map.of(
                     "id", provider.id(),
                     "loginUrl", rootPath + "/" + provider.id() + "/login",

@@ -24,6 +24,20 @@ class ProfileClaimsTest {
     }
 
     @Test
+    void govBrReportsTheReliabilityLevelAndSealsInTheIdToken() throws Exception {
+        try (RunningIdp running = RunningIdp.start(MockProfile.GOVBR)) {
+            AuthorizationCodeFlow flow = new AuthorizationCodeFlow(running);
+            MockUser maria = running.config().users().getFirst();
+
+            JsonObject info = Jwts.verify(flow.signIn(maria).getString("id_token"), flow.jwks())
+                    .getJsonObject("reliability_info");
+
+            assertEquals("gold", info.getString("level"));
+            assertEquals("601", info.getJsonArray("reliabilities").getJsonObject(0).getString("id"));
+        }
+    }
+
+    @Test
     void googleAddsEmailVerifiedAndHostedDomain() throws Exception {
         try (RunningIdp running = RunningIdp.start(MockProfile.GOOGLE)) {
             AuthorizationCodeFlow flow = new AuthorizationCodeFlow(running);

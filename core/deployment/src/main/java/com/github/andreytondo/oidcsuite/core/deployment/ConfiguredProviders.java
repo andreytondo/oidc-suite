@@ -1,6 +1,7 @@
 package com.github.andreytondo.oidcsuite.core.deployment;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -13,38 +14,45 @@ import com.github.andreytondo.oidcsuite.mock.MockProfile;
 /** Reads, at build time, which providers the application configures and what they still lack. */
 final class ConfiguredProviders {
 
-    private static final String PREFIX = "quarkus.oidc-suite.providers.";
+    private static final String GENERIC_PREFIX = "quarkus.oidc-suite.providers.";
 
-    record Provider(String id, boolean needsDevService) {
-
-        MockProfile profile() {
-            return id.equals("govbr") ? MockProfile.GOVBR : MockProfile.GOOGLE;
-        }
+    record Provider(String id, String configPrefix, MockProfile profile, boolean needsDevService) {
 
         String property(String name) {
-            return PREFIX + id + "." + name;
+            return configPrefix + "." + name;
         }
     }
 
     private ConfiguredProviders() {
     }
 
-    static Map<String, Provider> read() {
+    static Map<String, Provider> read(List<DevProviderBuildItem> dedicated) {
         Config config = ConfigProvider.getConfig();
-        Set<String> ids = new TreeSet<>();
-        for (String name : config.getPropertyNames()) {
-            if (name.startsWith(PREFIX)) {
-                ids.add(idIn(name.substring(PREFIX.length())));
-            }
-        }
         Map<String, Provider> providers = new LinkedHashMap<>();
-        for (String id : ids) {
-            boolean complete = config.getOptionalValue(PREFIX + id + ".client-id", String.class).isPresent()
-                    || config.getOptionalValue(PREFIX + id + ".auth-server-url", String.class).isPresent();
-            boolean enabled = config.getOptionalValue(PREFIX + id + ".enabled", Boolean.class).orElse(true);
-            providers.put(id, new Provider(id, enabled && !complete));
+        dedicated.forEach(item -> providers.put(item.id(),
+                provider(config, item.id(), item.configPrefix(), item.profile())));
+        for (String id : genericIds(config)) {
+            providers.putIfAbsent(id,
+                    provider(config, id, GENERIC_PREFIX + id, id.equals("govbr") ? MockProfile.GOVBR : MockProfile.GOOGLE));
         }
         return providers;
+    }
+
+    private static Provider provider(Config config, String id, String prefix, MockProfile profile) {
+        boolean hasEndpoint = config.getOptionalValue(prefix + ".client-id", String.class).isPresent()
+                || config.getOptionalValue(prefix + ".auth-server-url", String.class).isPresent();
+        boolean enabled = config.getOptionalValue(prefix + ".enabled", Boolean.class).orElse(true);
+        return new Provider(id, prefix, profile, enabled && !hasEndpoint);
+    }
+
+    private static Set<String> genericIds(Config config) {
+        Set<String> ids = new TreeSet<>();
+        for (String name : config.getPropertyNames()) {
+            if (name.startsWith(GENERIC_PREFIX)) {
+                ids.add(idIn(name.substring(GENERIC_PREFIX.length())));
+            }
+        }
+        return ids;
     }
 
     private static String idIn(String remainder) {

@@ -17,9 +17,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /** A user agent with a cookie jar that signs in through the mock identity provider. */
-final class Browser {
+public final class Browser {
 
-    static final String APP = "http://localhost:8081";
+    public static final String APP = "http://localhost:8081";
 
     private static final int MAX_REDIRECTS = 5;
 
@@ -28,12 +28,12 @@ final class Browser {
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
-    HttpResponse<String> get(String url) {
+    public HttpResponse<String> get(String url) {
         return send(HttpRequest.newBuilder(URI.create(url)).GET().build());
     }
 
     /** Requests {@code path}, picks {@code subject} on the provider's login page and returns the page finally served. */
-    HttpResponse<String> signIn(String path, String subject) {
+    public HttpResponse<String> signIn(String path, String subject) {
         HttpResponse<String> toProvider = get(APP + path);
         assertEquals(302, toProvider.statusCode(), "an anonymous request must be sent to the provider");
         URI authorize = locationOf(toProvider);
@@ -55,7 +55,7 @@ final class Browser {
         return current;
     }
 
-    static URI locationOf(HttpResponse<?> response) {
+    public static URI locationOf(HttpResponse<?> response) {
         return URI.create(response.headers().firstValue("Location").orElseThrow());
     }
 

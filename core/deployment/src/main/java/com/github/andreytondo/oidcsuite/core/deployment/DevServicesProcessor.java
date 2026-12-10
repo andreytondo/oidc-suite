@@ -20,12 +20,13 @@ class DevServicesProcessor {
     private static final String FEATURE = "oidc-suite";
 
     @BuildStep(onlyIf = IsDevServicesSupportedByLaunchMode.class)
-    List<DevServicesResultBuildItem> mockProviders(OidcSuiteBuildTimeConfig config, DevServicesConfig devServices) {
+    List<DevServicesResultBuildItem> mockProviders(OidcSuiteBuildTimeConfig config, DevServicesConfig devServices,
+            List<DevProviderBuildItem> dedicated) {
         List<DevServicesResultBuildItem> services = new ArrayList<>();
         if (!config.devServices().enabled() || !devServices.enabled()) {
             return services;
         }
-        for (ConfiguredProviders.Provider provider : ConfiguredProviders.read().values()) {
+        for (ConfiguredProviders.Provider provider : ConfiguredProviders.read(dedicated).values()) {
             if (provider.needsDevService()) {
                 services.add(service(provider));
             }
