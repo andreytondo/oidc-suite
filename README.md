@@ -107,6 +107,10 @@ A cada alteração na `main`, o workflow `docs` publica o site no GitHub Pages.
 
 Requer Java 21 e Maven. `mvn install` compila, testa e gera a referência de configuração.
 
+## Segurança e mudanças
+
+Para reportar uma vulnerabilidade, veja o [SECURITY.md](SECURITY.md). O histórico de versões está no [CHANGELOG.md](CHANGELOG.md).
+
 ## Licença
 
 Apache License 2.0.
