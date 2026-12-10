@@ -1,0 +1,69 @@
+= Credenciais: sessão ou JWT da aplicação
+
+include::./_includes/attributes.adoc[]
+
+`quarkus.oidc-suite.credential.mode` define o que a aplicação entrega a uma SPA depois do login em `POST /auth/<provedor>/token`.
+
+[cols="2,3,3"]
+|===
+| | `oidc-session` (padrão) | `app-jwt`
+
+| Credencial
+| ID token do provedor.
+| JWT assinado pela sua aplicação.
+
+| Quem valida
+| O `quarkus-oidc`, contra as chaves do provedor.
+| O tenant interno `oidc-suite-app`, contra a chave pública da aplicação.
+
+| Validade
+| A do provedor. No gov.br são 60 segundos.
+| `credential.app-jwt.lifespan` (padrão 1 hora).
+
+| Conteúdo
+| As _claims_ do provedor.
+| O usuário já resolvido: roles e atributos finais, depois dos resolvers.
+
+| Quando escolher
+| O provedor emite tokens de vida útil razoável e você quer o mínimo de configuração.
+| Sessões curtas (gov.br), vários provedores com uma só API, ou quando as roles locais precisam viajar no token.
+|===
+
+== Habilitando o `app-jwt`
+
+Gere uma chave RSA privada em PKCS#8 e a coloque no _classpath_ ou no sistema de arquivos:
+
+[source,bash]
+----
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out app-private-key.pem
+----
+
+[source,properties]
+----
+quarkus.oidc-suite.credential.mode=app-jwt
+quarkus.oidc-suite.credential.app-jwt.sign-key-location=file:/etc/minha-app/app-private-key.pem
+quarkus.oidc-suite.credential.app-jwt.issuer=https://minha-app.example.com
+quarkus.oidc-suite.credential.app-jwt.lifespan=PT30M
+----
+
+A chave pública é derivada da privada, então só um arquivo é necessário.
+
+IMPORTANT: Em produção, `app-jwt` sem `sign-key-location` impede a aplicação de subir. Em modo `dev` e `test`, a suíte gera uma chave a cada inicialização e avisa no log: os tokens deixam de valer quando a aplicação reinicia e não são aceitos por outras instâncias.
+
+== Trocando a chave
+
+Os tokens emitidos com a chave antiga deixam de ser aceitos assim que a aplicação sobe com a nova. Com um `lifespan` curto o impacto é pequeno: o usuário apenas refaz o login.
+
+== A resposta
+
+[source,json]
+----
+{
+  "user": {"provider": "govbr", "subject": "12345678909", "roles": ["govbr:nivel:ouro"]},
+  "access_token": "eyJ...",
+  "token_type": "Bearer",
+  "expires_in": 1800
+}
+----
+
+A SPA envia `access_token` em `Authorization: Bearer`. O token vale em qualquer rota protegida da aplicação, e o `OidcSuiteUser` é reconstruído a partir dele.

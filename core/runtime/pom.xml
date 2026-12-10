@@ -3,19 +3,23 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.core</groupId>
-        <artifactId>quarkus-core-parent</artifactId>
+        <groupId>com.github.andreytondo.oidcsuite</groupId>
+        <artifactId>quarkus-oidc-suite-core-parent</artifactId>
         <version>999-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-    <artifactId>quarkus-core</artifactId>
+    <artifactId>quarkus-oidc-suite-core</artifactId>
     <name>Quarkus OIDC Core - Runtime</name>
     <description>Base OIDC logic (authorize, token, JWK, redirect helpers)</description>
 
     <dependencies>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-arc</artifactId>
+            <artifactId>quarkus-oidc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt-build</artifactId>
         </dependency>
     </dependencies>
 

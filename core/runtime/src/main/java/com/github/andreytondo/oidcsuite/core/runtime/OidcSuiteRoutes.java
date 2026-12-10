@@ -1,0 +1,105 @@
+package com.github.andreytondo.oidcsuite.core.runtime;
+
+import java.util.List;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
+
+import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
+import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.Endpoint;
+import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.Endpoints;
+import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
+
+import io.quarkus.security.identity.IdentityProviderManager;
+import io.quarkus.vertx.http.runtime.security.QuarkusHttpUser;
+import io.quarkus.vertx.http.security.HttpSecurity;
+import io.vertx.core.http.HttpHeaders;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.ext.web.Router;
+import io.vertx.ext.web.RoutingContext;
+import io.vertx.ext.web.handler.BodyHandler;
+
+/** Serves the ready-made endpoints under the configured root path. */
+@ApplicationScoped
+public class OidcSuiteRoutes {
+
+    private static final int MAX_BODY_BYTES = 16 * 1024;
+
+    private final OidcSuiteConfig config;
+    private final ProviderRegistry providers;
+    private final CodeExchange exchange;
+    private final IdentityProviderManager identities;
+    private final AppJwt appJwt;
+
+    @Inject
+    OidcSuiteRoutes(OidcSuiteConfig config, ProviderRegistry providers, CodeExchange exchange,
+            IdentityProviderManager identities, AppJwt appJwt) {
+        this.appJwt = appJwt;
+        this.config = config;
+        this.providers = providers;
+        this.exchange = exchange;
+        this.identities = identities;
+    }
+
+    void register(@Observes Router router) {
+        String root = config.rootPath();
+        Endpoints endpoints = config.endpoints();
+        if (enabled(endpoints.providers())) {
+            router.get(root + "/providers").handler(this::listProviders);
+        }
+        if (enabled(endpoints.login())) {
+            RedirectPolicy policy = new RedirectPolicy(config.allowedRedirectOrigins().orElse(List.of()),
+                    config.postLoginRedirect());
+            router.get(root + "/:provider/login").handler(context -> login(context, policy));
+        }
+        if (enabled(endpoints.token())) {
+            router.post(root + "/:provider/token")
+                    .handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
+                    .handler(new TokenHandler(root, providers, exchange, identities, appJwt));
+        }
+        if (enabled(endpoints.me())) {
+            router.get(root + "/me").handler(this::me);
+        }
+    }
+
+    void secure(@Observes HttpSecurity http) {
+        if (enabled(config.endpoints().login())) {
+            http.path(config.rootPath() + "/*/login").authenticated();
+        }
+    }
+
+    private static boolean enabled(Endpoint endpoint) {
+        return endpoint.enabled();
+    }
+
+    private void listProviders(RoutingContext context) {
+        JsonArray list = new JsonArray();
+        providers.all().forEach(provider -> list.add(new JsonObject()
+                .put("id", provider.id())
+                .put("loginUrl", config.rootPath() + "/" + provider.id() + "/login")));
+        context.response().putHeader(HttpHeaders.CONTENT_TYPE, "application/json").end(list.encode());
+    }
+
+    private void login(RoutingContext context, RedirectPolicy policy) {
+        String id = context.pathParam("provider");
+        if (providers.find(id).isEmpty()) {
+            Problems.send(context, 404, "Unknown provider");
+            return;
+        }
+        context.redirect(policy.resolve(context.queryParams().get("redirect")));
+    }
+
+    private void me(RoutingContext context) {
+        QuarkusHttpUser.getSecurityIdentity(context, identities).subscribe().with(identity -> {
+            OidcSuiteUser user = OidcSuiteUser.from(identity).orElse(null);
+            if (user == null) {
+                Problems.send(context, 401, "Not signed in");
+                return;
+            }
+            context.response().putHeader(HttpHeaders.CONTENT_TYPE, "application/json")
+                    .putHeader(HttpHeaders.CACHE_CONTROL, "no-store").end(UserJson.of(user).encode());
+        }, context::fail);
+    }
+}

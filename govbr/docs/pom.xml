@@ -4,20 +4,24 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.quarkiverse.govbr</groupId>
-        <artifactId>quarkus-govbr-parent</artifactId>
+        <groupId>com.github.andreytondo.oidcsuite</groupId>
+        <artifactId>quarkus-oidc-suite-govbr-parent</artifactId>
         <version>999-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>quarkus-govbr-docs</artifactId>
+    <artifactId>quarkus-oidc-suite-govbr-docs</artifactId>
     <name>Quarkus GovBR Identity - Documentation</name>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
 
     <dependencies>
         <!-- Make sure the doc is built after the other artifacts -->
         <dependency>
-            <groupId>io.quarkiverse.govbr</groupId>
-            <artifactId>quarkus-govbr-deployment</artifactId>
+            <groupId>com.github.andreytondo.oidcsuite</groupId>
+            <artifactId>quarkus-oidc-suite-govbr-deployment</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>
@@ -58,7 +62,7 @@
                 <artifactId>quarkus-config-doc-maven-plugin</artifactId>
                 <extensions>true</extensions>
                 <configuration>
-                    <targetDirectory>${project.basedir}/modules/ROOT/pages/includes/</targetDirectory>
+                    <targetDirectory>${project.basedir}/modules/ROOT/pages/_includes/</targetDirectory>
                 </configuration>
             </plugin>
             <plugin>
@@ -71,7 +75,7 @@
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${project.basedir}/modules/ROOT/pages/includes/</outputDirectory>
+                            <outputDirectory>${project.basedir}/modules/ROOT/pages/_includes/</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>${project.basedir}/templates/includes</directory>

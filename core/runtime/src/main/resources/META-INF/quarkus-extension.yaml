@@ -1,4 +1,4 @@
-name: OIDC Core
+name: OIDC Suite - Core
 #description: Base OIDC logic (authorize, token, JWK, redirect helpers)
 metadata:
 #  keywords:

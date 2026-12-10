@@ -1,5 +1,5 @@
-name: quarkus-google
-title: Google Identity
+name: quarkus-oidc-suite-google
+title: OIDC Suite - Google
 version: dev
 nav:
   - modules/ROOT/nav.adoc

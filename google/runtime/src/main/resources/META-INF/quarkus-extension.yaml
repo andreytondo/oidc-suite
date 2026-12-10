@@ -1,4 +1,4 @@
-name: Google Identity
+name: OIDC Suite - Google
 #description: Google provider on top of OIDC Core
 metadata:
 #  keywords:

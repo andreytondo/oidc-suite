@@ -1,0 +1,43 @@
+= Desenvolvimento e testes
+
+include::./_includes/attributes.adoc[]
+
+== Provedor falso (Dev Services)
+
+Em modo `dev` e `test`, um provedor declarado sem `client-id` nem `auth-server-url` ganha um provedor OpenID Connect falso, executado dentro do próprio processo, sem container. A suíte injeta o endereço e as credenciais dele:
+
+[source,properties]
+----
+# basta declarar o provedor
+quarkus.oidc-suite.providers.govbr.enabled=true
+----
+
+Na tela de login, você escolhe um usuário fictício. No gov.br eles são "Maria Ouro" (nível ouro, com uma empresa) e "João Bronze". O provedor falso do gov.br também responde as consultas de foto e de empresas.
+
+Para desligar: `quarkus.oidc-suite.dev-services.enabled=false`. Em produção, o provedor sem credenciais impede a aplicação de subir, com uma mensagem apontando o `client-id` que falta.
+
+== Dev UI
+
+No modo `dev`, o card da suíte lista os provedores, o link de login de cada um e os usuários fictícios disponíveis.
+
+== Testando sua aplicação
+
+Em testes com `@QuarkusTest`, o provedor falso já está ativo, e você pode usar o módulo `quarkus-oidc-suite-mock` para subir um provedor com usuários próprios:
+
+[source,java]
+----
+MockIdp idp = MockIdp.start(vertx, MockIdpConfig.defaults(MockProfile.GOOGLE)).toCompletionStage().toCompletableFuture().get();
+String idToken = idp.idToken(usuario, "accounts.google.com");
+----
+
+== Aplicação de demonstração
+
+O módulo `demo` reúne tudo em uma aplicação: Google e gov.br lado a lado, uma página que lista os provedores e o usuário, e endpoints protegidos por role, incluindo uma área exclusiva de nível ouro. Para executar:
+
+[source,bash]
+----
+mvn -Pdemo install -DskipTests
+mvn -Pdemo -pl demo quarkus:dev
+----
+
+E abra `http://localhost:8080`.

@@ -1,27 +1,85 @@
-= Quarkus OIDC Core
+= Quarkus OIDC Suite
 
-include::./includes/attributes.adoc[]
+include::./_includes/attributes.adoc[]
 
-TIP: Describe what the extension does here.
+A OIDC Suite padroniza o login com provedores OpenID Connect em aplicações Quarkus. Ela é construída sobre o `quarkus-oidc`: cada provedor vira um _tenant_ já configurado, e a extensão acrescenta o que normalmente se reescreve a cada projeto, como rotas de login prontas, um modelo de usuário único, eventos e pontos de extensão.
 
-== Installation
+Este módulo é o núcleo. Os provedores vêm em extensões à parte, que você adiciona conforme a necessidade:
 
-If you want to use this extension, you need to add the `io.quarkiverse.core:quarkus-core` extension first to your build file.
+* xref:quarkus-oidc-suite-google::index.adoc[Google]
+* xref:quarkus-oidc-suite-govbr::index.adoc[gov.br]
 
-For instance, with Maven, add the following dependency to your POM file:
+Qualquer outro provedor OpenID Connect funciona só com configuração, sem extensão dedicada.
+
+== Instalação
+
+Adicione o núcleo (os provedores o trazem como dependência) ao `pom.xml`:
 
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>io.quarkiverse.core</groupId>
-    <artifactId>quarkus-core</artifactId>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-core</artifactId>
     <version>{project-version}</version>
 </dependency>
 ----
 
+Para manter as versões alinhadas, importe o BOM `quarkus-oidc-suite-bom`.
+
+== Primeiro provedor
+
+Um provedor genérico precisa só do endereço do servidor e das credenciais registradas nele:
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.keycloak.auth-server-url=https://sso.example.com/realms/app
+quarkus.oidc-suite.providers.keycloak.client-id=minha-app
+quarkus.oidc-suite.providers.keycloak.client-secret=${KEYCLOAK_SECRET}
+quarkus.oidc-suite.default-provider=keycloak
+----
+
+Com isso, `GET /auth/keycloak/login` inicia o login e `GET /auth/me` devolve o usuário conectado. O prefixo `/auth` pode ser trocado em `quarkus.oidc-suite.root-path`.
+
+Em código, o usuário atual fica disponível por `CurrentUser`:
+
+[source,java]
+----
+@Path("/perfil")
+@Authenticated
+public class PerfilResource {
+
+    @Inject
+    CurrentUser currentUser;
+
+    @GET
+    public String nome() {
+        return currentUser.require().name();
+    }
+}
+----
+
+== Vários provedores ao mesmo tempo
+
+Todos os provedores configurados ficam ativos juntos. A suíte escolhe o provedor de cada requisição, nesta ordem:
+
+. o trecho do caminho, em `/auth/<provedor>/...`;
+. a sessão (cookie) já iniciada;
+. o emissor (`iss`) de um token Bearer;
+. o `default-provider`.
+
+== Convivendo com o `quarkus-oidc` da aplicação
+
+Se a aplicação já configura `quarkus.oidc.*`, essa configuração continua valendo para tudo que a suíte não reivindica. A suíte só assume uma requisição quando o provedor é identificado pelo caminho (`/auth/<provedor>/...`), por uma sessão iniciada nela ou pelo emissor de um token Bearer. Nos demais casos o tenant da própria aplicação decide.
+
+IMPORTANT: com `quarkus.oidc-suite.default-provider` definido, o provedor padrão reivindica _todas_ as requisições que não se encaixam em outro critério, inclusive as que o tenant da aplicação atenderia. Para conviver com um `quarkus.oidc` próprio, não defina `default-provider`.
+
+O `@Tenant` estático do `quarkus-oidc` não escolhe provedores da suíte; eles são sempre resolvidos pela ordem acima.
+
+== O usuário
+
+`OidcSuiteUser` é o mesmo para todos os provedores: `provider`, `subject`, `name`, `email`, `emailVerified`, `picture`, `roles` e `attributes`, onde ficam os dados específicos do provedor (por exemplo, o CPF no gov.br).
+
 [[extension-configuration-reference]]
-== Extension Configuration Reference
+== Referência de configuração
 
-TIP: Remove this section if you don't have Quarkus configuration properties in your extension.
-
-include::includes/quarkus-core.adoc[leveloffset=+1, opts=optional]
+include::_includes/quarkus-oidc-suite-core.adoc[leveloffset=+1, opts=optional]

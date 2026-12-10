@@ -1,0 +1,25 @@
+site:
+  title: Quarkus OIDC Suite
+  start_page: quarkus-oidc-suite-core::index.adoc
+
+content:
+  sources:
+    - url: .
+      branches: HEAD
+      worktrees: .
+      start_paths:
+        - core/docs
+        - google/docs
+        - govbr/docs
+
+ui:
+  bundle:
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
+    snapshot: true
+  supplemental_files: ./docs-ui
+
+urls:
+  html_extension_style: indexify
+
+output:
+  dir: target/site

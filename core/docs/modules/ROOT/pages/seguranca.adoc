@@ -1,0 +1,30 @@
+= Segurança
+
+include::./_includes/attributes.adoc[]
+
+O que a suíte faz por você, e o que continua sendo responsabilidade da aplicação.
+
+== O que a suíte garante
+
+* *Redirecionamento seguro.* `redirect` só aceita caminhos da própria aplicação ou origens em `allowed-redirect-origins`. Valores como `//outro-site` ou `https://outro-site` são ignorados.
+* *PKCE* ligado por padrão em todos os provedores (`providers.<id>.pkce`).
+* *Audiência.* No `POST /auth/<provedor>/token`, o ID token só é aceito se `aud` contiver o `client-id` do provedor.
+* *Emissor.* Cada provedor valida o `iss` esperado; o Google aceita as duas grafias que ele usa, e nenhuma outra.
+* *Segredo no servidor.* A troca de `code` no `POST .../token` usa o `client-secret` no backend. Ele nunca é enviado ao navegador.
+* *Erros genéricos.* As respostas de erro seguem `application/problem+json` e não revelam detalhes internos.
+
+== O que fica com a aplicação
+
+* *HTTPS em produção.* O cookie de sessão e os redirecionamentos dependem disso. Ajuste `quarkus.oidc` e `quarkus.http` conforme a política do seu ambiente.
+* *Segredos.* Não versione `client-secret` nem a chave do `app-jwt`. Use variáveis de ambiente ou um gerenciador de segredos.
+* *Origens do frontend.* Mantenha `allowed-redirect-origins` com o mínimo necessário.
+* *Limite de requisições.* `POST .../token` troca `code` no provedor. Proteja-o com _rate limiting_ no gateway.
+* *Autorização.* O login diz quem é o usuário; quem pode fazer o quê é decisão da aplicação, via roles e `OidcSuiteUserResolver`.
+
+== Como o provedor de uma requisição é escolhido
+
+Para tokens Bearer, a suíte lê o `iss` do token _sem verificar a assinatura_, só para escolher o tenant. A verificação completa acontece em seguida, com as chaves daquele provedor. Um token forjado com o `iss` de um provedor só é rejeitado por ele, e não ganha acesso por isso. Se o emissor não corresponde a nenhum provedor, vale o `default-provider`.
+
+== Dados do usuário e privacidade
+
+`OidcSuiteUser` pode conter dados pessoais, como CPF no gov.br. Evite registrá-los em log e repasse-os a terceiros apenas com a base legal adequada (LGPD).

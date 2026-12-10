@@ -1,0 +1,152 @@
+package com.github.andreytondo.oidcsuite.core;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import io.quarkus.runtime.annotations.ConfigDocMapKey;
+import io.quarkus.runtime.annotations.ConfigGroup;
+import io.quarkus.runtime.annotations.ConfigPhase;
+import io.quarkus.runtime.annotations.ConfigRoot;
+import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.WithDefault;
+
+/** Configuration shared by all providers of the suite. */
+@ConfigMapping(prefix = "quarkus.oidc-suite")
+@ConfigRoot(phase = ConfigPhase.RUN_TIME)
+public interface OidcSuiteConfig {
+
+    /**
+     * Path under which the suite serves its endpoints. The callback of each provider is
+     * {@code <root-path>/<provider>/callback}.
+     */
+    @WithDefault("/auth")
+    String rootPath();
+
+    /**
+     * Provider used for requests that cannot be tied to one by path, session or token issuer.
+     */
+    Optional<String> defaultProvider();
+
+    /**
+     * Where the browser goes after a login that did not ask for a specific destination.
+     */
+    @WithDefault("/")
+    String postLoginRedirect();
+
+    /**
+     * Where the browser goes after logging out of a provider.
+     */
+    @WithDefault("/")
+    String postLogoutRedirect();
+
+    /**
+     * Origins, besides the application itself, a login may redirect back to. Only relative paths are
+     * accepted when empty.
+     */
+    Optional<List<String>> allowedRedirectOrigins();
+
+    /**
+     * How long the user built for a token (provider data and resolvers included) is reused instead of being
+     * rebuilt on every request. Zero disables the cache.
+     */
+    @WithDefault("PT1M")
+    Duration userCacheTtl();
+
+    /**
+     * What the application hands to a signed-in single-page application.
+     */
+    Credential credential();
+
+    /**
+     * The endpoints the suite serves under {@code root-path}.
+     */
+    Endpoints endpoints();
+
+    /**
+     * The identity providers, by id. Providers without a dedicated extension exist only here; the ones with
+     * an extension, such as {@code govbr}, read their common settings from here too.
+     */
+    @ConfigDocMapKey("provider")
+    Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface Endpoints {
+
+        /**
+         * {@code GET <root-path>/providers}: the providers a login page can offer.
+         */
+        Endpoint providers();
+
+        /**
+         * {@code GET <root-path>/<provider>/login}: starts a login and sends the browser back afterwards.
+         */
+        Endpoint login();
+
+        /**
+         * {@code POST <root-path>/<provider>/token}: signs in a single-page application that obtained a code or
+         * an ID token itself.
+         */
+        Endpoint token();
+
+        /**
+         * {@code GET <root-path>/me}: the signed-in user.
+         */
+        Endpoint me();
+    }
+
+    @ConfigGroup
+    interface Endpoint {
+
+        /**
+         * Whether the endpoint is served.
+         */
+        @WithDefault("true")
+        boolean enabled();
+    }
+
+    @ConfigGroup
+    interface Credential {
+
+        /**
+         * {@code oidc-session} gives the provider's ID token back, so the application keeps trusting the
+         * provider; {@code app-jwt} gives a token signed by the application itself.
+         */
+        @WithDefault("oidc-session")
+        Mode mode();
+
+        /**
+         * Settings of the application's own token, used when {@code mode} is {@code app-jwt}.
+         */
+        AppJwt appJwt();
+
+        enum Mode {
+            OIDC_SESSION,
+            APP_JWT
+        }
+    }
+
+    @ConfigGroup
+    interface AppJwt {
+
+        /**
+         * The {@code iss} claim of the tokens the application issues.
+         */
+        @WithDefault("oidc-suite")
+        String issuer();
+
+        /**
+         * How long an issued token is valid.
+         */
+        @WithDefault("PT1H")
+        Duration lifespan();
+
+        /**
+         * Location of the RSA private key (PEM, PKCS#8) that signs the tokens. Its public half is derived to
+         * verify them. Without it a key is generated at startup, which invalidates every token on restart and
+         * is not shared between instances.
+         */
+        Optional<String> signKeyLocation();
+    }
+}
