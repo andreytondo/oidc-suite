@@ -67,6 +67,14 @@ Todos os provedores configurados ficam ativos juntos. A suíte escolhe o provedo
 . o emissor (`iss`) de um token Bearer;
 . o `default-provider`.
 
+== Convivendo com o `quarkus-oidc` da aplicação
+
+Se a aplicação já configura `quarkus.oidc.*`, essa configuração continua valendo para tudo que a suíte não reivindica. A suíte só assume uma requisição quando o provedor é identificado pelo caminho (`/auth/<provedor>/...`), por uma sessão iniciada nela ou pelo emissor de um token Bearer. Nos demais casos o tenant da própria aplicação decide.
+
+IMPORTANT: com `quarkus.oidc-suite.default-provider` definido, o provedor padrão reivindica _todas_ as requisições que não se encaixam em outro critério, inclusive as que o tenant da aplicação atenderia. Para conviver com um `quarkus.oidc` próprio, não defina `default-provider`.
+
+O `@Tenant` estático do `quarkus-oidc` não escolhe provedores da suíte; eles são sempre resolvidos pela ordem acima.
+
 == O usuário
 
 `OidcSuiteUser` é o mesmo para todos os provedores: `provider`, `subject`, `name`, `email`, `emailVerified`, `picture`, `roles` e `attributes`, onde ficam os dados específicos do provedor (por exemplo, o CPF no gov.br).

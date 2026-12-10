@@ -11,13 +11,24 @@ import java.util.Base64;
 
 import io.vertx.core.json.JsonObject;
 
-/** JWTs signed with a key no provider knows, claiming whatever issuer and audience a test needs. */
+/** JWTs signed with a key of its own, claiming whatever issuer and audience a test needs. */
 final class ForgedToken {
 
     private static final Base64.Encoder BASE64 = Base64.getUrlEncoder().withoutPadding();
-    private static final KeyPair KEYS = generate();
+    private static final String KEYS_PROPERTY = "test.forged.keys";
+    /**
+     * Shared through the system properties because the test class is loaded twice, and the copy that configures the
+     * application must verify what the copy that makes the tokens signs.
+     */
+    private static final KeyPair KEYS = (KeyPair) System.getProperties().computeIfAbsent(KEYS_PROPERTY,
+            key -> generate());
 
     private ForgedToken() {
+    }
+
+    /** The verification key of tokens made here, Base64 encoded as {@code quarkus.oidc.public-key} expects. */
+    static String publicKey() {
+        return Base64.getEncoder().encodeToString(KEYS.getPublic().getEncoded());
     }
 
     static String claiming(String issuer, String subject, String audience) {
