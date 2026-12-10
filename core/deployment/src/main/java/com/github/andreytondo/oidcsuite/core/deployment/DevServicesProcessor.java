@@ -1,5 +1,6 @@
 package com.github.andreytondo.oidcsuite.core.deployment;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,19 +30,20 @@ class DevServicesProcessor {
         }
         for (ConfiguredProviders.Provider provider : ConfiguredProviders.read(dedicated).values()) {
             if (provider.needsDevService()) {
-                services.add(service(provider));
+                services.add(service(provider, config.devServices().tokenLifetime()));
             }
         }
         return services;
     }
 
-    private static DevServicesResultBuildItem service(ConfiguredProviders.Provider provider) {
+    private static DevServicesResultBuildItem service(ConfiguredProviders.Provider provider,
+            Duration tokenLifetime) {
         return DevServicesResultBuildItem.<MockIdpService> owned()
                 .feature(FEATURE)
                 .name("oidc-suite-mock-" + provider.id())
                 .description("Fake identity provider for '" + provider.id() + "'")
                 .serviceName("oidc-suite-mock-" + provider.id())
-                .startable(() -> new MockIdpService(provider))
+                .startable(() -> new MockIdpService(provider, tokenLifetime))
                 .configProvider(mock -> properties(provider, mock))
                 .build();
     }

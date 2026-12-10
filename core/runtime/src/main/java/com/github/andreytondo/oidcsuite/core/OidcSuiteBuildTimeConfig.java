@@ -1,5 +1,7 @@
 package com.github.andreytondo.oidcsuite.core;
 
+import java.time.Duration;
+
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
@@ -25,5 +27,12 @@ public interface OidcSuiteBuildTimeConfig {
          */
         @WithDefault("true")
         boolean enabled();
+
+        /**
+         * How long the tokens of the fake identity provider stay valid. A short value lets you see what happens
+         * when the session of a user outlives its ID token.
+         */
+        @WithDefault("PT1H")
+        Duration tokenLifetime();
     }
 }

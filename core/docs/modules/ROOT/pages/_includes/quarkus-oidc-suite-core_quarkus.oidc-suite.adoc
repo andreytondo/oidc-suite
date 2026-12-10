@@ -28,6 +28,27 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
+a|icon:lock[title=Fixed at build time] [[quarkus-oidc-suite-core_quarkus-oidc-suite-dev-services-token-lifetime]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-dev-services-token-lifetime[`+++quarkus.oidc-suite.dev-services.token-lifetime+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.dev-services.token-lifetime+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long the tokens of the fake identity provider stay valid. A short value lets you see what happens when the session of a user outlives its ID token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_DEV_SERVICES_TOKEN_LIFETIME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_DEV_SERVICES_TOKEN_LIFETIME+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1H+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-root-path]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-root-path[`+++quarkus.oidc-suite.root-path+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.root-path+++[]
