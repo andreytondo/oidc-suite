@@ -1,0 +1,221 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-root-path]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-root-path[`+++quarkus.oidc-suite.root-path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.root-path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path under which the suite serves its endpoints. The callback of each provider is `<root-path>/<provider>/callback`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ROOT_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ROOT_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++/auth+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-default-provider]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-default-provider[`+++quarkus.oidc-suite.default-provider+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.default-provider+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Provider used for requests that cannot be tied to one by path, session or token issuer.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_DEFAULT_PROVIDER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_DEFAULT_PROVIDER+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled[`+++quarkus.oidc-suite.providers."provider".enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the provider takes part in the suite.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-auth-server-url]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-auth-server-url[`+++quarkus.oidc-suite.providers."provider".auth-server-url+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".auth-server-url+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Base URL of the provider, from which the OpenID Connect discovery document is read. Dedicated provider extensions supply a default.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__AUTH_SERVER_URL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__AUTH_SERVER_URL+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-client-id]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-client-id[`+++quarkus.oidc-suite.providers."provider".client-id+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".client-id+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Identifier of the application registered with the provider.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__CLIENT_ID+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__CLIENT_ID+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-client-secret]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-client-secret[`+++quarkus.oidc-suite.providers."provider".client-secret+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".client-secret+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Secret of the application registered with the provider.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__CLIENT_SECRET+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__CLIENT_SECRET+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-scopes]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-scopes[`+++quarkus.oidc-suite.providers."provider".scopes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".scopes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Scopes requested at login. Defaults to the ones the provider needs.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__SCOPES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__SCOPES+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-pkce]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-pkce[`+++quarkus.oidc-suite.providers."provider".pkce+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".pkce+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the authorization code flow uses PKCE.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__PKCE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__PKCE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-extra-params-param]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-extra-params-param[`+++quarkus.oidc-suite.providers."provider".extra-params."param"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".extra-params."param"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Additional parameters sent on the authorization request.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__EXTRA_PARAMS__PARAM_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__EXTRA_PARAMS__PARAM_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-roles-claim]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-roles-claim[`+++quarkus.oidc-suite.providers."provider".roles-claim+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".roles-claim+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path of the claim holding the roles of the user, when the provider issues them.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__ROLES_CLAIM+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__ROLES_CLAIM+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+|===
+

@@ -8,7 +8,7 @@ import java.util.Optional;
 public record MockIdpConfig(MockProfile profile, String clientId, String clientSecret, List<MockUser> users) {
 
     public static final String DEFAULT_CLIENT_ID = "mock-client";
-    public static final String DEFAULT_CLIENT_SECRET = "mock-secret";
+    public static final String DEFAULT_CLIENT_SECRET = "mock-client-secret-0123456789abcdef";
 
     public MockIdpConfig {
         Objects.requireNonNull(profile, "profile");
