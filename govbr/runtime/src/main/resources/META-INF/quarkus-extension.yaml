@@ -1,4 +1,4 @@
-name: GovBR Identity
+name: OIDC Suite - gov.br
 #description: GovBR provider on top of OIDC Core
 metadata:
 #  keywords:

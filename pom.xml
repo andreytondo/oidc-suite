@@ -1,27 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>io.quarkiverse</groupId>
         <artifactId>quarkiverse-parent</artifactId>
-        <version>20</version>
+        <version>26</version>
     </parent>
 
-    <groupId>com.github.andreytondo</groupId>
-    <artifactId>oidc-suite</artifactId>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-parent</artifactId>
     <version>999-SNAPSHOT</version>
     <packaging>pom</packaging>
+    <name>Quarkus OIDC Suite - Parent</name>
+    <description>Quarkus extensions to integrate with OIDC providers (Google, gov.br)</description>
+    <url>https://github.com/andreytondo/oidc-suite</url>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>Andrey Tondo</name>
+            <url>https://github.com/andreytondo</url>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:git@github.com:andreytondo/oidc-suite.git</connection>
+        <developerConnection>scm:git:git@github.com:andreytondo/oidc-suite.git</developerConnection>
+        <url>https://github.com/andreytondo/oidc-suite</url>
+    </scm>
 
     <modules>
         <module>bom</module>
+        <module>mock</module>
         <module>core</module>
         <module>google</module>
         <module>govbr</module>
-        <module>api</module>
-        <module>mock</module>
     </modules>
 
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <compiler-plugin.version>3.14.1</compiler-plugin.version>
+        <quarkus.version>4.0.2</quarkus.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.quarkus</groupId>
+                <artifactId>quarkus-bom</artifactId>
+                <version>${quarkus.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>validate-project-structure</id>
+                        <configuration>
+                            <rules combine.self="override">
+                                <requireMatchingCoordinates>
+                                    <groupIdPattern>com\.github\.andreytondo\.oidcsuite.*</groupIdPattern>
+                                    <message>OIDC Suite projects must have a groupId starting with 'com.github.andreytondo.oidcsuite'</message>
+                                </requireMatchingCoordinates>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-maven-plugin</artifactId>
+                    <version>${quarkus.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-extension-maven-plugin</artifactId>
+                    <version>${quarkus.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-config-doc-maven-plugin</artifactId>
+                    <version>${quarkus.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${compiler-plugin.version}</version>
+                    <configuration>
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>demo</id>
+            <modules>
+                <module>demo</module>
+            </modules>
+        </profile>
+    </profiles>
 </project>

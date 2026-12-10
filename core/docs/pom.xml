@@ -4,20 +4,20 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>io.quarkiverse.core</groupId>
-        <artifactId>quarkus-core-parent</artifactId>
+        <groupId>com.github.andreytondo.oidcsuite</groupId>
+        <artifactId>quarkus-oidc-suite-core-parent</artifactId>
         <version>999-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <artifactId>quarkus-core-docs</artifactId>
+    <artifactId>quarkus-oidc-suite-core-docs</artifactId>
     <name>Quarkus OIDC Core - Documentation</name>
 
     <dependencies>
         <!-- Make sure the doc is built after the other artifacts -->
         <dependency>
-            <groupId>io.quarkiverse.core</groupId>
-            <artifactId>quarkus-core-deployment</artifactId>
+            <groupId>com.github.andreytondo.oidcsuite</groupId>
+            <artifactId>quarkus-oidc-suite-core-deployment</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>

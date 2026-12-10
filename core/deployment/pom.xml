@@ -3,12 +3,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.core</groupId>
-        <artifactId>quarkus-core-parent</artifactId>
+        <groupId>com.github.andreytondo.oidcsuite</groupId>
+        <artifactId>quarkus-oidc-suite-core-parent</artifactId>
         <version>999-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-    <artifactId>quarkus-core-deployment</artifactId>
+    <artifactId>quarkus-oidc-suite-core-deployment</artifactId>
     <name>Quarkus OIDC Core - Deployment</name>
 
     <dependencies>
@@ -17,13 +17,13 @@
             <artifactId>quarkus-arc-deployment</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.quarkiverse.core</groupId>
-            <artifactId>quarkus-core</artifactId>
+            <groupId>com.github.andreytondo.oidcsuite</groupId>
+            <artifactId>quarkus-oidc-suite-core</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5-internal</artifactId>
+            <artifactId>quarkus-junit-internal</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
