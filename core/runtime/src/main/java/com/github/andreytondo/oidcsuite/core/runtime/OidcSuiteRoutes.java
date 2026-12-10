@@ -1,19 +1,23 @@
 package com.github.andreytondo.oidcsuite.core.runtime;
 
+import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
-import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.Endpoint;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.Endpoints;
+import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.RateLimit;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
+import com.github.andreytondo.oidcsuite.core.runtime.RateLimiter.Verdict;
 
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.vertx.http.runtime.security.QuarkusHttpUser;
 import io.quarkus.vertx.http.security.HttpSecurity;
+import io.vertx.core.Handler;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -46,32 +50,48 @@ public class OidcSuiteRoutes {
     void register(@Observes Router router) {
         String root = config.rootPath();
         Endpoints endpoints = config.endpoints();
-        if (enabled(endpoints.providers())) {
+        if (endpoints.providers().enabled()) {
             router.get(root + "/providers").handler(this::listProviders);
         }
-        if (enabled(endpoints.login())) {
+        if (endpoints.login().enabled()) {
             RedirectPolicy policy = new RedirectPolicy(config.allowedRedirectOrigins().orElse(List.of()),
                     config.postLoginRedirect());
             router.get(root + "/:provider/login").handler(context -> login(context, policy));
         }
-        if (enabled(endpoints.token())) {
-            router.post(root + "/:provider/token")
-                    .handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
+        if (endpoints.token().enabled()) {
+            String path = root + "/:provider/token";
+            rateLimiter(endpoints.token().rateLimit())
+                    .ifPresent(limiter -> router.post(path).order(-1).handler(rateLimited(limiter)));
+            router.post(path).handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
                     .handler(new TokenHandler(root, providers, exchange, identities, appJwt));
         }
-        if (enabled(endpoints.me())) {
+        if (endpoints.me().enabled()) {
             router.get(root + "/me").handler(this::me);
         }
     }
 
-    void secure(@Observes HttpSecurity http) {
-        if (enabled(config.endpoints().login())) {
-            http.path(config.rootPath() + "/*/login").authenticated();
-        }
+    private static Optional<RateLimiter> rateLimiter(RateLimit limit) {
+        return limit.enabled()
+                ? Optional.of(new RateLimiter(limit.requests(), limit.window(), Clock.systemUTC()))
+                : Optional.empty();
     }
 
-    private static boolean enabled(Endpoint endpoint) {
-        return endpoint.enabled();
+    private static Handler<RoutingContext> rateLimited(RateLimiter limiter) {
+        return context -> {
+            Verdict verdict = limiter.check(context.request().remoteAddress().host());
+            if (verdict.allowed()) {
+                context.next();
+                return;
+            }
+            context.response().putHeader(HttpHeaders.RETRY_AFTER, String.valueOf(verdict.retryAfter().toSeconds() + 1));
+            Problems.send(context, 429, "Too many requests");
+        };
+    }
+
+    void secure(@Observes HttpSecurity http) {
+        if (config.endpoints().login().enabled()) {
+            http.path(config.rootPath() + "/*/login").authenticated();
+        }
     }
 
     private void listProviders(RoutingContext context) {

@@ -116,7 +116,7 @@ public interface OidcSuiteConfig {
          * {@code POST <root-path>/<provider>/token}: signs in a single-page application that obtained a code or
          * an ID token itself.
          */
-        Endpoint token();
+        TokenEndpoint token();
 
         /**
          * {@code GET <root-path>/me}: the signed-in user.
@@ -132,6 +132,45 @@ public interface OidcSuiteConfig {
          */
         @WithDefault("true")
         boolean enabled();
+    }
+
+    @ConfigGroup
+    interface TokenEndpoint {
+
+        /**
+         * Whether the endpoint is served.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * Limits how often one client may call the endpoint.
+         */
+        RateLimit rateLimit();
+    }
+
+    @ConfigGroup
+    interface RateLimit {
+
+        /**
+         * Whether requests beyond the limit are answered with {@code 429}. The count is kept per client
+         * address and per instance; behind a proxy, enable {@code quarkus.http.proxy.proxy-address-forwarding}
+         * so that the address is the client's.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * How many requests one client may make in each window.
+         */
+        @WithDefault("30")
+        int requests();
+
+        /**
+         * The length of the window.
+         */
+        @WithDefault("PT1M")
+        Duration window();
     }
 
     @ConfigGroup
