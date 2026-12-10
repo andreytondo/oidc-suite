@@ -55,7 +55,7 @@ google.accounts.id.initialize({
 });
 ----
 
-O Google nomeia o emissor como `https://accounts.google.com` no _discovery_ e às vezes como `accounts.google.com` nos tokens. A extensão aceita as duas formas e recusa qualquer outro emissor. O token também precisa ter o seu `client-id` como audiência.
+O Google nomeia o emissor como `https://accounts.google.com` no _discovery_ e às vezes como `accounts.google.com` nos tokens. A extensão aceita as duas formas (e o `auth-server-url`, se você o alterar) e recusa qualquer outro emissor. O token também precisa ter o seu `client-id` como audiência.
 
 Como o _access token_ do Google é opaco, o ID token é o que a sua API recebe como Bearer. Se preferir uma credencial da própria aplicação, use `quarkus.oidc-suite.credential.mode=app-jwt`.
 

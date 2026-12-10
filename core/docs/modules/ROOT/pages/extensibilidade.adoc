@@ -36,8 +36,8 @@ Observe os eventos com `@Observes` (síncrono) ou `@ObservesAsync`:
 |===
 | Evento | Quando
 
-| `LoginSucceeded(user)` | Um login foi concluído.
-| `LoginFailed(provider, reason)` | Um login foi recusado.
+| `LoginSucceeded(user)` | Um login pelo navegador (fluxos 1 e 2) foi concluído. Não é publicado em `POST /auth/<provedor>/token` nem em chamadas com Bearer.
+| `LoginFailed(provider, reason)` | Um resolver ou o provedor recusou o login (`LoginDeniedException`), em qualquer fluxo.
 | `LoggedOut(provider)` | A sessão foi encerrada.
 | `TokensRefreshed(provider)` | A sessão renovou os tokens.
 |===
