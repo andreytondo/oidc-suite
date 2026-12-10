@@ -1,5 +1,6 @@
 package com.github.andreytondo.oidcsuite.core.login;
 
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
 
@@ -38,7 +39,16 @@ public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
     }
 
     public TestIdp(MockProfile profile) {
-        this.config = MockIdpConfig.defaults(profile);
+        this(MockIdpConfig.defaults(profile));
+    }
+
+    /** A provider whose tokens stay valid for {@code tokenLifetime}, to watch what happens when they expire. */
+    public TestIdp(MockProfile profile, Duration tokenLifetime) {
+        this(MockIdpConfig.defaults(profile).withTokenLifetime(tokenLifetime));
+    }
+
+    private TestIdp(MockIdpConfig config) {
+        this.config = config;
     }
 
     /** The configuration of the running instance; unlike {@link #CONFIG} it follows the profile asked for. */
