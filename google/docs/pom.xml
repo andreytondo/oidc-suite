@@ -13,6 +13,10 @@
     <artifactId>quarkus-oidc-suite-google-docs</artifactId>
     <name>Quarkus Google Identity - Documentation</name>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <!-- Make sure the doc is built after the other artifacts -->
         <dependency>

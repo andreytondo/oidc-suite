@@ -13,6 +13,10 @@
     <artifactId>quarkus-oidc-suite-core-docs</artifactId>
     <name>Quarkus OIDC Core - Documentation</name>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <!-- Make sure the doc is built after the other artifacts -->
         <dependency>
