@@ -1,0 +1,53 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-oidc-suite-google_quarkus-oidc-suite-google-hosted-domains]] [.property-path]##link:#quarkus-oidc-suite-google_quarkus-oidc-suite-google-hosted-domains[`+++quarkus.oidc-suite.google.hosted-domains+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.google.hosted-domains+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Google Workspace domains whose accounts may sign in. The domain is checked in the `hd` claim of the ID token, so accounts of other domains, and personal ones, are refused. Any account may sign in when this is not set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_GOOGLE_HOSTED_DOMAINS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_GOOGLE_HOSTED_DOMAINS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-oidc-suite-google_quarkus-oidc-suite-google-offline-access]] [.property-path]##link:#quarkus-oidc-suite-google_quarkus-oidc-suite-google-offline-access[`+++quarkus.oidc-suite.google.offline-access+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.google.offline-access+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the login asks for offline access, so Google issues a refresh token and the session can outlive the ID token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_GOOGLE_OFFLINE_ACCESS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_GOOGLE_OFFLINE_ACCESS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+|===
+

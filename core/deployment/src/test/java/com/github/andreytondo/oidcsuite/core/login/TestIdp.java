@@ -1,6 +1,7 @@
 package com.github.andreytondo.oidcsuite.core.login;
 
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
 
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -21,14 +22,41 @@ import io.vertx.core.Vertx;
 public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
 
     public static final String ISSUER_PROPERTY = "test.idp.issuer";
+    private static final String SIGNER_PROPERTY = "test.idp.signer";
     public static final MockIdpConfig CONFIG = MockIdpConfig.defaults(MockProfile.GOVBR);
     public static final MockUser MARIA = CONFIG.users().get(0);
     public static final MockUser JOAO = CONFIG.users().get(1);
 
     private static final long TIMEOUT_SECONDS = 10;
 
+    private final MockIdpConfig config;
     private Vertx vertx;
     private MockIdp idp;
+
+    public TestIdp() {
+        this(MockProfile.GOVBR);
+    }
+
+    public TestIdp(MockProfile profile) {
+        this.config = MockIdpConfig.defaults(profile);
+    }
+
+    /** The configuration of the running instance; unlike {@link #CONFIG} it follows the profile asked for. */
+    public MockIdpConfig config() {
+        return config;
+    }
+
+    /**
+     * An ID token for {@code user} that names {@code issuer} as its issuer. The running provider is found
+     * through a function in the system properties, because the test class sees other copies of this class and of
+     * {@link MockIdp} than the ones JUnit started.
+     */
+    public String idToken(MockUser user, String issuer) {
+        @SuppressWarnings("unchecked")
+        BiFunction<String, String, String> signer = (BiFunction<String, String, String>) System.getProperties()
+                .get(SIGNER_PROPERTY);
+        return signer.apply(user.subject(), issuer);
+    }
 
     public static String issuer() {
         return System.getProperty(ISSUER_PROPERTY);
@@ -37,13 +65,21 @@ public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
     @Override
     public void beforeAll(ExtensionContext context) throws Exception {
         vertx = Vertx.vertx();
-        idp = MockIdp.start(vertx, CONFIG).toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        idp = MockIdp.start(vertx, config).toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         System.setProperty(ISSUER_PROPERTY, idp.issuer());
+        System.getProperties().put(SIGNER_PROPERTY, (BiFunction<String, String, String>) this::signIdToken);
+    }
+
+    private String signIdToken(String subject, String issuer) {
+        MockUser user = config.users().stream().filter(candidate -> candidate.subject().equals(subject))
+                .findFirst().orElseThrow();
+        return idp.idToken(user, issuer);
     }
 
     @Override
     public void afterAll(ExtensionContext context) throws Exception {
         System.clearProperty(ISSUER_PROPERTY);
+        System.getProperties().remove(SIGNER_PROPERTY);
         idp.stop().toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         vertx.close().toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }

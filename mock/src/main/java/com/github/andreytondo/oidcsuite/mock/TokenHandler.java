@@ -14,7 +14,7 @@ import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.RoutingContext;
 
-/** Token endpoint for the {@code authorization_code} grant. */
+/** Token endpoint for the {@code authorization_code} and {@code refresh_token} grants. */
 final class TokenHandler implements Handler<RoutingContext> {
 
     private static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
@@ -37,13 +37,27 @@ final class TokenHandler implements Handler<RoutingContext> {
 
     private JsonObject exchange(HttpServerRequest request) {
         authenticateClient(request);
-        if (!"authorization_code".equals(request.getParam("grant_type"))) {
-            throw OAuthException.unsupportedGrantType("Only authorization_code is supported");
-        }
+        return switch (String.valueOf(request.getParam("grant_type"))) {
+            case "authorization_code" -> exchangeCode(request);
+            case "refresh_token" -> refresh(request);
+            default -> throw OAuthException.unsupportedGrantType(
+                    "Only authorization_code and refresh_token are supported");
+        };
+    }
+
+    private JsonObject exchangeCode(HttpServerRequest request) {
         AuthorizationGrant grant = context.grants().redeem(request.getParam("code"))
                 .orElseThrow(() -> OAuthException.invalidGrant("Invalid or expired authorization code"));
         verify(grant, request);
-        return tokenResponse(grant);
+        String refreshToken = context.grants().issueRefreshToken(grant.user(), grant.request().scope());
+        return tokenResponse(grant.user(), grant.request().scope(), grant.request().nonce(), refreshToken);
+    }
+
+    private JsonObject refresh(HttpServerRequest request) {
+        String refreshToken = request.getParam("refresh_token");
+        RefreshGrant grant = context.grants().findRefreshGrant(refreshToken)
+                .orElseThrow(() -> OAuthException.invalidGrant("Invalid refresh token"));
+        return tokenResponse(grant.user(), grant.scope(), null, refreshToken);
     }
 
     private void verify(AuthorizationGrant grant, HttpServerRequest request) {
@@ -55,34 +69,34 @@ final class TokenHandler implements Handler<RoutingContext> {
         }
     }
 
-    private JsonObject tokenResponse(AuthorizationGrant grant) {
-        MockUser user = grant.user();
-        String accessToken = context.tokens().sign(accessTokenClaims(grant), TOKEN_LIFETIME);
+    private JsonObject tokenResponse(MockUser user, String scope, String nonce, String refreshToken) {
+        String accessToken = context.tokens().sign(accessTokenClaims(user, scope), TOKEN_LIFETIME);
         context.grants().rememberAccessToken(accessToken, user);
         return new JsonObject()
                 .put("access_token", accessToken)
                 .put("token_type", "Bearer")
                 .put("expires_in", TOKEN_LIFETIME.toSeconds())
-                .put("scope", grant.request().scope())
-                .put("id_token", context.tokens().sign(idTokenClaims(grant), TOKEN_LIFETIME));
+                .put("scope", scope)
+                .put("refresh_token", refreshToken)
+                .put("id_token", context.tokens().sign(idTokenClaims(user, nonce), TOKEN_LIFETIME));
     }
 
-    private Map<String, Object> idTokenClaims(AuthorizationGrant grant) {
-        Map<String, Object> claims = new LinkedHashMap<>(context.config().profile().claimsFor(grant.user()));
+    private Map<String, Object> idTokenClaims(MockUser user, String nonce) {
+        Map<String, Object> claims = new LinkedHashMap<>(context.config().profile().claimsFor(user));
         claims.put("iss", context.issuer().get());
         claims.put("aud", context.config().clientId());
-        if (grant.request().nonce() != null) {
-            claims.put("nonce", grant.request().nonce());
+        if (nonce != null) {
+            claims.put("nonce", nonce);
         }
         return claims;
     }
 
-    private Map<String, Object> accessTokenClaims(AuthorizationGrant grant) {
+    private Map<String, Object> accessTokenClaims(MockUser user, String scope) {
         return Map.of(
                 "iss", context.issuer().get(),
-                "sub", grant.user().subject(),
+                "sub", user.subject(),
                 "aud", context.config().clientId(),
-                "scope", grant.request().scope());
+                "scope", scope);
     }
 
     private void authenticateClient(HttpServerRequest request) {

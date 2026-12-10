@@ -1,5 +1,9 @@
 package com.github.andreytondo.oidcsuite.mock;
 
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
@@ -16,9 +20,11 @@ public final class MockIdp {
     private static final String HOST = "127.0.0.1";
 
     private final HttpServer server;
+    private final IdpContext context;
 
-    private MockIdp(HttpServer server) {
+    private MockIdp(HttpServer server, IdpContext context) {
         this.server = server;
+        this.context = context;
     }
 
     public static Future<MockIdp> start(Vertx vertx, MockIdpConfig config) {
@@ -26,11 +32,23 @@ public final class MockIdp {
         IdpContext context = new IdpContext(config, new TokenIssuer(), new GrantStore(),
                 () -> "http://" + HOST + ":" + server.actualPort());
         server.requestHandler(router(vertx, context));
-        return server.listen(0, HOST).map(MockIdp::new);
+        return server.listen(0, HOST).map(listening -> new MockIdp(listening, context));
     }
 
     public String issuer() {
         return "http://" + HOST + ":" + port();
+    }
+
+    /**
+     * Signs an ID token for {@code user} as this provider would, but with another {@code iss}. It imitates
+     * credentials a front end obtained elsewhere, such as Google Identity Services, which may name the issuer
+     * differently from the discovery document.
+     */
+    public String idToken(MockUser user, String issuer) {
+        Map<String, Object> claims = new LinkedHashMap<>(context.config().profile().claimsFor(user));
+        claims.put("iss", issuer);
+        claims.put("aud", context.config().clientId());
+        return context.tokens().sign(claims, Duration.ofHours(1));
     }
 
     public int port() {

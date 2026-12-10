@@ -18,6 +18,7 @@ final class GrantStore {
     private final SecureRandom random = new SecureRandom();
     private final Map<String, AuthorizationGrant> codes = new ConcurrentHashMap<>();
     private final Map<String, MockUser> accessTokens = new ConcurrentHashMap<>();
+    private final Map<String, RefreshGrant> refreshTokens = new ConcurrentHashMap<>();
 
     String issueCode(MockUser user, AuthorizationRequest request) {
         String code = randomToken();
@@ -38,6 +39,16 @@ final class GrantStore {
 
     Optional<MockUser> userFor(String accessToken) {
         return Optional.ofNullable(accessTokens.get(accessToken));
+    }
+
+    String issueRefreshToken(MockUser user, String scope) {
+        String token = randomToken();
+        refreshTokens.put(token, new RefreshGrant(user, scope));
+        return token;
+    }
+
+    Optional<RefreshGrant> findRefreshGrant(String refreshToken) {
+        return Optional.ofNullable(refreshToken).map(refreshTokens::get);
     }
 
     private String randomToken() {
