@@ -55,6 +55,11 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
+     * How the suite talks to a provider when it trades an authorization code for tokens.
+     */
+    Exchange exchange();
+
+    /**
      * What the application hands to a signed-in single-page application.
      */
     Credential credential();
@@ -70,6 +75,29 @@ public interface OidcSuiteConfig {
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface Exchange {
+
+        /**
+         * How long a call to the provider may take before it is given up.
+         */
+        @WithDefault("PT5S")
+        Duration timeout();
+
+        /**
+         * How many times the discovery request is repeated after a network failure, a timeout or a server
+         * error. The code itself is never resent, because a provider may have consumed it already.
+         */
+        @WithDefault("1")
+        int retries();
+
+        /**
+         * How long the token endpoint found by discovery is remembered before it is looked up again.
+         */
+        @WithDefault("PT1H")
+        Duration discoveryTtl();
+    }
 
     @ConfigGroup
     interface Endpoints {
