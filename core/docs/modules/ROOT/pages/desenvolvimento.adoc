@@ -14,6 +14,8 @@ quarkus.oidc-suite.providers.govbr.enabled=true
 
 Na tela de login, você escolhe um usuário fictício. No gov.br eles são "Maria Ouro" (nível ouro, com uma empresa) e "João Bronze". O provedor falso do gov.br também responde as consultas de foto e de empresas.
 
+Os tokens do provedor falso valem uma hora. Para ver o que acontece quando a sessão sobrevive ao ID token, reduza a validade, por exemplo `quarkus.oidc-suite.dev-services.token-lifetime=PT10S`. O provedor falso do gov.br não emite _refresh token_, como o real; o do Google emite.
+
 Para desligar: `quarkus.oidc-suite.dev-services.enabled=false`. Em produção, o provedor sem credenciais impede a aplicação de subir, com uma mensagem apontando o `client-id` que falta.
 
 == Dev UI

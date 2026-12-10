@@ -1,9 +1,11 @@
 package com.github.andreytondo.oidcsuite.mock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
@@ -45,6 +47,29 @@ class RefreshTokenTest {
         JsonObject refreshed = new JsonObject(response.body());
         assertEquals(maria.subject(), Jwts.verify(refreshed.getString("id_token"), flow.jwks()).getString("sub"));
         assertEquals(refreshToken, refreshed.getString("refresh_token"));
+    }
+
+    @Test
+    void govBrIssuesNoRefreshToken() throws Exception {
+        try (RunningIdp govBr = RunningIdp.start(MockProfile.GOVBR)) {
+            AuthorizationCodeFlow govBrFlow = new AuthorizationCodeFlow(govBr);
+
+            assertFalse(govBrFlow.signIn(govBr.config().users().getFirst()).containsKey("refresh_token"));
+        }
+    }
+
+    @Test
+    void tokensExpireAfterTheConfiguredLifetime() throws Exception {
+        try (RunningIdp shortLived = RunningIdp.start(MockIdpConfig.defaults(MockProfile.GOOGLE)
+                .withTokenLifetime(Duration.ofSeconds(5)))) {
+            AuthorizationCodeFlow shortFlow = new AuthorizationCodeFlow(shortLived);
+
+            JsonObject tokens = shortFlow.signIn(shortLived.config().users().getFirst());
+
+            assertEquals(5, tokens.getLong("expires_in"));
+            JsonObject claims = Jwts.verify(tokens.getString("id_token"), shortFlow.jwks());
+            assertEquals(5, claims.getLong("exp") - claims.getLong("iat"));
+        }
     }
 
     @Test

@@ -28,6 +28,27 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
+a|icon:lock[title=Fixed at build time] [[quarkus-oidc-suite-core_quarkus-oidc-suite-dev-services-token-lifetime]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-dev-services-token-lifetime[`+++quarkus.oidc-suite.dev-services.token-lifetime+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.dev-services.token-lifetime+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long the tokens of the fake identity provider stay valid. A short value lets you see what happens when the session of a user outlives its ID token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_DEV_SERVICES_TOKEN_LIFETIME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_DEV_SERVICES_TOKEN_LIFETIME+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1H+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-root-path]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-root-path[`+++quarkus.oidc-suite.root-path+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.root-path+++[]
@@ -153,6 +174,132 @@ endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
 |`+++PT1M+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-max-entries]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-max-entries[`+++quarkus.oidc-suite.user-cache-max-entries+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.user-cache-max-entries+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How many users the cache holds. When it is full, the one used least recently is dropped.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_USER_CACHE_MAX_ENTRIES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_USER_CACHE_MAX_ENTRIES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++10000+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-force-secure]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-force-secure[`+++quarkus.oidc-suite.session-cookie.force-secure+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.session-cookie.force-secure+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the cookie is marked `Secure` even when the request reached the application over plain HTTP, which is what happens behind a proxy that terminates TLS and does not forward the scheme. Without it the cookie is `Secure` only on HTTPS requests.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_SESSION_COOKIE_FORCE_SECURE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_SESSION_COOKIE_FORCE_SECURE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-same-site]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-same-site[`+++quarkus.oidc-suite.session-cookie.same-site+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.session-cookie.same-site+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The `SameSite` attribute. `lax` lets the cookie travel on the top-level navigation that ends a login; `strict` breaks that return, and `none` requires `Secure`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_SESSION_COOKIE_SAME_SITE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_SESSION_COOKIE_SAME_SITE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`lax`, `strict`, `none`
+|`+++lax+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-exchange-timeout]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-exchange-timeout[`+++quarkus.oidc-suite.exchange.timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.exchange.timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long a call to the provider may take before it is given up.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_EXCHANGE_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_EXCHANGE_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT5S+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-exchange-retries]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-exchange-retries[`+++quarkus.oidc-suite.exchange.retries+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.exchange.retries+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How many times the discovery request is repeated after a network failure, a timeout or a server error. The code itself is never resent, because a provider may have consumed it already.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_EXCHANGE_RETRIES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_EXCHANGE_RETRIES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++1+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-exchange-discovery-ttl]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-exchange-discovery-ttl[`+++quarkus.oidc-suite.exchange.discovery-ttl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.exchange.discovery-ttl+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long the token endpoint found by discovery is remembered before it is looked up again.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_EXCHANGE_DISCOVERY_TTL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_EXCHANGE_DISCOVERY_TTL+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1H+++`
 
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-credential-mode]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-credential-mode[`+++quarkus.oidc-suite.credential.mode+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -300,6 +447,69 @@ endif::add-copy-button-to-env-var[]
 --
 |boolean
 |`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-enabled[`+++quarkus.oidc-suite.endpoints.token.rate-limit.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.token.rate-limit.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether requests beyond the limit are answered with `429`. The count is kept per client address and per instance; behind a proxy, enable `quarkus.http.proxy.proxy-address-forwarding` so that the address is the client's.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_RATE_LIMIT_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_RATE_LIMIT_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-requests]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-requests[`+++quarkus.oidc-suite.endpoints.token.rate-limit.requests+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.token.rate-limit.requests+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How many requests one client may make in each window.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_RATE_LIMIT_REQUESTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_RATE_LIMIT_REQUESTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++30+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-window]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-window[`+++quarkus.oidc-suite.endpoints.token.rate-limit.window+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.token.rate-limit.window+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The length of the window.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_RATE_LIMIT_WINDOW+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_RATE_LIMIT_WINDOW+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1M+++`
 
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-me-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-me-enabled[`+++quarkus.oidc-suite.endpoints.me.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]

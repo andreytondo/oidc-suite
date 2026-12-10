@@ -9,6 +9,7 @@ import com.github.andreytondo.oidcsuite.core.ProviderConfig;
 import io.quarkus.oidc.OidcTenantConfig;
 import io.quarkus.oidc.OidcTenantConfigBuilder;
 import io.quarkus.oidc.runtime.OidcTenantConfig.ApplicationType;
+import io.quarkus.oidc.runtime.OidcTenantConfig.Authentication.CookieSameSite;
 
 /** Turns a provider into the {@code quarkus-oidc} tenant that authenticates its users. */
 final class TenantConfigFactory {
@@ -17,6 +18,11 @@ final class TenantConfigFactory {
     }
 
     static OidcTenantConfig create(OidcSuiteProvider provider, String rootPath, String postLogoutPath) {
+        return create(provider, rootPath, postLogoutPath, false, CookieSameSite.LAX);
+    }
+
+    static OidcTenantConfig create(OidcSuiteProvider provider, String rootPath, String postLogoutPath,
+            boolean cookieForceSecure, CookieSameSite cookieSameSite) {
         ProviderConfig config = provider.config();
         OidcTenantConfigBuilder tenant = OidcTenantConfig.builder()
                 .tenantId(provider.id())
@@ -29,6 +35,8 @@ final class TenantConfigFactory {
                 .redirectPath(rootPath + "/" + provider.id() + "/callback")
                 .restorePathAfterRedirect(true)
                 .pkceRequired(config.pkce())
+                .cookieForceSecure(cookieForceSecure)
+                .cookieSameSite(cookieSameSite)
                 .scopes(config.scopes().orElseGet(provider::defaultScopes))
                 .extraParams(authorizationParams(provider))
                 .end();

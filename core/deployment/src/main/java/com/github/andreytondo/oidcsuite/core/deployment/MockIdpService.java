@@ -1,5 +1,6 @@
 package com.github.andreytondo.oidcsuite.core.deployment;
 
+import java.time.Duration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -20,9 +21,9 @@ final class MockIdpService implements Startable {
     private Vertx vertx;
     private MockIdp idp;
 
-    MockIdpService(ConfiguredProviders.Provider provider) {
+    MockIdpService(ConfiguredProviders.Provider provider, Duration tokenLifetime) {
         this.provider = provider;
-        this.config = MockIdpConfig.defaults(provider.profile());
+        this.config = MockIdpConfig.defaults(provider.profile()).withTokenLifetime(tokenLifetime);
     }
 
     @Override

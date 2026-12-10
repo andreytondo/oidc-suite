@@ -1,6 +1,8 @@
 package com.github.andreytondo.oidcsuite.core.runtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -14,6 +16,7 @@ import com.github.andreytondo.oidcsuite.core.TestProviderConfig;
 
 import io.quarkus.oidc.OidcTenantConfig;
 import io.quarkus.oidc.runtime.OidcTenantConfig.ApplicationType;
+import io.quarkus.oidc.runtime.OidcTenantConfig.Authentication.CookieSameSite;
 
 class TenantConfigFactoryTest {
 
@@ -37,6 +40,18 @@ class TenantConfigFactoryTest {
         OidcTenantConfig tenant = TenantConfigFactory.create(new GenericOidcProvider("keycloak", withRoles), "/auth", "/");
 
         assertEquals(Optional.of(List.of("realm_access/roles")), tenant.roles().roleClaimPath());
+    }
+
+    @Test
+    void theSessionCookieIsLaxAndNotForcedSecureUnlessAskedTo() {
+        OidcTenantConfig defaults = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/");
+        OidcTenantConfig strict = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/", true,
+                CookieSameSite.STRICT);
+
+        assertEquals(CookieSameSite.LAX, defaults.authentication().cookieSameSite());
+        assertFalse(defaults.authentication().cookieForceSecure());
+        assertEquals(CookieSameSite.STRICT, strict.authentication().cookieSameSite());
+        assertTrue(strict.authentication().cookieForceSecure());
     }
 
     @Test

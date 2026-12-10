@@ -55,6 +55,22 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
+     * How many users the cache holds. When it is full, the one used least recently is dropped.
+     */
+    @WithDefault("10000")
+    int userCacheMaxEntries();
+
+    /**
+     * The session cookie of the providers' login. It is always {@code HttpOnly}.
+     */
+    SessionCookie sessionCookie();
+
+    /**
+     * How the suite talks to a provider when it trades an authorization code for tokens.
+     */
+    Exchange exchange();
+
+    /**
      * What the application hands to a signed-in single-page application.
      */
     Credential credential();
@@ -70,6 +86,54 @@ public interface OidcSuiteConfig {
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface SessionCookie {
+
+        /**
+         * Whether the cookie is marked {@code Secure} even when the request reached the application over
+         * plain HTTP, which is what happens behind a proxy that terminates TLS and does not forward the
+         * scheme. Without it the cookie is {@code Secure} only on HTTPS requests.
+         */
+        @WithDefault("false")
+        boolean forceSecure();
+
+        /**
+         * The {@code SameSite} attribute. {@code lax} lets the cookie travel on the top-level navigation
+         * that ends a login; {@code strict} breaks that return, and {@code none} requires {@code Secure}.
+         */
+        @WithDefault("lax")
+        SameSite sameSite();
+
+        enum SameSite {
+            LAX,
+            STRICT,
+            NONE
+        }
+    }
+
+    @ConfigGroup
+    interface Exchange {
+
+        /**
+         * How long a call to the provider may take before it is given up.
+         */
+        @WithDefault("PT5S")
+        Duration timeout();
+
+        /**
+         * How many times the discovery request is repeated after a network failure, a timeout or a server
+         * error. The code itself is never resent, because a provider may have consumed it already.
+         */
+        @WithDefault("1")
+        int retries();
+
+        /**
+         * How long the token endpoint found by discovery is remembered before it is looked up again.
+         */
+        @WithDefault("PT1H")
+        Duration discoveryTtl();
+    }
 
     @ConfigGroup
     interface Endpoints {
@@ -88,7 +152,7 @@ public interface OidcSuiteConfig {
          * {@code POST <root-path>/<provider>/token}: signs in a single-page application that obtained a code or
          * an ID token itself.
          */
-        Endpoint token();
+        TokenEndpoint token();
 
         /**
          * {@code GET <root-path>/me}: the signed-in user.
@@ -104,6 +168,45 @@ public interface OidcSuiteConfig {
          */
         @WithDefault("true")
         boolean enabled();
+    }
+
+    @ConfigGroup
+    interface TokenEndpoint {
+
+        /**
+         * Whether the endpoint is served.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * Limits how often one client may call the endpoint.
+         */
+        RateLimit rateLimit();
+    }
+
+    @ConfigGroup
+    interface RateLimit {
+
+        /**
+         * Whether requests beyond the limit are answered with {@code 429}. The count is kept per client
+         * address and per instance; behind a proxy, enable {@code quarkus.http.proxy.proxy-address-forwarding}
+         * so that the address is the client's.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * How many requests one client may make in each window.
+         */
+        @WithDefault("30")
+        int requests();
+
+        /**
+         * The length of the window.
+         */
+        @WithDefault("PT1M")
+        Duration window();
     }
 
     @ConfigGroup

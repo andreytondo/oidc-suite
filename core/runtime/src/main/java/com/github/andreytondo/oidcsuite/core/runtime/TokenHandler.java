@@ -130,6 +130,8 @@ final class TokenHandler implements Handler<RoutingContext> {
     private static void fail(RoutingContext context, Throwable failure) {
         if (failure instanceof IllegalArgumentException) {
             Problems.send(context, 400, "Missing id_token or code parameters");
+        } else if (failure instanceof ExchangeFailedException exchange && exchange.unavailable()) {
+            Problems.send(context, 502, "The identity provider is unavailable");
         } else if (failure instanceof AuthenticationFailedException || failure instanceof ExchangeFailedException) {
             Problems.send(context, 401, "Sign-in failed");
         } else {

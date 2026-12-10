@@ -23,7 +23,11 @@ final class RunningIdp implements AutoCloseable {
     }
 
     static RunningIdp start(MockProfile profile) {
-        return new RunningIdp(MockIdpConfig.defaults(profile));
+        return start(MockIdpConfig.defaults(profile));
+    }
+
+    static RunningIdp start(MockIdpConfig config) {
+        return new RunningIdp(config);
     }
 
     MockIdp idp() {
