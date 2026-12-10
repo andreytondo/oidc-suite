@@ -3,7 +3,6 @@ package com.github.andreytondo.oidcsuite.mock;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.security.MessageDigest;
-import java.time.Duration;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -17,7 +16,6 @@ import io.vertx.ext.web.RoutingContext;
 /** Token endpoint for the {@code authorization_code} and {@code refresh_token} grants. */
 final class TokenHandler implements Handler<RoutingContext> {
 
-    private static final Duration TOKEN_LIFETIME = Duration.ofHours(1);
     private static final String BASIC_PREFIX = "Basic ";
 
     private final IdpContext context;
@@ -49,7 +47,9 @@ final class TokenHandler implements Handler<RoutingContext> {
         AuthorizationGrant grant = context.grants().redeem(request.getParam("code"))
                 .orElseThrow(() -> OAuthException.invalidGrant("Invalid or expired authorization code"));
         verify(grant, request);
-        String refreshToken = context.grants().issueRefreshToken(grant.user(), grant.request().scope());
+        String refreshToken = context.config().profile().issuesRefreshTokens()
+                ? context.grants().issueRefreshToken(grant.user(), grant.request().scope())
+                : null;
         return tokenResponse(grant.user(), grant.request().scope(), grant.request().nonce(), refreshToken);
     }
 
@@ -70,15 +70,18 @@ final class TokenHandler implements Handler<RoutingContext> {
     }
 
     private JsonObject tokenResponse(MockUser user, String scope, String nonce, String refreshToken) {
-        String accessToken = context.tokens().sign(accessTokenClaims(user, scope), TOKEN_LIFETIME);
+        String accessToken = context.tokens().sign(accessTokenClaims(user, scope), context.config().tokenLifetime());
         context.grants().rememberAccessToken(accessToken, user);
-        return new JsonObject()
+        JsonObject response = new JsonObject()
                 .put("access_token", accessToken)
                 .put("token_type", "Bearer")
-                .put("expires_in", TOKEN_LIFETIME.toSeconds())
+                .put("expires_in", context.config().tokenLifetime().toSeconds())
                 .put("scope", scope)
-                .put("refresh_token", refreshToken)
-                .put("id_token", context.tokens().sign(idTokenClaims(user, nonce), TOKEN_LIFETIME));
+                .put("id_token", context.tokens().sign(idTokenClaims(user, nonce), context.config().tokenLifetime()));
+        if (refreshToken != null) {
+            response.put("refresh_token", refreshToken);
+        }
+        return response;
     }
 
     private Map<String, Object> idTokenClaims(MockUser user, String nonce) {

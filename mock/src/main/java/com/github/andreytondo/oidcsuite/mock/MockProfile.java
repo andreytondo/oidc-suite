@@ -10,6 +10,11 @@ public enum MockProfile {
 
     GOOGLE {
         @Override
+        boolean issuesRefreshTokens() {
+            return true;
+        }
+
+        @Override
         List<MockUser> defaultUsers() {
             return List.of(
                     MockUser.of("110169484474386276334", "Maria Workspace", "maria@example.com")
@@ -23,7 +28,13 @@ public enum MockProfile {
         }
     },
 
+    /** gov.br documents no refresh token: once the short-lived ID token expires, the user signs in again. */
     GOVBR {
+        @Override
+        boolean issuesRefreshTokens() {
+            return false;
+        }
+
         @Override
         List<MockUser> defaultUsers() {
             return List.of(
@@ -48,6 +59,8 @@ public enum MockProfile {
                 .toList();
         return Map.of("level", level, "reliabilities", seals);
     }
+
+    abstract boolean issuesRefreshTokens();
 
     abstract List<MockUser> defaultUsers();
 
