@@ -679,6 +679,27 @@ endif::add-copy-button-to-env-var[]
 |Map<String,String>
 |
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-audience]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-audience[`+++quarkus.oidc-suite.providers."provider".audience+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.providers."provider".audience+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Values the `aud` claim of a token must contain for this provider to accept it, for ID tokens and bearer tokens alike. Defaults to the `client-id`, so a token the provider issued to another application is rejected. Set it when the provider's access tokens carry a different audience.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__AUDIENCE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_PROVIDERS__PROVIDER__AUDIENCE+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-roles-claim]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-roles-claim[`+++quarkus.oidc-suite.providers."provider".roles-claim+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.providers."provider".roles-claim+++[]

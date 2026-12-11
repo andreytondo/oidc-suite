@@ -43,6 +43,16 @@ class TenantConfigFactoryTest {
     }
 
     @Test
+    void tokensMustBeAddressedToTheClientUnlessAnAudienceIsConfigured() {
+        OidcTenantConfig defaults = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/");
+        OidcTenantConfig custom = TenantConfigFactory.create(
+                new GenericOidcProvider("a", CONFIG.withAudience(Optional.of(List.of("api", "account")))), "/auth", "/");
+
+        assertEquals(Optional.of(List.of("client")), defaults.token().audience());
+        assertEquals(Optional.of(List.of("api", "account")), custom.token().audience());
+    }
+
+    @Test
     void theSessionCookieIsLaxAndNotForcedSecureUnlessAskedTo() {
         OidcTenantConfig defaults = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/");
         OidcTenantConfig strict = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/", true,
@@ -67,7 +77,7 @@ class TenantConfigFactoryTest {
         OidcTenantConfig defaults = TenantConfigFactory.create(new GenericOidcProvider("a", CONFIG), "/auth", "/");
         OidcTenantConfig configured = TenantConfigFactory.create(new GenericOidcProvider("a",
                 new TestProviderConfig(true, CONFIG.authServerUrl(), CONFIG.clientId(), CONFIG.clientSecret(),
-                        Optional.of(List.of("openid", "custom")), true, Map.of(), Optional.empty())),
+                        Optional.of(List.of("openid", "custom")), true, Map.of(), Optional.empty(), Optional.empty())),
                 "/auth", "/");
 
         assertEquals(List.of("openid", "profile", "email"), defaults.authentication().scopes().orElseThrow());

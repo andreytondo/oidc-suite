@@ -48,6 +48,11 @@ final class UnconfiguredProviderConfig implements ProviderConfig {
     }
 
     @Override
+    public Optional<List<String>> audience() {
+        return Optional.empty();
+    }
+
+    @Override
     public Optional<String> rolesClaim() {
         return Optional.empty();
     }
