@@ -58,16 +58,26 @@ public class OidcSuiteRoutes {
                     config.postLoginRedirect());
             router.get(root + "/:provider/login").handler(context -> login(context, policy));
         }
+        RateLimiter limiter = rateLimiter(endpoints.token().rateLimit()).orElse(null);
         if (endpoints.token().enabled()) {
-            String path = root + "/:provider/token";
-            rateLimiter(endpoints.token().rateLimit())
-                    .ifPresent(limiter -> router.post(path).order(-1).handler(rateLimited(limiter)));
-            router.post(path).handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
-                    .handler(new TokenHandler(root, providers, exchange, identities, appJwt));
+            token(router, root + "/:provider/token", limiter,
+                    new TokenHandler(root, providers, exchange, identities, appJwt, false,
+                            endpoints.token().requireNonce()));
+        }
+        if (endpoints.refresh().enabled()) {
+            token(router, root + "/:provider/refresh", limiter,
+                    new TokenHandler(root, providers, exchange, identities, appJwt, true, false));
         }
         if (endpoints.me().enabled()) {
             router.get(root + "/me").handler(this::me);
         }
+    }
+
+    private static void token(Router router, String path, RateLimiter limiter, Handler<RoutingContext> handler) {
+        if (limiter != null) {
+            router.post(path).order(-1).handler(rateLimited(limiter));
+        }
+        router.post(path).handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES)).handler(handler);
     }
 
     private static Optional<RateLimiter> rateLimiter(RateLimit limit) {

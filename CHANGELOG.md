@@ -6,7 +6,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Segurança
+- Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
+
 ### Adicionado
+- Extensões `quarkus-oidc-suite-keycloak` e `quarkus-oidc-suite-entra`, com perfis `KEYCLOAK` e `ENTRA` no provedor falso.
+- `OidcSuiteProvider.acceptsIssuer`, para provedores cujo emissor traz o _tenant_.
+- `POST /auth/<provedor>/refresh` e `refresh_token` na resposta do `/token`.
+- `nonce` no `/token` e `endpoints.token.require-nonce`.
+- `quarkus.oidc-suite.govbr.api-timeout` e `GovBrApi` com timeout.
 - Limite de requisições no `POST /auth/<provedor>/token` (`endpoints.token.rate-limit.*`).
 - `exchange.timeout`, `exchange.retries` e `exchange.discovery-ttl` para a troca de `code`.
 - `session-cookie.force-secure` e `session-cookie.same-site` para o cookie de sessão.

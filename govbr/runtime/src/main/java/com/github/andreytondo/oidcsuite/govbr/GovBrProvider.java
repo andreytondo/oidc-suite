@@ -21,6 +21,7 @@ import com.github.andreytondo.oidcsuite.core.ProviderConfig;
 import io.quarkus.oidc.OidcTenantConfigBuilder;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.smallrye.mutiny.Uni;
+import io.vertx.core.json.DecodeException;
 import io.vertx.core.json.JsonObject;
 
 /**
@@ -89,7 +90,7 @@ public class GovBrProvider implements OidcSuiteProvider {
     @Override
     public OidcSuiteUser toUser(SecurityIdentity identity) {
         JsonWebToken token = (JsonWebToken) identity.getPrincipal();
-        String cpf = token.getSubject().replaceAll("\\D", "");
+        String cpf = String.valueOf(token.getSubject()).replaceAll("\\D", "");
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("cpf", cpf);
         copyClaim(token, "social_name", attributes);
@@ -117,13 +118,23 @@ public class GovBrProvider implements OidcSuiteProvider {
 
     private static Optional<JsonObject> reliability(JsonWebToken token) {
         Object info = token.getClaim("reliability_info");
-        return info == null ? Optional.empty() : Optional.of(new JsonObject(info.toString()));
+        if (info == null) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(new JsonObject(info.toString()));
+        } catch (DecodeException e) {
+            return Optional.empty();
+        }
     }
 
     private static List<String> seals(JsonWebToken token) {
         List<String> seals = new ArrayList<>();
-        reliability(token).map(info -> info.getJsonArray("reliabilities")).ifPresent(array -> array.forEach(
-                entry -> seals.add(((JsonObject) entry).getString("id"))));
+        reliability(token).map(info -> info.getJsonArray("reliabilities")).ifPresent(array -> array.forEach(entry -> {
+            if (entry instanceof JsonObject seal && seal.getString("id") != null) {
+                seals.add(seal.getString("id"));
+            }
+        }));
         return List.copyOf(seals);
     }
 

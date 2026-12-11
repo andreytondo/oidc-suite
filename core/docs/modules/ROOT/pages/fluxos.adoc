@@ -80,6 +80,22 @@ O backend troca o `code` no provedor com o segredo do cliente, que nunca vai ao 
 
 O ID token só é aceito se a audiência for o `client-id` do provedor.
 
+Se o cliente enviar `"nonce": "..."` junto do `id_token`, o ID token precisa carregar o mesmo `nonce`, o que o amarra ao login que começou naquele cliente. Com `quarkus.oidc-suite.endpoints.token.require-nonce=true`, um `id_token` sem `nonce` é recusado. A troca de `code` não é afetada.
+
+=== Renovação
+
+Quando o provedor devolve um `refresh_token` (o Google com `offline-access`, o Keycloak e o Entra ID, por exemplo), ele vem na resposta acima. A SPA o troca por novas credenciais sem refazer o login:
+
+[source,http]
+----
+POST /auth/google/refresh
+Content-Type: application/json
+
+{"refresh_token": "..."}
+----
+
+A resposta tem o mesmo formato do `/token`, e com `app-jwt` um novo JWT é emitido. Provedores sem _refresh token_, como o gov.br, respondem `401`; o usuário entra de novo. O endpoint tem o mesmo limite de requisições do `/token` e pode ser desligado em `endpoints.refresh.enabled=false`.
+
 .Fluxo 4
 ....
 SPA                  Aplicação (suíte)              Provedor

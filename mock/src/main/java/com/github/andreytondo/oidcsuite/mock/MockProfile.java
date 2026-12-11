@@ -28,6 +28,61 @@ public enum MockProfile {
         }
     },
 
+    /** Keycloak puts the roles of the realm and of the client in nested claims of the token. */
+    KEYCLOAK {
+        @Override
+        boolean issuesRefreshTokens() {
+            return true;
+        }
+
+        @Override
+        List<MockUser> defaultUsers() {
+            return List.of(
+                    MockUser.of("5d2f6a52-8f38-4a5c-a0a3-1d2b7b1c0001", "Maria Admin", "maria@example.com")
+                            .withClaim("preferred_username", "maria")
+                            .withClaim("given_name", "Maria")
+                            .withClaim("family_name", "Admin")
+                            .withClaim("realm_access", Map.of("roles", List.of("admin", "user")))
+                            .withClaim("resource_access", Map.of("mock-client", Map.of("roles", List.of("editor")))),
+                    MockUser.of("5d2f6a52-8f38-4a5c-a0a3-1d2b7b1c0002", "João Comum", "joao@example.com")
+                            .withClaim("preferred_username", "joao")
+                            .withClaim("realm_access", Map.of("roles", List.of("user"))));
+        }
+
+        @Override
+        Map<String, Object> extraClaims(MockUser user) {
+            return Map.of("email_verified", true);
+        }
+    },
+
+    /** Entra ID names the tenant in the issuer and the claims {@code tid}, {@code oid} and {@code roles}. */
+    ENTRA {
+        @Override
+        boolean issuesRefreshTokens() {
+            return true;
+        }
+
+        @Override
+        List<MockUser> defaultUsers() {
+            return List.of(
+                    MockUser.of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-maria", "Maria Contoso", "maria@contoso.example")
+                            .withClaim("tid", "11111111-1111-1111-1111-111111111111")
+                            .withClaim("oid", "22222222-2222-2222-2222-222222222201")
+                            .withClaim("preferred_username", "maria@contoso.example")
+                            .withClaim("roles", List.of("Admin"))
+                            .withClaim("groups", List.of("33333333-3333-3333-3333-333333333301")),
+                    MockUser.of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-joao", "João Fabrikam", "joao@fabrikam.example")
+                            .withClaim("tid", "44444444-4444-4444-4444-444444444444")
+                            .withClaim("oid", "22222222-2222-2222-2222-222222222202")
+                            .withClaim("preferred_username", "joao@fabrikam.example"));
+        }
+
+        @Override
+        Map<String, Object> extraClaims(MockUser user) {
+            return Map.of();
+        }
+    },
+
     /** gov.br documents no refresh token: once the short-lived ID token expires, the user signs in again. */
     GOVBR {
         @Override

@@ -155,6 +155,13 @@ public interface OidcSuiteConfig {
         TokenEndpoint token();
 
         /**
+         * {@code POST <root-path>/<provider>/refresh}: trades the {@code refresh_token} the provider issued for
+         * new tokens. Providers that issue none, such as gov.br, answer {@code 401}. Shares the rate limit of the
+         * token endpoint.
+         */
+        Endpoint refresh();
+
+        /**
          * {@code GET <root-path>/me}: the signed-in user.
          */
         Endpoint me();
@@ -178,6 +185,13 @@ public interface OidcSuiteConfig {
          */
         @WithDefault("true")
         boolean enabled();
+
+        /**
+         * Whether an ID token sent directly must carry the {@code nonce} the client sends along. Without it, a
+         * nonce is checked only when the client sends one. A code exchange is not affected.
+         */
+        @WithDefault("false")
+        boolean requireNonce();
 
         /**
          * Limits how often one client may call the endpoint.

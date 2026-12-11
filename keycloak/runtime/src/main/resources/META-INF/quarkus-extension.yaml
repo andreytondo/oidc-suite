@@ -1,0 +1,9 @@
+name: OIDC Suite - Keycloak
+#description: Keycloak provider on top of OIDC Core
+metadata:
+#  keywords:
+#    - keycloak
+#  guide: https://docs.quarkiverse.io/keycloak/dev/ # To create and publish this guide, see https://github.com/quarkiverse/quarkiverse/wiki#documenting-your-extension
+#  categories:
+#    - "miscellaneous"
+#  status: "preview"

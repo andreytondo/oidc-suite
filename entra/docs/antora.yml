@@ -1,0 +1,5 @@
+name: quarkus-oidc-suite-entra
+title: OIDC Suite - Entra
+version: dev
+nav:
+  - modules/ROOT/nav.adoc

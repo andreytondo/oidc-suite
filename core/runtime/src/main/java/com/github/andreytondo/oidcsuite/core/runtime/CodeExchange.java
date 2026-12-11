@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -78,8 +79,26 @@ public class CodeExchange {
         this.clock = clock;
     }
 
+    @PreDestroy
+    void close() {
+        client.close();
+    }
+
     Uni<JsonObject> exchange(OidcSuiteProvider provider, Request request) {
-        return tokenEndpoint(provider).chain(endpoint -> post(provider, endpoint, request));
+        MultiMap form = MultiMap.caseInsensitiveMultiMap()
+                .add("grant_type", "authorization_code")
+                .add("code", request.code())
+                .add("redirect_uri", request.redirectUri())
+                .add("code_verifier", request.codeVerifier());
+        return tokenEndpoint(provider).chain(endpoint -> post(provider, endpoint, form));
+    }
+
+    /** Trades a refresh token for new tokens. The provider decides whether it also rotates the refresh token. */
+    Uni<JsonObject> refresh(OidcSuiteProvider provider, String refreshToken) {
+        MultiMap form = MultiMap.caseInsensitiveMultiMap()
+                .add("grant_type", "refresh_token")
+                .add("refresh_token", refreshToken);
+        return tokenEndpoint(provider).chain(endpoint -> post(provider, endpoint, form));
     }
 
     private Uni<String> tokenEndpoint(OidcSuiteProvider provider) {
@@ -103,13 +122,8 @@ public class CodeExchange {
                 });
     }
 
-    private Uni<JsonObject> post(OidcSuiteProvider provider, String endpoint, Request request) {
+    private Uni<JsonObject> post(OidcSuiteProvider provider, String endpoint, MultiMap form) {
         ProviderConfig config = provider.config();
-        MultiMap form = MultiMap.caseInsensitiveMultiMap()
-                .add("grant_type", "authorization_code")
-                .add("code", request.code())
-                .add("redirect_uri", request.redirectUri())
-                .add("code_verifier", request.codeVerifier());
         HttpRequest<?> http = client.postAbs(endpoint).timeout(timeout.toMillis());
         config.clientSecret().ifPresentOrElse(
                 secret -> http.basicAuthentication(config.clientId().orElseThrow(), secret),
@@ -123,7 +137,7 @@ public class CodeExchange {
                     }
                     if (response.statusCode() != 200) {
                         throw new ExchangeFailedException(
-                                "The provider rejected the code with status " + response.statusCode());
+                                "The provider rejected the request with status " + response.statusCode());
                     }
                     return response.bodyAsJsonObject();
                 });

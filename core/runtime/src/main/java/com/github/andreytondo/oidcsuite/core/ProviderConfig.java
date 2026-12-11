@@ -60,6 +60,13 @@ public interface ProviderConfig {
     Map<String, String> extraParams();
 
     /**
+     * Values the {@code aud} claim of a token must contain for this provider to accept it, for ID tokens and
+     * bearer tokens alike. Defaults to the {@code client-id}, so a token the provider issued to another
+     * application is rejected. Set it when the provider's access tokens carry a different audience.
+     */
+    Optional<List<String>> audience();
+
+    /**
      * Path of the claim holding the roles of the user, when the provider issues them.
      */
     Optional<String> rolesClaim();

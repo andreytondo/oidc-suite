@@ -7,6 +7,8 @@ Login com provedores OpenID Connect para aplicações Quarkus, construído sobre
 | `quarkus-oidc-suite-core` | Núcleo. Já atende qualquer provedor OpenID Connect só com configuração. |
 | `quarkus-oidc-suite-google` | Google: restrição de domínio, Google Identity Services e acesso offline. |
 | `quarkus-oidc-suite-govbr` | gov.br: CPF, nível e selos da conta, foto e empresas. |
+| `quarkus-oidc-suite-keycloak` | Keycloak: URL por servidor e _realm_, papéis de _realm_ e de cliente. |
+| `quarkus-oidc-suite-entra` | Microsoft Entra ID: multi-_tenant_, lista de _tenants_, _app roles_ e grupos. |
 | `quarkus-oidc-suite-mock` | Provedor OpenID Connect falso para desenvolvimento e testes. |
 
 ## Começando
@@ -93,7 +95,7 @@ Abra `http://localhost:8080`.
 
 ## Documentação
 
-A documentação em português está em `core/docs`, `google/docs` e `govbr/docs` (Antora). Para gerar o site localmente:
+A documentação em português está em `core/docs`, `google/docs`, `govbr/docs`, `keycloak/docs` e `entra/docs` (Antora). Para gerar o site localmente:
 
 ```bash
 npm install

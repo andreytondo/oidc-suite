@@ -8,7 +8,8 @@ O que a suíte faz por você, e o que continua sendo responsabilidade da aplica�
 
 * *Redirecionamento seguro.* `redirect` só aceita caminhos da própria aplicação ou origens em `allowed-redirect-origins`. Valores como `//outro-site` ou `https://outro-site` são ignorados.
 * *PKCE* ligado por padrão em todos os provedores (`providers.<id>.pkce`).
-* *Audiência.* No `POST /auth/<provedor>/token`, o ID token só é aceito se `aud` contiver o `client-id` do provedor.
+* *Audiência.* Todo token, seja ID token no `POST /auth/<provedor>/token` ou Bearer em qualquer rota, só é aceito se `aud` contiver o `client-id` do provedor. Isso impede que outra aplicação que usa o mesmo provedor reaproveite aqui os tokens dos seus usuários. Se os _access tokens_ do provedor trazem outra audiência (o Keycloak usa `account`, por exemplo), informe-a em `providers.<id>.audience`.
+* *Nonce.* O `/token` confere o `nonce` quando o cliente o envia, e `endpoints.token.require-nonce=true` o torna obrigatório para `id_token` enviado diretamente.
 * *Emissor.* Cada provedor valida o `iss` esperado; o Google aceita as duas grafias que ele usa, e nenhuma outra.
 * *Segredo no servidor.* A troca de `code` no `POST .../token` usa o `client-secret` no backend. Ele nunca é enviado ao navegador.
 * *Limite de requisições.* `POST .../token` aceita, por padrão, 30 chamadas por minuto de cada endereço; acima disso responde `429` com `Retry-After`. Ajuste em `quarkus.oidc-suite.endpoints.token.rate-limit.*`. Atrás de um proxy, ative `quarkus.http.proxy.proxy-address-forwarding`, senão todos os clientes parecem ter o endereço do proxy.

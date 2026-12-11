@@ -1,5 +1,6 @@
 package com.github.andreytondo.oidcsuite.govbr;
 
+import java.time.Duration;
 import java.util.Optional;
 
 import io.quarkus.runtime.annotations.ConfigGroup;
@@ -32,6 +33,12 @@ public interface GovBrConfig {
      * Base URL of the gov.br APIs (companies). Defaults to the one of the {@code environment}.
      */
     Optional<String> apiUrl();
+
+    /**
+     * How long a call to the gov.br APIs (photo, companies) may take before it is given up.
+     */
+    @WithDefault("PT5S")
+    Duration apiTimeout();
 
     /**
      * Access to the companies (CNPJ) linked to the citizen.

@@ -1,6 +1,7 @@
 package com.github.andreytondo.oidcsuite.core.runtime;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
@@ -30,6 +31,7 @@ final class TenantConfigFactory {
                 .authServerUrl(config.authServerUrl().or(provider::defaultAuthServerUrl).orElseThrow())
                 .clientId(config.clientId().orElseThrow());
         config.clientSecret().ifPresent(tenant::credentials);
+        tenant.token().audience(audience(config).toArray(String[]::new)).end();
         config.rolesClaim().ifPresent(claim -> tenant.roles().roleClaimPath(claim).end());
         tenant.authentication()
                 .redirectPath(rootPath + "/" + provider.id() + "/callback")
@@ -43,6 +45,11 @@ final class TenantConfigFactory {
         tenant.logout().path(rootPath + "/" + provider.id() + "/logout").postLogoutPath(postLogoutPath).end();
         provider.customize(tenant);
         return tenant.build();
+    }
+
+    private static List<String> audience(ProviderConfig config) {
+        return config.audience().filter(values -> !values.isEmpty())
+                .orElseGet(() -> List.of(config.clientId().orElseThrow()));
     }
 
     private static Map<String, String> authorizationParams(OidcSuiteProvider provider) {

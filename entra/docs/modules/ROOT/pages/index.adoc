@@ -1,0 +1,64 @@
+= Login com Microsoft Entra ID
+
+include::./_includes/attributes.adoc[]
+
+Esta extensão adiciona o login com o Microsoft Entra ID (antigo Azure AD) à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite], com aplicações de um único _tenant_ ou multi-_tenant_.
+
+== Instalação
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-entra</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuração
+
+Registre a aplicação no Entra ID, cadastre `<sua-aplicação>/auth/entra/callback` como URI de redirecionamento (plataforma _Web_) e crie um segredo de cliente.
+
+[source,properties]
+----
+quarkus.oidc-suite.entra.tenant=<id-do-seu-tenant>
+quarkus.oidc-suite.providers.entra.client-id=${ENTRA_CLIENT_ID}
+quarkus.oidc-suite.providers.entra.client-secret=${ENTRA_CLIENT_SECRET}
+----
+
+`tenant` aceita o id ou o domínio de um _tenant_, ou `organizations`, `consumers` e `common` (o padrão) para aplicações multi-_tenant._
+
+== Quem pode entrar
+
+O Entra coloca o _tenant_ no emissor do token (`https://login.microsoftonline.com/<tid>/v2.0`), então um emissor fixo não serve a uma aplicação multi-_tenant_. A extensão confere o emissor contra a _claim_ `tid` e contra os _tenants_ permitidos:
+
+* Com `tenant` igual a um id, só ele entra.
+* Com `organizations`, `consumers` ou `common`, qualquer _tenant_ entra, a menos que você restrinja:
+
+[source,properties]
+----
+quarkus.oidc-suite.entra.allowed-tenants=11111111-1111-1111-1111-111111111111,22222222-2222-2222-2222-222222222222
+----
+
+Tokens de um _tenant_ fora da lista são recusados (401), inclusive como Bearer.
+
+== O usuário
+
+* `OidcSuiteUser.roles()` recebe os _app roles_ da _claim_ `roles` e, se o Entra os emitir, os ids de `groups`.
+* `attributes` traz `tid`, `oid`, `preferred_username` e `groups`.
+* O ID token v2 muitas vezes não traz `email`; nesse caso, `preferred_username` é usado quando parece um endereço, e `emailVerified` fica `false`.
+
+== Refresh token
+
+O Entra só emite _refresh token_ com o escopo `offline_access`:
+
+[source,properties]
+----
+quarkus.oidc-suite.entra.offline-access=true
+----
+
+Com isso, `POST /auth/entra/refresh` funciona (veja xref:quarkus-oidc-suite-core::fluxos.adoc[Fluxos]).
+
+== Desenvolvimento
+
+Sem credenciais, em `dev` e `test`, um Entra falso entra no lugar, com usuários de dois _tenants_ diferentes.
