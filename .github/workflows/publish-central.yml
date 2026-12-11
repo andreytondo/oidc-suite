@@ -1,5 +1,9 @@
 name: Publish to Maven Central
 
+# ATENÇÃO: o Central Portal só verifica namespaces `io.github.<usuario>` (ou um domínio próprio); o groupId
+# atual, `com.github.andreytondo.oidcsuite`, seria recusado. Antes de usar, troque o groupId (BOM, módulos e
+# documentação) ou registre um namespace verificável.
+#
 # Manual: publishes an existing tag to Maven Central. Needs the secrets
 # CENTRAL_USERNAME and CENTRAL_PASSWORD (a Central Portal user token),
 # GPG_PRIVATE_KEY (armored) and GPG_PASSPHRASE.
