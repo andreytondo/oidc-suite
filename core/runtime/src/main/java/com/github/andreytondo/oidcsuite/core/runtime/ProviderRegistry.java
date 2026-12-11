@@ -50,11 +50,7 @@ public class ProviderRegistry {
     }
 
     public Optional<OidcSuiteProvider> findByIssuer(String issuer) {
-        String wanted = withoutTrailingSlash(issuer);
-        return providers.values().stream()
-                .filter(provider -> provider.issuers().stream()
-                        .anyMatch(candidate -> withoutTrailingSlash(candidate).equals(wanted)))
-                .findFirst();
+        return providers.values().stream().filter(provider -> provider.acceptsIssuer(issuer)).findFirst();
     }
 
     public Collection<OidcSuiteProvider> all() {
@@ -79,9 +75,5 @@ public class ProviderRegistry {
         if (config.authServerUrl().or(provider::defaultAuthServerUrl).isEmpty()) {
             throw new ConfigurationException("OIDC Suite provider '" + provider.id() + "' needs an auth-server-url");
         }
-    }
-
-    private static String withoutTrailingSlash(String url) {
-        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 }

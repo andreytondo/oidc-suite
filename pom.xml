@@ -49,6 +49,8 @@
         <module>core</module>
         <module>google</module>
         <module>govbr</module>
+        <module>keycloak</module>
+        <module>entra</module>
     </modules>
 
     <properties>

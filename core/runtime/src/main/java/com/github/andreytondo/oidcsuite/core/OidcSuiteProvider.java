@@ -40,6 +40,20 @@ public interface OidcSuiteProvider {
         return config().authServerUrl().or(this::defaultAuthServerUrl).map(Set::of).orElse(Set.of());
     }
 
+    /**
+     * Whether this provider issued a token with the given {@code iss}. It only routes a request to the provider
+     * whose keys will verify the token. Override it when the issuers cannot be listed, as with a provider
+     * that names a tenant in the issuer.
+     */
+    default boolean acceptsIssuer(String issuer) {
+        String wanted = withoutTrailingSlash(issuer);
+        return issuers().stream().anyMatch(candidate -> withoutTrailingSlash(candidate).equals(wanted));
+    }
+
+    private static String withoutTrailingSlash(String url) {
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+    }
+
     /** Last chance to adjust the tenant handed to {@code quarkus-oidc}. */
     default void customize(OidcTenantConfigBuilder tenant) {
     }

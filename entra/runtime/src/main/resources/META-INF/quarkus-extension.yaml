@@ -1,0 +1,9 @@
+name: OIDC Suite - Entra
+#description: Entra provider on top of OIDC Core
+metadata:
+#  keywords:
+#    - entra
+#  guide: https://docs.quarkiverse.io/entra/dev/ # To create and publish this guide, see https://github.com/quarkiverse/quarkiverse/wiki#documenting-your-extension
+#  categories:
+#    - "miscellaneous"
+#  status: "preview"

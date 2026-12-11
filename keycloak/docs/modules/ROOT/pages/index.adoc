@@ -1,0 +1,47 @@
+= Login com Keycloak
+
+include::./_includes/attributes.adoc[]
+
+Esta extensão adiciona o login com um _realm_ do Keycloak à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]: a URL do provedor sai do servidor e do _realm_, o usuário traz `preferred_username`, `given_name` e `family_name`, e os papéis do _realm_ e do cliente chegam como roles.
+
+== Instalação
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-keycloak</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuração
+
+Crie um cliente _confidential_ no _realm_, com `<sua-aplicação>/auth/keycloak/callback` como URI de redirecionamento válida.
+
+[source,properties]
+----
+quarkus.oidc-suite.keycloak.url=https://sso.example.com
+quarkus.oidc-suite.keycloak.realm=minha-empresa
+quarkus.oidc-suite.providers.keycloak.client-id=${KEYCLOAK_CLIENT_ID}
+quarkus.oidc-suite.providers.keycloak.client-secret=${KEYCLOAK_CLIENT_SECRET}
+----
+
+`url` e `realm` formam o `auth-server-url` (`https://sso.example.com/realms/minha-empresa`). Se preferir, informe `quarkus.oidc-suite.providers.keycloak.auth-server-url` direto.
+
+== Roles
+
+O `quarkus-oidc` lê `realm_access.roles` e `resource_access.<client-id>.roles` por padrão, e a suíte as entrega em `OidcSuiteUser.roles()`. Para que cheguem ao usuário logado pelo navegador, o escopo `roles` do cliente precisa adicioná-las também ao *ID token* (no Keycloak, o mapper _realm roles_ e _client roles_ com "Add to ID token" ligado).
+
+== Audiência e tokens Bearer
+
+A suíte exige que o `aud` do token contenha o `client-id`. Os _access tokens_ do Keycloak trazem `account` por padrão, então, se a sua API recebe access tokens como Bearer, adicione um _audience mapper_ ao cliente ou informe a audiência esperada:
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.keycloak.audience=minha-api
+----
+
+== Desenvolvimento
+
+Sem credenciais, em `dev` e `test`, um Keycloak falso entra no lugar, com dois usuários que trazem papéis de _realm_ e de cliente.

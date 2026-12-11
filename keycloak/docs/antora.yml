@@ -1,0 +1,5 @@
+name: quarkus-oidc-suite-keycloak
+title: OIDC Suite - Keycloak
+version: dev
+nav:
+  - modules/ROOT/nav.adoc

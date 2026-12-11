@@ -1,0 +1,74 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-tenant]] [.property-path]##link:#quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-tenant[`+++quarkus.oidc-suite.entra.tenant+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.entra.tenant+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The tenant users sign in to: its id or domain, for an application used by one organization, or `organizations`, `consumers` or `common` for a multi-tenant application. Ignored when `quarkus.oidc-suite.providers.entra.auth-server-url` is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENTRA_TENANT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENTRA_TENANT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++common+++`
+
+a| [[quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-allowed-tenants]] [.property-path]##link:#quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-allowed-tenants[`+++quarkus.oidc-suite.entra.allowed-tenants+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.entra.allowed-tenants+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Ids of the tenants whose accounts may sign in, checked in the `tid` claim and in the issuer of the ID token. When it is not set, a single-tenant application accepts only its own tenant and a multi-tenant one accepts any.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENTRA_ALLOWED_TENANTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENTRA_ALLOWED_TENANTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-offline-access]] [.property-path]##link:#quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-offline-access[`+++quarkus.oidc-suite.entra.offline-access+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.entra.offline-access+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the login asks for `offline_access`, so Entra issues a refresh token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENTRA_OFFLINE_ACCESS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENTRA_OFFLINE_ACCESS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+|===
+
