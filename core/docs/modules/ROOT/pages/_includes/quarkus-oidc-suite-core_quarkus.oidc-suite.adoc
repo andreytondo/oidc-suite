@@ -448,6 +448,27 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-require-nonce]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-require-nonce[`+++quarkus.oidc-suite.endpoints.token.require-nonce+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.token.require-nonce+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether an ID token sent directly must carry the `nonce` the client sends along. Without it, a nonce is checked only when the client sends one. A code exchange is not affected.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_REQUIRE_NONCE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_TOKEN_REQUIRE_NONCE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-token-rate-limit-enabled[`+++quarkus.oidc-suite.endpoints.token.rate-limit.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.endpoints.token.rate-limit.enabled+++[]
@@ -510,6 +531,27 @@ endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
 |`+++PT1M+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-refresh-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-refresh-enabled[`+++quarkus.oidc-suite.endpoints.refresh.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.refresh.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_REFRESH_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_REFRESH_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
 
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-me-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-me-enabled[`+++quarkus.oidc-suite.endpoints.me.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]

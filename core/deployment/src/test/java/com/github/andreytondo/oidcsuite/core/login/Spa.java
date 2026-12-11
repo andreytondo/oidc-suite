@@ -24,12 +24,21 @@ final class Spa {
     static final String REDIRECT_URI = "http://localhost:3000/callback";
     static final String VERIFIER = "a-code-verifier-that-is-long-enough-to-be-valid-0123456789";
 
+    private final com.github.andreytondo.oidcsuite.mock.MockIdpConfig idp;
     private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
+
+    Spa() {
+        this(TestIdp.CONFIG);
+    }
+
+    Spa(com.github.andreytondo.oidcsuite.mock.MockIdpConfig idp) {
+        this.idp = idp;
+    }
 
     /** Signs {@code subject} in at the provider and returns the authorization code it issued. */
     String authorizationCode(String subject) {
         Map<String, String> form = new LinkedHashMap<>();
-        form.put("client_id", TestIdp.CONFIG.clientId());
+        form.put("client_id", idp.clientId());
         form.put("redirect_uri", REDIRECT_URI);
         form.put("response_type", "code");
         form.put("scope", "openid email profile");
@@ -48,6 +57,19 @@ final class Spa {
         return send(HttpRequest.newBuilder(URI.create(Browser.APP + "/auth/mock/token"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json)).build());
+    }
+
+    HttpResponse<String> postRaw(String path, String json) {
+        return send(HttpRequest.newBuilder(URI.create(Browser.APP + path))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json)).build());
+    }
+
+    HttpResponse<String> refresh(String refreshToken) {
+        return send(HttpRequest.newBuilder(URI.create(Browser.APP + "/auth/mock/refresh"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(new JsonObject().put("refresh_token", refreshToken).encode()))
+                .build());
     }
 
     HttpResponse<String> exchange(String code, String verifier) {

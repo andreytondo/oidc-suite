@@ -1,8 +1,12 @@
 package com.github.andreytondo.oidcsuite.govbr;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.net.URLEncoder;
 import java.util.Base64;
 import java.util.List;
 
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -37,6 +41,11 @@ public class GovBrApi {
         this.client = WebClient.create(vertx);
     }
 
+    @PreDestroy
+    void close() {
+        client.close();
+    }
+
     /** The citizen's photo, decoded. */
     public Uni<byte[]> photo(SecurityIdentity identity) {
         return accessToken(identity)
@@ -52,7 +61,8 @@ public class GovBrApi {
             return Uni.createFrom().failure(new IllegalStateException("The identity is not a gov.br user"));
         }
         return accessToken(identity)
-                .chain(token -> get(apiUrl() + "/empresas/v2/empresas?filtrar-por-participante=" + cpf, token))
+                .chain(token -> get(
+                        apiUrl() + "/empresas/v2/empresas?filtrar-por-participante=" + URLEncoder.encode(cpf, UTF_8), token))
                 .map(response -> response.bodyAsJsonArray().stream()
                         .map(entry -> toCompany((JsonObject) entry))
                         .toList());
@@ -68,8 +78,11 @@ public class GovBrApi {
     }
 
     private Uni<HttpResponse<Buffer>> get(String url, String accessToken) {
-        return Uni.createFrom().completionStage(client.getAbs(url).bearerTokenAuthentication(accessToken).send()
-                .toCompletionStage()).invoke(response -> {
+        return Uni.createFrom()
+                .completionStage(
+                        client.getAbs(url).timeout(config.apiTimeout().toMillis()).bearerTokenAuthentication(accessToken).send()
+                                .toCompletionStage())
+                .invoke(response -> {
                     if (response.statusCode() != 200) {
                         throw new IllegalStateException("gov.br answered " + response.statusCode() + " for " + url);
                     }
