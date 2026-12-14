@@ -26,15 +26,22 @@ final class RateLimiter {
     private final OidcSuiteStore store;
     private final int limit;
     private final Duration window;
+    private final String prefix;
 
     RateLimiter(OidcSuiteStore store, int limit, Duration window) {
+        this(store, limit, window, "");
+    }
+
+    /** {@code scope} keeps the counters of one group of endpoints apart from those of another. */
+    RateLimiter(OidcSuiteStore store, int limit, Duration window, String scope) {
+        this.prefix = scope.isEmpty() ? "oidc-suite:rate:" : "oidc-suite:rate:" + scope + ":";
         this.store = store;
         this.limit = limit;
         this.window = window;
     }
 
     Uni<Verdict> check(String client) {
-        return store.increment("oidc-suite:rate:" + client, window)
+        return store.increment(prefix + client, window)
                 .map(counter -> counter.count() <= limit ? ALLOWED : new Verdict(false, counter.remaining()))
                 .onFailure().recoverWithItem(failure -> {
                     LOG.warnf(failure, "Cannot count the request of %s; letting it through", client);

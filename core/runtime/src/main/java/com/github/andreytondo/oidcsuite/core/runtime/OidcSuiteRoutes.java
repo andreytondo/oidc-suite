@@ -18,6 +18,7 @@ import com.github.andreytondo.oidcsuite.core.event.LoggedOut;
 import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
 
 import io.quarkus.oidc.runtime.OidcUtils;
+import io.quarkus.runtime.LaunchMode;
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.vertx.http.runtime.security.QuarkusHttpUser;
 import io.quarkus.vertx.http.security.HttpSecurity;
@@ -33,6 +34,8 @@ import io.vertx.ext.web.handler.BodyHandler;
 /** Serves the ready-made endpoints under the configured root path. */
 @ApplicationScoped
 public class OidcSuiteRoutes {
+
+    private static final org.jboss.logging.Logger LOG = org.jboss.logging.Logger.getLogger(OidcSuiteRoutes.class);
 
     private static final int MAX_BODY_BYTES = 16 * 1024;
 
@@ -66,6 +69,11 @@ public class OidcSuiteRoutes {
     void register(@Observes Router router) {
         String root = config.rootPath();
         Endpoints endpoints = config.endpoints();
+        if (appJwt.enabled() && store instanceof InMemoryStore && LaunchMode.current() == LaunchMode.NORMAL) {
+            LOG.warn("Application tokens are on, but revocations are kept in this instance's memory: they are lost "
+                    + "on restart and not seen by other instances. Declare a shared OidcSuiteStore (for example "
+                    + "quarkus-oidc-suite-redis) if tokens must stay revoked.");
+        }
         if (endpoints.providers().enabled()) {
             router.get(root + "/providers").handler(this::listProviders);
         }
@@ -94,6 +102,12 @@ public class OidcSuiteRoutes {
             router.post(root + "/logout").handler(this::logout);
         }
         if (appJwt.enabled() && endpoints.backchannelLogout().enabled()) {
+            var logoutLimit = endpoints.backchannelLogout().rateLimit();
+            if (logoutLimit.enabled()) {
+                RateLimiter logoutLimiter = new RateLimiter(store, logoutLimit.requests(), logoutLimit.window(),
+                        "backchannel");
+                router.post(root + "/:provider/backchannel-logout").order(-1).handler(rateLimited(logoutLimiter));
+            }
             router.post(root + "/:provider/backchannel-logout")
                     .handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
                     .handler(this::backchannelLogout);

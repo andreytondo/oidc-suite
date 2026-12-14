@@ -658,6 +658,69 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-enabled[`+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether requests beyond the limit are answered with `429`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-requests]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-requests[`+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.requests+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.requests+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How many requests one address may make in each window.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_REQUESTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_REQUESTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++120+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-window]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-window[`+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.window+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.window+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The length of the window.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_WINDOW+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_WINDOW+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1M+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled[`+++quarkus.oidc-suite.providers."provider".enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.providers."provider".enabled+++[]

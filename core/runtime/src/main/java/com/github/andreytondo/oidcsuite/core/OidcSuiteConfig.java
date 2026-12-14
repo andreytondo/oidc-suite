@@ -197,7 +197,46 @@ public interface OidcSuiteConfig {
          * back-channel logout URI of the client at the provider. Served only when {@code credential.mode} is
          * {@code app-jwt}.
          */
-        Endpoint backchannelLogout();
+        BackchannelLogoutEndpoint backchannelLogout();
+    }
+
+    @ConfigGroup
+    interface BackchannelLogoutEndpoint {
+
+        /**
+         * Whether the endpoint is served.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * Limits how often one address may call the endpoint. The caller is the provider, not a user, so the
+         * default is more generous than the token endpoint's. A request beyond it is turned away before its
+         * token is read.
+         */
+        LogoutRateLimit rateLimit();
+    }
+
+    @ConfigGroup
+    interface LogoutRateLimit {
+
+        /**
+         * Whether requests beyond the limit are answered with {@code 429}.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * How many requests one address may make in each window.
+         */
+        @WithDefault("120")
+        int requests();
+
+        /**
+         * The length of the window.
+         */
+        @WithDefault("PT1M")
+        Duration window();
     }
 
     @ConfigGroup

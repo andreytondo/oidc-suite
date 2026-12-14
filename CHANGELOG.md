@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- `backchannel-logout` com limite de requisições próprio (`endpoints.backchannel-logout.rate-limit.*`) e aviso na inicialização, em produção, quando o `app-jwt` usa o armazenamento em memória.
 - Extensão `quarkus-oidc-suite-observability`: métricas Micrometer (`oidc.suite.*`) e o grupo de saúde `/q/health/group/oidc-suite`. O núcleo ganhou `OidcSuiteObserver`, e `TokenHandler` passa a publicar `LoginSucceeded` e `TokensRefreshed`.
 - Extensões `quarkus-oidc-suite-okta`, `-auth0` e `-cognito`, com perfis `OKTA`, `AUTH0` e `COGNITO` no provedor falso, e o utilitário `Claims`, para extensões lerem claims de lista.
 - Entra: _group overage_ (mais de 200 grupos) resolvido pelo Microsoft Graph, atributo `account_type` (`organizational`, `personal`, `guest`) e `tenant=consumers`/`organizations` que separam contas pessoais das de trabalho. O `preferred_username` de convidados (`#EXT#`) deixa de ser tomado como e-mail.
