@@ -11,6 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- `THREAT_MODEL.md` e testes de ataques a JWT (`alg=none`, confusão de algoritmo, `kid` forjado, claims editados, corpo grande) no `app-jwt`, no `/token` e no `backchannel-logout`. Nenhum dos testes encontrou falha.
 - `user-cache-encryption-keys`: o cache de usuários é cifrado (AES-256-GCM, com troca de chave) antes de chegar ao armazenamento compartilhado.
 - `backchannel-logout` com limite de requisições próprio (`endpoints.backchannel-logout.rate-limit.*`) e aviso na inicialização, em produção, quando o `app-jwt` usa o armazenamento em memória.
 - Extensão `quarkus-oidc-suite-observability`: métricas Micrometer (`oidc.suite.*`) e o grupo de saúde `/q/health/group/oidc-suite`. O núcleo ganhou `OidcSuiteObserver`, e `TokenHandler` passa a publicar `LoginSucceeded` e `TokensRefreshed`.

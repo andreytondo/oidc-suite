@@ -17,6 +17,10 @@ Vulnerabilidades no código deste repositório: roteamento de provedor, validaç
 
 O provedor falso (`quarkus-oidc-suite-mock`) existe apenas para desenvolvimento e testes e nunca deve ser exposto em produção.
 
+## Modelo de ameaças
+
+O que a suíte defende, contra quem e com que prova (ou sem ela) está em [THREAT_MODEL.md](THREAT_MODEL.md).
+
 ## Configuração segura
 
 As garantias da suíte e o que fica a cargo da aplicação estão descritos na página [Segurança](core/docs/modules/ROOT/pages/seguranca.adoc) da documentação.

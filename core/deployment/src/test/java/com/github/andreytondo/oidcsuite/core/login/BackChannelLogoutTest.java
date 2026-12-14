@@ -74,6 +74,32 @@ class BackChannelLogoutTest {
     }
 
     @Test
+    void aLogoutTokenThatNeedsNoSignatureIsRefused() throws Exception {
+        String[] parts = logoutToken(TestIdp.MARIA.subject(), Map.of()).split("\\.");
+        String header = Base64.getUrlEncoder().withoutPadding().encodeToString("{\"alg\":\"none\"}".getBytes(UTF_8));
+
+        assertEquals(400, post(header + "." + parts[1] + ".").statusCode());
+        assertEquals(400, post(header + "." + parts[1]).statusCode());
+    }
+
+    @Test
+    void aLogoutTokenKeyedWithTheClientSecretIsRefused() throws Exception {
+        String[] parts = logoutToken(TestIdp.MARIA.subject(), Map.of()).split("\\.");
+        String header = Base64.getUrlEncoder().withoutPadding().encodeToString("{\"alg\":\"HS256\"}".getBytes(UTF_8));
+        javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(TestIdp.CONFIG.clientSecret().getBytes(UTF_8), "HmacSHA256"));
+        String signature = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(mac.doFinal((header + "." + parts[1]).getBytes(UTF_8)));
+
+        assertEquals(400, post(header + "." + parts[1] + "." + signature).statusCode());
+    }
+
+    @Test
+    void anOversizedBodyIsRefused() throws Exception {
+        assertEquals(413, send("/auth/mock/backchannel-logout", "logout_token=" + "x".repeat(64 * 1024)).statusCode());
+    }
+
+    @Test
     void anIdTokenIsNotALogoutToken() throws Exception {
         assertEquals(400, post(IDP.idToken(TestIdp.MARIA, TestIdp.issuer())).statusCode());
     }
