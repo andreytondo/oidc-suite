@@ -1,0 +1,58 @@
+= Security
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+What the suite does for you, and what remains the application's responsibility. The full threat model, with the proof of each defense, is in https://github.com/andreytondo/oidc-suite/blob/main/THREAT_MODEL.en.md[THREAT_MODEL.en.md].
+
+== What the suite guarantees
+
+* *Safe redirect.* `redirect` accepts only paths of the application itself or origins in `allowed-redirect-origins`. Values like `//other-site` or `https://other-site` are ignored.
+* *PKCE* is on by default for all providers (`providers.<id>.pkce`).
+* *Audience.* Every token, whether an ID token at `POST /auth/<provider>/token` or a Bearer on any route, is accepted only if `aud` contains the provider's `client-id`. This stops another application that uses the same provider from reusing its users' tokens here. If the provider's access tokens carry another audience (Keycloak uses `account`, for example), set it in `providers.<id>.audience`.
+* *Nonce.* `/token` checks the `nonce` when the client sends it, and `endpoints.token.require-nonce=true` makes it mandatory for an `id_token` sent directly.
+* *Issuer.* Each provider validates the expected `iss`; Google accepts the two spellings it uses, and no other.
+* *Secret on the server.* The `code` exchange at `POST .../token` uses the `client-secret` on the backend. It is never sent to the browser.
+* *Rate limit.* `POST .../token` accepts, by default, 30 calls per minute from each address; above that it answers `429` with `Retry-After`. Adjust it in `quarkus.oidc-suite.endpoints.token.rate-limit.*`. The count lives in the instance's memory; for a single count across instances, declare a shared store, for example the `quarkus-oidc-suite-redis` module (xref:shared-state.adoc[Shared state]). If the store fails, the limiter lets the request through (_fail-open_), so a Redis outage does not take login down. Behind a proxy, enable `quarkus.http.proxy.proxy-address-forwarding`, otherwise every client looks like it has the proxy's address.
+* *Slow or down provider.* Calls to the provider have a timeout (`exchange.timeout`, 5 s). Discovery is repeated `exchange.retries` time after a network failure or a 5xx error; the `code` is never resent, because it is single-use. Provider failures become `502`.
+* *`app-jwt` revocation and rotation.* Application tokens have `kid` and `jti`; they can be revoked one by one or per user (`POST /auth/logout`), and the signing key can be changed without dropping sessions. See xref:flows.adoc[Login flows]. If the revocation store is down, tokens are refused (_fail-closed_).
+* *Provider-initiated logout.* `POST /auth/<provider>/backchannel-logout` accepts only a `logout_token` with a valid signature (the provider's keys), correct issuer and audience, the logout event, no `nonce`, and uses each `jti` only once. When accepted, it revokes the user's `app-jwt` tokens. The endpoint is public by nature (the caller is the provider), so it has its own per-address limit (`endpoints.backchannel-logout.rate-limit.*`, 120 per minute by default), applied before the token is read.
+* *Generic errors.* Error responses follow `application/problem+json` and reveal no internal details.
+
+== What stays with the application
+
+* *HTTPS in production.* The session cookie and the redirects depend on it. Adjust `quarkus.oidc` and `quarkus.http` to your environment's policy.
+* *Secrets.* Do not version the `client-secret` or the `app-jwt` key. Use environment variables or a secrets manager.
+* *Frontend origins.* Keep `allowed-redirect-origins` to the minimum necessary.
+* *Shared store with more than one instance.* With the in-memory store, revocations, already-used logout `jti`s and rate-limit counts hold only for the instance that received them, and are lost when it restarts: a revoked token becomes valid again. With more than one instance, or if revocation must survive restarts, use Redis or a store of your own. In production with `app-jwt` and the default store, the suite logs a warning at startup. To turn the warning into a guarantee, set `quarkus.oidc-suite.store.require-shared=true`: without a declared `OidcSuiteStore` bean, the application does not start.
+* *Redis protection.* The user cache keeps the `OidcSuiteUser` (e-mail, CPF at gov.br) as JSON. Encrypt it with `user-cache-encryption-keys` (xref:shared-state.adoc[Shared state]); the key protects against a Redis leak, not against whoever holds the application's key. Also use authentication and TLS on Redis, restrict the network and adjust `user-cache-ttl` (`PT0S` turns the cache off) to your data retention policy.
+* *Observability.* Metrics use only the provider id and a short outcome. The `/q/health/group/oidc-suite` group reveals which providers the application uses and whether they are up; do not expose the management port publicly.
+* *Rate limiting at scale.* The built-in limiter is simple: it counts per address, in a sliding window (the current window plus the part of the previous one that still applies, which prevents spending the limit at the end of one window and again at the start of the next). In production, complement it with rate limiting at the gateway or WAF.
+* *Authorization.* Login says who the user is; who may do what is the application's decision, through roles and `OidcSuiteUserResolver`.
+
+== Session cookies
+
+Cookie login (flows 1 and 2) uses the `quarkus-oidc` session cookie, one per provider.
+
+[cols="1,3"]
+|===
+| Attribute | Behavior
+
+| `HttpOnly`
+| Always. JavaScript cannot read the cookie.
+
+| `Secure`
+| Only when the request arrives over HTTPS. Behind a proxy that terminates TLS without forwarding the scheme, set `quarkus.oidc-suite.session-cookie.force-secure=true`.
+
+| `SameSite`
+| `Lax`, which allows the provider's return at the end of login. Change it in `quarkus.oidc-suite.session-cookie.same-site`; `strict` breaks that return and `none` requires `Secure`.
+|===
+
+The suite's tenants are built by the extension itself, so `quarkus.oidc.authentication.*` does not affect them: use the `session-cookie.*` options. With `credential.mode=app-jwt`, the suite issues no cookie at all; the token goes in the response body and the SPA decides where to keep it.
+
+== How the provider of a request is chosen
+
+For Bearer tokens, the suite reads the token's `iss` _without verifying the signature_, only to pick the tenant. Full verification happens next, with that provider's keys. A token forged with a provider's `iss` is simply rejected by that provider, and gains no access from it. If the issuer matches no provider, the `default-provider` applies.
+
+== User data and privacy
+
+`OidcSuiteUser` may contain personal data, such as the CPF at gov.br. For Entra ID, when the user has more than 200 groups, Microsoft Graph is queried with the user's own access token (`User.Read`); nothing is stored beyond what already goes into the `OidcSuiteUser`. Avoid logging this data and pass it on to third parties only with the appropriate legal basis (LGPD, or GDPR where it applies).

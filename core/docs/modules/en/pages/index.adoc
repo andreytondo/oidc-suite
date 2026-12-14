@@ -1,0 +1,145 @@
+= Quarkus OIDC Suite
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+The OIDC Suite standardizes login with OpenID Connect providers in Quarkus applications. It is built on `quarkus-oidc`: each provider becomes a ready-made tenant, and the extension adds what usually gets rewritten in every project: ready-made login routes, a single user model, events and extension points.
+
+This module is the core. Providers come as separate extensions, which you add as needed:
+
+* xref:quarkus-oidc-suite-google:en:index.adoc[Google]
+* xref:quarkus-oidc-suite-govbr:en:index.adoc[gov.br]
+* xref:quarkus-oidc-suite-keycloak:en:index.adoc[Keycloak]
+* xref:quarkus-oidc-suite-entra:en:index.adoc[Microsoft Entra ID]
+* xref:quarkus-oidc-suite-okta:en:index.adoc[Okta]
+* xref:quarkus-oidc-suite-auth0:en:index.adoc[Auth0]
+* xref:quarkus-oidc-suite-cognito:en:index.adoc[Amazon Cognito]
+
+Any other OpenID Connect provider works with configuration alone, without a dedicated extension.
+
+There are also supporting extensions:
+
+* `quarkus-oidc-suite-redis`: the shared state (cache, rate limit, revocations) in Redis. See xref:shared-state.adoc[Shared state].
+* `quarkus-oidc-suite-observability`: Micrometer metrics and provider health. See xref:observability.adoc[Observability].
+* `quarkus-oidc-suite-mock`: a fake OpenID Connect provider for development and tests. See xref:development.adoc[Development and testing].
+
+NOTE: Before going to production, read xref:security.adoc[Security], especially the section on shared state: with more than one instance and `app-jwt`, the default store (memory) is not enough.
+
+== Installation
+
+Add the core (providers bring it as a dependency) to your `pom.xml`:
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-core</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+The artifacts are published to GitHub Packages, which requires authentication even for public packages: create a personal access token with the `read:packages` scope, declare it in `~/.m2/settings.xml` with the `id` `github`, and add the repository to your `pom.xml`:
+
+[source,xml]
+----
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/andreytondo/oidc-suite</url>
+  </repository>
+</repositories>
+----
+
+To keep versions aligned, import the `quarkus-oidc-suite-bom` BOM.
+
+== First provider
+
+A generic provider needs only the server address and the credentials registered there:
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.keycloak.auth-server-url=https://sso.example.com/realms/app
+quarkus.oidc-suite.providers.keycloak.client-id=my-app
+quarkus.oidc-suite.providers.keycloak.client-secret=${KEYCLOAK_SECRET}
+quarkus.oidc-suite.default-provider=keycloak
+----
+
+With that, `GET /auth/keycloak/login` starts the login and `GET /auth/me` returns the signed-in user. The `/auth` prefix can be changed in `quarkus.oidc-suite.root-path`.
+
+In code, the current user is available through `CurrentUser`:
+
+[source,java]
+----
+@Path("/profile")
+@Authenticated
+public class ProfileResource {
+
+    @Inject
+    CurrentUser currentUser;
+
+    @GET
+    public String name() {
+        return currentUser.require().name();
+    }
+}
+----
+
+== Several providers at once
+
+All configured providers are active together. The suite chooses the provider of each request, in this order:
+
+. the path segment, in `/auth/<provider>/...`;
+. the session (cookie) already started;
+. the issuer (`iss`) of a Bearer token;
+. the `default-provider`.
+
+== Living with the application's own `quarkus-oidc`
+
+If the application already configures `quarkus.oidc.*`, that configuration keeps applying to everything the suite does not claim. The suite takes over a request only when the provider is identified by the path (`/auth/<provider>/...`), by a session started through it, or by the issuer of a Bearer token. In all other cases the application's own tenant decides.
+
+IMPORTANT: with `quarkus.oidc-suite.default-provider` set, the default provider claims _all_ requests that match no other criterion, including those the application's tenant would serve. To coexist with your own `quarkus.oidc`, do not set `default-provider`.
+
+The static `@Tenant` of `quarkus-oidc` does not select suite providers; they are always resolved in the order above.
+
+== The user
+
+`OidcSuiteUser` is the same for every provider: `provider`, `subject`, `name`, `email`, `emailVerified`, `picture`, `roles` and `attributes`, where provider-specific data goes (for example, the CPF at gov.br).
+
+== Where each option lives
+
+Settings live in three places. What is common to all providers has a single address; what belongs to one extension lives under its own prefix.
+
+[cols="3,3,2"]
+|===
+| Option | Prefix | Documented in
+
+| `root-path`, `default-provider`, redirects, `user-cache-ttl`, `user-cache-encryption-keys`, `store.*`, `credential.*`, `endpoints.*`
+| `quarkus.oidc-suite.*`
+| xref:index.adoc#extension-configuration-reference[Core]
+
+| `auth-server-url`, `client-id`, `client-secret`, `scopes`, `pkce`, `extra-params`, `roles-claim` of **any** provider, including Google and gov.br
+| `quarkus.oidc-suite.providers.<provider>.*`
+| xref:index.adoc#extension-configuration-reference[Core]
+
+| `dev-services.enabled`, `dev-services.token-lifetime`
+| `quarkus.oidc-suite.dev-services.*`
+| xref:index.adoc#extension-configuration-reference[Core]
+
+| `hosted-domains`, `offline-access`
+| `quarkus.oidc-suite.google.*`
+| xref:quarkus-oidc-suite-google:en:index.adoc#extension-configuration-reference[Google]
+
+| `environment`, `minimum-level`, `api-url`, `companies.enabled`
+| `quarkus.oidc-suite.govbr.*`
+| xref:quarkus-oidc-suite-govbr:en:index.adoc#extension-configuration-reference[gov.br]
+|===
+
+The other providers follow the same pattern: `quarkus.oidc-suite.keycloak.*` (`url`, `realm`), `quarkus.oidc-suite.entra.*` (`tenant`, `allowed-tenants`, `offline-access`, `graph.*`), `quarkus.oidc-suite.okta.*` (`domain`, `authorization-server`, `groups-scope`, `offline-access`), `quarkus.oidc-suite.auth0.*` (`domain`, `api-audience`, `roles-claim`, `offline-access`) and `quarkus.oidc-suite.cognito.*` (`region`, `user-pool-id`). Each is on the page of its extension.
+
+For example, for gov.br the `client-id` is `quarkus.oidc-suite.providers.govbr.client-id`, and the minimum level is `quarkus.oidc-suite.govbr.minimum-level`.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-core.adoc[leveloffset=+1, opts=optional]

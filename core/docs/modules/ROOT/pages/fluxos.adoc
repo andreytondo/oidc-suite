@@ -19,12 +19,26 @@ A suíte atende aplicações com o login feito no servidor e aplicações com um
 | `POST /auth/<provedor>/token`
 | Conecta uma SPA que obteve um `code` ou um ID token por conta própria.
 
+| `POST /auth/<provedor>/refresh`
+| Troca um `refresh_token` por novas credenciais, sem refazer o login.
+
 | `GET /auth/me`
 | Devolve o usuário conectado, ou 401 sem sessão (sem redirecionar, o que atrapalha chamadas `fetch`).
 
 | `GET /auth/<provedor>/logout`
 | Encerra a sessão e o login no provedor.
+
+| `POST /auth/logout[?all=true]`
+| Revoga o token da aplicação (`app-jwt`), ou todos os do usuário.
+
+| `GET /auth/.well-known/jwks.json`
+| Chaves públicas que verificam os tokens `app-jwt`.
+
+| `POST /auth/<provedor>/backchannel-logout`
+| Onde o provedor avisa que o usuário saiu; revoga os tokens `app-jwt` dele.
 |===
+
+As três últimas só existem com `credential.mode=app-jwt`.
 
 Os erros saem como `application/problem+json`.
 

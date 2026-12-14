@@ -1,0 +1,86 @@
+= Login with Google
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+This extension adds Google login to the xref:quarkus-oidc-suite-core:en:index.adoc[OIDC Suite], with domain restriction, Google Identity Services support (button and One Tap) and offline access.
+
+== Installation
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-google</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuration
+
+Create an OAuth client in the Google Cloud Console, register `<your-application>/auth/google/callback` as the redirect URI and provide the credentials. They live under `quarkus.oidc-suite.providers.google`; Google's options, under `quarkus.oidc-suite.google`.
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.google.client-id=${GOOGLE_CLIENT_ID}
+quarkus.oidc-suite.providers.google.client-secret=${GOOGLE_CLIENT_SECRET}
+----
+
+The user carries, in `attributes`, the domain (`hd`), `given_name`, `family_name` and `locale` when Google provides them.
+
+== Restricting the domain
+
+[source,properties]
+----
+quarkus.oidc-suite.google.hosted-domains=mycompany.com
+----
+
+The suite gives Google the `hd` hint, but does not trust it: it checks the ID token's `hd` claim and refuses (401) accounts from other domains and personal accounts. With more than one domain, the hint sent is `hd=*`.
+
+== Google Identity Services
+
+Google's button and One Tap hand the browser a credential, which is an ID token. Send it to the backend:
+
+[source,javascript]
+----
+google.accounts.id.initialize({
+  client_id: '...',
+  callback: async ({ credential }) => {
+    const response = await fetch('/auth/google/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: credential })
+    });
+    const { user, id_token } = await response.json();
+  }
+});
+----
+
+Google names the issuer `https://accounts.google.com` in discovery and sometimes `accounts.google.com` in tokens. The extension accepts both forms (and the `auth-server-url`, if you change it) and refuses any other issuer. The token must also have your `client-id` as audience.
+
+Because Google's access token is opaque, the ID token is what your API receives as Bearer. If you prefer a credential of the application's own, use `quarkus.oidc-suite.credential.mode=app-jwt`.
+
+== Offline access
+
+[source,properties]
+----
+quarkus.oidc-suite.google.offline-access=true
+----
+
+Login now sends `access_type=offline` and `prompt=consent`, Google issues a refresh token, and the session renews the expired ID token instead of asking for a new login.
+
+== Development
+
+Without a `client-id`, in `dev` and `test` mode, the extension uses a fake Google, with one Workspace user (`example.com`) and one personal user.
+
+== Troubleshooting
+
+* *Login refused for a personal account:* `hosted-domains` is configured. Accounts without the `hd` claim are refused by design.
+* *No refresh token:* Google only issues it on the first consent. With `offline-access=true` the suite forces `prompt=consent`; if it still does not come, revoke the application's access in the Google account and sign in again.
+* *ID token refused at `/auth/google/token`:* check that the application's `client-id` is the same one Google Identity Services uses in the browser.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-google.adoc[leveloffset=+1, opts=optional]

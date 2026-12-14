@@ -1,0 +1,54 @@
+= Login with Keycloak
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+This extension adds login with a Keycloak realm to the xref:quarkus-oidc-suite-core:en:index.adoc[OIDC Suite]: the provider URL comes from the server and the realm, the user carries `preferred_username`, `given_name` and `family_name`, and realm and client roles arrive as roles.
+
+== Installation
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-keycloak</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuration
+
+Create a confidential client in the realm, with `<your-application>/auth/keycloak/callback` as a valid redirect URI.
+
+[source,properties]
+----
+quarkus.oidc-suite.keycloak.url=https://sso.example.com
+quarkus.oidc-suite.keycloak.realm=my-company
+quarkus.oidc-suite.providers.keycloak.client-id=${KEYCLOAK_CLIENT_ID}
+quarkus.oidc-suite.providers.keycloak.client-secret=${KEYCLOAK_CLIENT_SECRET}
+----
+
+`url` and `realm` form the `auth-server-url` (`https://sso.example.com/realms/my-company`). If you prefer, set `quarkus.oidc-suite.providers.keycloak.auth-server-url` directly.
+
+== Roles
+
+`quarkus-oidc` reads `realm_access.roles` and `resource_access.<client-id>.roles` by default, and the suite delivers them in `OidcSuiteUser.roles()`. For them to reach the user signed in through the browser, the client's `roles` scope must add them to the *ID token* as well (in Keycloak, the realm roles and client roles mappers with "Add to ID token" on).
+
+== Audience and Bearer tokens
+
+The suite requires the token's `aud` to contain the `client-id`. Keycloak access tokens carry `account` by default, so if your API receives access tokens as Bearer, add an audience mapper to the client or set the expected audience:
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.keycloak.audience=my-api
+----
+
+== Development
+
+Without credentials, in `dev` and `test`, a fake Keycloak takes its place, with two users that carry realm and client roles.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-keycloak.adoc[leveloffset=+1, opts=optional]

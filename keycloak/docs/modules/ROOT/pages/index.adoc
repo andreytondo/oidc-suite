@@ -2,6 +2,8 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 Esta extensão adiciona o login com um _realm_ do Keycloak à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]: a URL do provedor sai do servidor e do _realm_, o usuário traz `preferred_username`, `given_name` e `family_name`, e os papéis do _realm_ e do cliente chegam como roles.
 
 == Instalação
@@ -45,3 +47,8 @@ quarkus.oidc-suite.providers.keycloak.audience=minha-api
 == Desenvolvimento
 
 Sem credenciais, em `dev` e `test`, um Keycloak falso entra no lugar, com dois usuários que trazem papéis de _realm_ e de cliente.
+
+[[extension-configuration-reference]]
+== Referência de configuração
+
+include::_includes/quarkus-oidc-suite-keycloak.adoc[leveloffset=+1, opts=optional]

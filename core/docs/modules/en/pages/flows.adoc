@@ -1,0 +1,164 @@
+= Login flows
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+The suite serves applications that log in on the server and applications with a frontend (SPA). Routes live under `quarkus.oidc-suite.root-path` (default `/auth`), and each one can be turned off in `quarkus.oidc-suite.endpoints.<route>.enabled`.
+
+== Routes
+
+[cols="2,3"]
+|===
+| Route | Purpose
+
+| `GET /auth/providers`
+| Lists `[{id, loginUrl}]`, to build the login buttons.
+
+| `GET /auth/<provider>/login?redirect=`
+| Starts the login and, afterwards, sends the browser back to `redirect`.
+
+| `POST /auth/<provider>/token`
+| Connects a SPA that obtained a `code` or an ID token by itself.
+
+| `POST /auth/<provider>/refresh`
+| Trades a `refresh_token` for new credentials, without logging in again.
+
+| `GET /auth/me`
+| Returns the signed-in user, or 401 without a session (without redirecting, which gets in the way of `fetch` calls).
+
+| `GET /auth/<provider>/logout`
+| Ends the session and the login at the provider.
+
+| `POST /auth/logout[?all=true]`
+| Revokes the application token (`app-jwt`), or all of the user's tokens.
+
+| `GET /auth/.well-known/jwks.json`
+| Public keys that verify `app-jwt` tokens.
+
+| `POST /auth/<provider>/backchannel-logout`
+| Where the provider announces that the user signed out; it revokes that user's `app-jwt` tokens.
+|===
+
+The last three exist only with `credential.mode=app-jwt`.
+
+Errors are returned as `application/problem+json`.
+
+== 1. Application with server-side login
+
+The browser goes to `/auth/<provider>/login`. `quarkus-oidc` drives the authorization code flow with PKCE, keeps the session in a cookie and, on return, the browser follows to `redirect`. Any resource protected by `@Authenticated` already starts the default provider's login.
+
+The `redirect` parameter accepts only paths of the application itself or origins listed in `quarkus.oidc-suite.allowed-redirect-origins`. Any other value is ignored, and the browser goes to `post-login-redirect`. This prevents open redirect.
+
+.Flows 1 and 2
+....
+Browser              Application (suite)            Provider
+    | GET /auth/x/login      |                          |
+    |----------------------->|                          |
+    |   302 authorize (PKCE) |                          |
+    |<-----------------------|                          |
+    |-------------------------------------------------->|
+    |            login and consent                      |
+    |   302 /auth/x/callback?code=...                   |
+    |<--------------------------------------------------|
+    | GET callback           |  code exchange (secret)  |
+    |----------------------->|------------------------->|
+    |                        |<-------------------------|
+    |  302 redirect + cookie |                          |
+    |<-----------------------|                          |
+....
+
+== 2. SPA with the server as BFF
+
+The SPA only navigates to `/auth/<provider>/login?redirect=/` and uses the cookie session in later calls, with `GET /auth/me` to learn who is signed in. No token reaches JavaScript.
+
+== 3. SPA that logs in and sends the token
+
+The SPA drives the login by itself, and the backend recognizes it by the token sent as `Authorization: Bearer`. The provider is identified by the token's issuer, and the token goes through `quarkus-oidc` verification and the suite's resolvers. For providers whose access token is opaque, such as Google, use the ID token.
+
+== 4. SPA that hands the `code` or ID token to the backend
+
+[source,http]
+----
+POST /auth/govbr/token
+Content-Type: application/json
+
+{"code": "...", "code_verifier": "...", "redirect_uri": "https://app.example.com/callback"}
+----
+
+The backend exchanges the `code` at the provider with the client secret, which never goes to the browser. `{"id_token": "..."}` is also accepted, for example the Google Identity Services credential. The response carries the user and the credentials:
+
+[source,json]
+----
+{"user": {"provider": "govbr", "subject": "12345678909", "...": "..."},
+ "id_token": "...", "access_token": "...", "expires_in": 3599}
+----
+
+The ID token is accepted only if its audience is the provider's `client-id`.
+
+If the client sends `"nonce": "..."` along with the `id_token`, the ID token must carry the same `nonce`, which ties it to the login that started on that client. With `quarkus.oidc-suite.endpoints.token.require-nonce=true`, an `id_token` without a `nonce` is refused. The `code` exchange is not affected.
+
+=== Refresh
+
+When the provider returns a `refresh_token` (Google with `offline-access`, Keycloak and Entra ID, for example), it comes in the response above. The SPA trades it for new credentials without logging in again:
+
+[source,http]
+----
+POST /auth/google/refresh
+Content-Type: application/json
+
+{"refresh_token": "..."}
+----
+
+The response has the same shape as `/token`, and with `app-jwt` a new JWT is issued. Providers without a refresh token, such as gov.br, answer `401`; the user signs in again. The endpoint has the same rate limit as `/token` and can be turned off with `endpoints.refresh.enabled=false`.
+
+.Flow 4
+....
+SPA                  Application (suite)            Provider
+ | code + verifier       |                              |
+ | POST /auth/x/token    |  code exchange (secret)      |
+ |---------------------->|----------------------------->|
+ |                       |<-----------------------------|
+ |                       | validates ID token, resolvers|
+ | {user, credential}    |                              |
+ |<----------------------|                              |
+....
+
+== Credential handed to the SPA
+
+With `quarkus.oidc-suite.credential.mode=oidc-session` (default), the SPA receives the provider's ID token. With `app-jwt`, it receives a JWT signed by the application itself:
+
+[source,properties]
+----
+quarkus.oidc-suite.credential.mode=app-jwt
+quarkus.oidc-suite.credential.app-jwt.sign-key-location=META-INF/resources/app-private-key.pem
+quarkus.oidc-suite.credential.app-jwt.lifespan=PT1H
+----
+
+The response becomes `{user, access_token, token_type: "Bearer", expires_in}`. The token carries the already-resolved user (roles and attributes), so resolvers run once, at issuance. The key is a PEM RSA private key (PKCS#8); the public one is derived from it. In production, `sign-key-location` is mandatory. In `dev` and `test`, without it a key is generated at startup, which invalidates tokens on every restart and across instances, and the suite warns in the log.
+
+=== Keys, rotation and revocation
+
+The `kid` of each token is the fingerprint (RFC 7638) of the key that signed it, and the public keys are at `GET /auth/.well-known/jwks.json`. Other services can validate the application's tokens with just that URL and the configured `iss`.
+
+*Rotation.* Changing the key does not drop sessions in progress:
+
+. Generate the new pair and save the public half of the current key in a PEM file.
+. Point `sign-key-location` to the new private key and list the old public one in `verification-key-locations`.
+. After `lifespan` (default 1 hour), when the last token of the old key has expired, remove it from the list.
+
+[source,properties]
+----
+quarkus.oidc-suite.credential.app-jwt.sign-key-location=/run/secrets/app-jwt-2026-12.pem
+quarkus.oidc-suite.credential.app-jwt.verification-key-locations=/run/secrets/app-jwt-2026-06.pub.pem
+----
+
+Both keys appear in the JWKS while they are in the list. Locations accept a file path, a classpath resource or a URL.
+
+*Revocation.* `POST /auth/logout` with the token in `Authorization: Bearer` revokes it, and `POST /auth/logout?all=true` revokes every token issued so far for that user, on all devices. The response is `204`. Both take effect at once, on every instance that shares the store (xref:shared-state.adoc[Shared state]); with the default store, only on the instance that received the request. The `LoggedOut` event is published.
+
+*Provider-initiated logout.* Register `https://your-app/auth/<provider>/backchannel-logout` as the client's back-channel logout URI at the provider (Keycloak, Entra, Okta and others support it). When the user signs out there, the provider calls that URL with a `logout_token`; the suite checks the signature with the provider's keys, the issuer, the audience and the event, accepts each token only once and immediately revokes all of that user's application tokens. The token must carry `sub` (one with only `sid` is refused). It applies only with `app-jwt`; the session cookie of flows 1 and 2 follows the rules of `quarkus-oidc`.
+
+NOTE: Revocation covers the application token. The user's session at the provider remains valid; to end it, use the provider's logout.
+
+== User cache
+
+Resolvers and the data fetched from the provider run once per token, not once per request. The result is kept for `quarkus.oidc-suite.user-cache-ttl` (default 1 minute; `PT0S` turns it off), in the instance's memory or, if you declare one, in the shared store (xref:shared-state.adoc[Shared state]). Refused logins are never stored.

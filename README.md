@@ -13,6 +13,7 @@ Login com provedores OpenID Connect para aplicações Quarkus, construído sobre
 | `quarkus-oidc-suite-auth0` | Auth0: audiência da API e papéis em _claim_ com _namespace_. |
 | `quarkus-oidc-suite-cognito` | Amazon Cognito: URL por região e pool, grupos e atributos `custom:*`. |
 | `quarkus-oidc-suite-redis` | Estado compartilhado (cache, limite de requisições, revogações) no Redis. |
+| `quarkus-oidc-suite-observability` | Métricas Micrometer (`oidc.suite.*`) e saúde dos provedores. |
 | `quarkus-oidc-suite-mock` | Provedor OpenID Connect falso para desenvolvimento e testes. |
 
 ## Começando
@@ -37,7 +38,8 @@ quarkus.oidc-suite.providers.govbr.client-secret=${GOVBR_CLIENT_SECRET}
 - Quatro fluxos: login no servidor, SPA com o servidor como BFF, SPA que envia o Bearer e SPA que entrega `code` ou ID token ao backend.
 - Credencial entregue à SPA: o ID token do provedor ou um JWT da própria aplicação (`app-jwt`).
 - Vários provedores ao mesmo tempo, com proteção contra _open redirect_.
-- Pontos de extensão: resolvers de usuário, eventos CDI e provedores próprios.
+- Pontos de extensão: resolvers de usuário, eventos CDI, provedores próprios, armazenamento (`OidcSuiteStore`) e métricas (`OidcSuiteObserver`).
+- Revogação, rotação de chave (JWKS) e logout iniciado pelo provedor para o `app-jwt`.
 - Dev Services (provedor falso) e card no Dev UI.
 
 ## Instalação
@@ -71,7 +73,7 @@ No `pom.xml` da aplicação, adicione o repositório e o BOM, e depois as extens
     <dependency>
       <groupId>com.github.andreytondo.oidcsuite</groupId>
       <artifactId>quarkus-oidc-suite-bom</artifactId>
-      <version>0.1.0</version>
+      <version>1.0.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -86,7 +88,7 @@ No `pom.xml` da aplicação, adicione o repositório e o BOM, e depois as extens
 </dependencies>
 ```
 
-As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/): enquanto a versão principal for `0`, a API pode mudar entre versões menores.
+As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## Demonstração
 
@@ -99,7 +101,7 @@ Abra `http://localhost:8080`.
 
 ## Documentação
 
-A documentação em português está em `core/docs`, `google/docs`, `govbr/docs`, `keycloak/docs`, `entra/docs`, `okta/docs`, `auth0/docs` e `cognito/docs` (Antora). Para gerar o site localmente:
+A documentação, em português e em inglês, está em `core/docs`, `google/docs`, `govbr/docs`, `keycloak/docs`, `entra/docs`, `okta/docs`, `auth0/docs` e `cognito/docs` (Antora). Para gerar o site localmente:
 
 ```bash
 npm install
@@ -115,7 +117,9 @@ Requer Java 21 e Maven. `mvn install` compila, testa e gera a referência de con
 
 ## Segurança e mudanças
 
-Para reportar uma vulnerabilidade, veja o [SECURITY.md](SECURITY.md). O histórico de versões está no [CHANGELOG.md](CHANGELOG.md).
+Para reportar uma vulnerabilidade, veja o [SECURITY.md](SECURITY.md). O que a suíte defende, e com que prova, está no [THREAT_MODEL.md](THREAT_MODEL.md). O histórico de versões está no [CHANGELOG.md](CHANGELOG.md).
+
+*English: see [README.en.md](README.en.md).*
 
 ## Licença
 

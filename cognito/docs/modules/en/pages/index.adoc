@@ -1,0 +1,54 @@
+= Login with Amazon Cognito
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+This extension adds login with an Amazon Cognito user pool to the xref:quarkus-oidc-suite-core:en:index.adoc[OIDC Suite]: the provider URL comes from the region and the pool, groups become roles and custom attributes become user attributes.
+
+== Installation
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-cognito</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuration
+
+In the user pool, create an app client with a secret, the hosted UI domain and `<your-application>/auth/cognito/callback` as the callback URL.
+
+[source,properties]
+----
+quarkus.oidc-suite.cognito.region=sa-east-1
+quarkus.oidc-suite.cognito.user-pool-id=sa-east-1_AbCdEfGhI
+quarkus.oidc-suite.providers.cognito.client-id=${COGNITO_CLIENT_ID}
+quarkus.oidc-suite.providers.cognito.client-secret=${COGNITO_CLIENT_SECRET}
+----
+
+`region` and `user-pool-id` form the `auth-server-url` (`https://cognito-idp.sa-east-1.amazonaws.com/sa-east-1_AbCdEfGhI`).
+
+== The user
+
+* `cognito:groups` becomes `OidcSuiteUser.roles()`.
+* `attributes` carries `cognito:username`, `phone_number` and all of the pool's custom attributes, with the `custom:` prefix (for example, `custom:tenant`).
+
+== Bearer tokens
+
+Cognito writes the client id in `client_id`, not in `aud`, in access tokens. The suite requires `aud`, so as Bearer, use the *ID token* (which carries `aud`); it is also what the SPA hands over at `POST /auth/cognito/token`.
+
+== Logout
+
+Cognito does not advertise an `end_session_endpoint` in its discovery document (logout lives in the hosted UI, with the `client_id` and `logout_uri` parameters). The provider's logout is therefore not chained by the suite; the application's tokens and cookie are ended normally.
+
+== Development
+
+Without credentials, in `dev` and `test`, a fake Cognito takes its place, with `cognito:groups` and a `custom:tenant` attribute.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-cognito.adoc[leveloffset=+1, opts=optional]

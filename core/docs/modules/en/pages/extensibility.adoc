@@ -1,0 +1,62 @@
+= Extensibility
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+== User resolver
+
+An `OidcSuiteUserResolver` runs after the provider authenticates the user. Use it to register the person in your database, map roles or refuse the login:
+
+[source,java]
+----
+@ApplicationScoped
+@Priority(200)
+public class LocalUserResolver implements OidcSuiteUserResolver {
+
+    @Inject
+    Users users;
+
+    @Override
+    public OidcSuiteUser resolve(OidcSuiteUser user) {
+        LocalUser local = users.findOrCreate(user.provider(), user.subject());
+        if (local.blocked()) {
+            throw new LoginDeniedException("User blocked");
+        }
+        return user.withRoles(local.roles());
+    }
+}
+----
+
+Several resolvers form a chain, from the highest `@Priority` to the lowest. `LoginDeniedException` ends the login with 401 and publishes `LoginFailed`. The resolver runs on a worker thread, so it can use JDBC.
+
+== Events
+
+Observe events with `@Observes` (synchronous) or `@ObservesAsync`:
+
+[cols="2,3"]
+|===
+| Event | When
+
+| `LoginSucceeded(user)` | A login was completed: through the browser (flows 1 and 2) or at `POST /auth/<provider>/token` (flow 4). It is not published for Bearer calls.
+| `LoginFailed(provider, reason)` | A resolver or the provider refused the login (`LoginDeniedException`), in any flow.
+| `LoggedOut(provider)` | The session ended, an `app-jwt` token was revoked at `POST /auth/logout`, or the provider announced it through `backchannel-logout`.
+| `TokensRefreshed(provider)` | The session or `POST /auth/<provider>/refresh` renewed the tokens.
+|===
+
+They live in `com.github.andreytondo.oidcsuite.core.event`.
+
+== Your own provider
+
+For a provider with particularities, implement `OidcSuiteProvider` as a CDI bean. The extensions (Google, gov.br, Keycloak, Entra, Okta, Auth0 and Cognito) are complete examples: they define the default URL and scopes, adjust the `quarkus-oidc` tenant, translate the claims into `OidcSuiteUser` and can refuse logins in `enrich`.
+
+The settings common to any provider live in `quarkus.oidc-suite.providers.<id>`; the extension's own options live under a prefix of their own.
+
+== Your own store and metrics
+
+Two other extension points, both through a CDI bean:
+
+* `OidcSuiteStore`: where the user cache, the rate limit and the revocations live. See xref:shared-state.adoc[Shared state].
+* `OidcSuiteObserver`: receives what the suite measures (cache hits, throttled requests, provider calls, the outcome of the token endpoints), to send to another metrics system. Every method has an empty default implementation. See xref:observability.adoc[Observability].
+
+== Authorization
+
+Because the user's roles enter the `SecurityIdentity`, `@RolesAllowed`, `@Authenticated` and Quarkus HTTP policies work normally.

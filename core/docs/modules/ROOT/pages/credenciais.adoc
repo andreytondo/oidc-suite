@@ -14,7 +14,7 @@ include::./_includes/attributes.adoc[]
 
 | Quem valida
 | O `quarkus-oidc`, contra as chaves do provedor.
-| O tenant interno `oidc-suite-app`, contra a chave pública da aplicação.
+| Um tenant interno por chave (`oidc-suite-app/<kid>`), contra as chaves públicas da aplicação, e depois a lista de revogações.
 
 | Validade
 | A do provedor. No gov.br são 60 segundos.
@@ -52,7 +52,7 @@ IMPORTANT: Em produção, `app-jwt` sem `sign-key-location` impede a aplicação
 
 == Trocando a chave
 
-Os tokens emitidos com a chave antiga deixam de ser aceitos assim que a aplicação sobe com a nova. Com um `lifespan` curto o impacto é pequeno: o usuário apenas refaz o login.
+A chave pode ser trocada sem derrubar as sessões: a nova assina, e a antiga continua verificando até o último token dela expirar. O passo a passo, com `verification-key-locations`, está em xref:fluxos.adoc[Fluxos de login]. Os tokens também podem ser revogados, um a um ou por usuário.
 
 == A resposta
 

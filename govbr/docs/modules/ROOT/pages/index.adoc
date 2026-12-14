@@ -2,6 +2,8 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 Esta extensão adiciona o login com gov.br (Login Único) à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]. O cidadão é identificado pelo CPF, e a suíte traz o nível da conta, os selos, a foto e as empresas vinculadas.
 
 == Instalação

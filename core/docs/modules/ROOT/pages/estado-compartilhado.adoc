@@ -73,3 +73,14 @@ Uma queda do Redis não deve derrubar o login, então cada uso decide por si:
 == Memória
 
 O armazenamento padrão guarda até `quarkus.oidc-suite.store.max-entries` entradas (padrão 50.000). Quando enche, descarta primeiro as expiradas e depois a menos usada recentemente. Em um armazenamento seu, a expiração fica a cargo dele.
+
+== Exigindo o armazenamento compartilhado
+
+Com `app-jwt` e o armazenamento em memória, a suíte registra um aviso na inicialização em produção: as revogações se perdem ao reiniciar e não valem entre instâncias. Para tornar isso um erro, ligue:
+
+[source,properties]
+----
+quarkus.oidc-suite.store.require-shared=true
+----
+
+Sem um bean `OidcSuiteStore` declarado, a aplicação não inicia. Recomendamos ligar a opção em produção com mais de uma instância, ou onde um token revogado precise continuar revogado depois de um reinício.

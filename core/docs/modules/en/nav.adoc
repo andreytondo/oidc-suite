@@ -1,0 +1,11 @@
+.English
+* xref:index.adoc[Home]
+* xref:flows.adoc[Login flows]
+* xref:frontend.adoc[Integrating a frontend]
+* xref:credentials.adoc[Credentials]
+* xref:shared-state.adoc[Shared state]
+* xref:observability.adoc[Observability]
+* xref:extensibility.adoc[Extensibility]
+* xref:security.adoc[Security]
+* xref:development.adoc[Development and testing]
+* xref:troubleshooting.adoc[Troubleshooting]

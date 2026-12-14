@@ -1,0 +1,53 @@
+= Troubleshooting
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+[cols="2,3"]
+|===
+| Symptom | Likely cause and fix
+
+| The application does not start in production, citing a missing `client-id`
+| The provider is enabled without credentials. In `dev` and `test` the fake provider covers this; in production provide `client-id` and `client-secret`, or disable it with `providers.<id>.enabled=false`.
+
+| `redirect_uri_mismatch` (or equivalent) at the provider
+| The registered return URI differs from `<application>/auth/<provider>/callback`. Behind a proxy, set `quarkus.http.proxy.proxy-address-forwarding=true` so the application builds the URL with the public scheme and host.
+
+| After signing in, the browser returns to `/` and not to `redirect`
+| The destination was refused. Use a relative path or add the origin to `allowed-redirect-origins`.
+
+| `GET /auth/me` answers 401
+| There is no session. Check that the cookie is being sent (`credentials: 'include'` in `fetch`) and that the SPA and the API share the same site.
+
+| `POST /auth/<provider>/token` refuses the Google ID token
+| Audience different from the `client-id`, or an expired token. The Google token lasts about an hour.
+
+| The application does not start in production asking for `credential.app-jwt.sign-key-location`, or `app-jwt` tokens stop working in `dev` after a restart
+| `credential.app-jwt.sign-key-location` is missing. In production it is mandatory; in `dev` the key is generated at startup. See xref:credentials.adoc[Credentials].
+
+| gov.br login expires in one minute
+| The gov.br ID token lasts 60 seconds and there is no refresh token. Use `credential.mode=app-jwt` for the SPA.
+
+| A fake provider shows up in production
+| Dev Services act only in `dev` and `test`, and only for providers without `client-id` and `auth-server-url`.
+
+| `401` with an `app-jwt` token that looked valid
+| The token was revoked (`POST /auth/logout`, or the provider called `backchannel-logout`), expired, or was signed by a key that is no longer in `verification-key-locations`. With the in-memory store and several instances, a revocation holds only on the instance that received it.
+
+| `429` at `/auth/<provider>/token` or `/refresh`
+| The per-address rate limit was reached (`Retry-After` says when to try again). Behind a proxy, enable `quarkus.http.proxy.proxy-address-forwarding`, otherwise all clients look like the same address and share the limit.
+
+| The provider calls `backchannel-logout` and gets `400`
+| The `logout_token` was refused: wrong signature, issuer or audience, no logout event, carrying a `nonce`, no `sub`, or already used. The reason goes to the suite's log at `debug` level.
+
+| The application does not start and mentions `store.require-shared`
+| The option is on and no `OidcSuiteStore` bean was declared. Add `quarkus-oidc-suite-redis` or a bean of your own, or turn the option off.
+
+| The application does not start and mentions `user-cache-encryption-keys`
+| A key is not Base64 or is not 32 bytes. Generate one with `openssl rand -base64 32`.
+
+| Users vanish from the cache after changing the cache encryption key
+| Expected if the old key left the list: entries that do not decrypt become cache misses and the user is rebuilt. For a lossless change, put the new key first and keep the old one until `user-cache-ttl` has passed.
+
+| The chosen provider is not the expected one
+| Check the selection order (path, session, Bearer `iss`, `default-provider`) in xref:index.adoc[Home].
+|===

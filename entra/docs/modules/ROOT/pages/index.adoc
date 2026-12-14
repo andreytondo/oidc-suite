@@ -2,6 +2,8 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 Esta extensão adiciona o login com o Microsoft Entra ID (antigo Azure AD) à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite], com aplicações de um único _tenant_ ou multi-_tenant_.
 
 == Instalação
@@ -90,3 +92,8 @@ Com isso, `POST /auth/entra/refresh` funciona (veja xref:quarkus-oidc-suite-core
 == Desenvolvimento
 
 Sem credenciais, em `dev` e `test`, um Entra falso entra no lugar, com usuários de dois _tenants_ diferentes.
+
+[[extension-configuration-reference]]
+== Referência de configuração
+
+include::_includes/quarkus-oidc-suite-entra.adoc[leveloffset=+1, opts=optional]

@@ -2,6 +2,8 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 Esta extensão adiciona o login com o Okta à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]: a URL do provedor sai do domínio e do servidor de autorização, o usuário traz `preferred_username`, `given_name`, `family_name` e `locale`, e os grupos chegam como roles.
 
 == Instalação
@@ -53,3 +55,8 @@ quarkus.oidc-suite.providers.okta.audience=api://default
 == Desenvolvimento
 
 Sem credenciais, em `dev` e `test`, um Okta falso entra no lugar, com dois usuários, um deles em dois grupos.
+
+[[extension-configuration-reference]]
+== Referência de configuração
+
+include::_includes/quarkus-oidc-suite-okta.adoc[leveloffset=+1, opts=optional]

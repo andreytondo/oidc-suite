@@ -2,7 +2,7 @@
 
 Este documento lista o que a suíte defende, contra quem e com que prova. Cada ameaça aponta para o teste que a cobre. Quando não há teste, está escrito: **sem teste automatizado**. Ele não substitui uma auditoria independente. Foi escrito por quem mantém o código, com os mesmos pontos cegos de quem o escreveu.
 
-Veja também a página [Segurança](core/docs/modules/ROOT/pages/seguranca.adoc), que descreve o que a suíte garante e o que fica com a aplicação, e a [política de segurança](SECURITY.md).
+Veja também a página [Segurança](core/docs/modules/ROOT/pages/seguranca.adoc) (em inglês: [Security](core/docs/modules/en/pages/security.adoc)), que descreve o que a suíte garante e o que fica com a aplicação, e a [política de segurança](SECURITY.md).
 
 ## Ativos
 

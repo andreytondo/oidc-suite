@@ -1,10 +1,11 @@
+.Português
 * xref:index.adoc[Início]
 * xref:fluxos.adoc[Fluxos de login]
 * xref:frontend.adoc[Integrando um frontend]
 * xref:credenciais.adoc[Credenciais]
 * xref:estado-compartilhado.adoc[Estado compartilhado]
+* xref:observabilidade.adoc[Observabilidade]
 * xref:extensibilidade.adoc[Extensibilidade]
 * xref:seguranca.adoc[Segurança]
 * xref:desenvolvimento.adoc[Desenvolvimento e testes]
 * xref:solucao-de-problemas.adoc[Solução de problemas]
-* xref:observabilidade.adoc[Observabilidade]

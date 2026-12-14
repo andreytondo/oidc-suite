@@ -1,0 +1,80 @@
+= Login with Auth0
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+This extension adds Auth0 login to the xref:quarkus-oidc-suite-core:en:index.adoc[OIDC Suite]: the provider URL comes from the domain, the API audience goes in the login, and roles are read from the namespaced claim you choose.
+
+== Installation
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-auth0</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuration
+
+In Auth0, create a _Regular Web Application_ with `<your-application>/auth/auth0/callback` as an _Allowed Callback URL_.
+
+[source,properties]
+----
+quarkus.oidc-suite.auth0.domain=my-company.us.auth0.com
+quarkus.oidc-suite.providers.auth0.client-id=${AUTH0_CLIENT_ID}
+quarkus.oidc-suite.providers.auth0.client-secret=${AUTH0_CLIENT_SECRET}
+----
+
+`domain` also accepts a custom domain. The Auth0 issuer ends in `/`, and the suite accepts both spellings.
+
+== Roles
+
+Auth0 does not put roles in tokens by default, and only accepts custom claims with a namespace (a URL of yours). Add an _Action_ to the login flow:
+
+[source,javascript]
+----
+exports.onExecutePostLogin = async (event, api) => {
+  const namespace = 'https://my-app.example';
+  api.idToken.setCustomClaim(`${namespace}/roles`, event.authorization?.roles ?? []);
+  api.accessToken.setCustomClaim(`${namespace}/roles`, event.authorization?.roles ?? []);
+};
+----
+
+and set the claim:
+
+[source,properties]
+----
+quarkus.oidc-suite.auth0.roles-claim=https://my-app.example/roles
+----
+
+== API and access tokens
+
+Without an `audience`, Auth0 issues opaque access tokens, which are only good at `/userinfo`. For JWT tokens for your API, provide its identifier:
+
+[source,properties]
+----
+quarkus.oidc-suite.auth0.api-audience=https://api.my-app.example
+quarkus.oidc-suite.providers.auth0.audience=https://api.my-app.example,${AUTH0_CLIENT_ID}
+----
+
+The second line is for the suite to accept those tokens as Bearer: it requires `aud` to contain the `client-id` or the configured audience.
+
+== Refresh token
+
+`quarkus.oidc-suite.auth0.offline-access=true` requests `offline_access`; the application must also have _Refresh Token_ among its grant types.
+
+== Logout
+
+The `end_session_endpoint` only exists at Auth0 with _OIDC Logout_ enabled on the tenant.
+
+== Development
+
+Without credentials, in `dev` and `test`, a fake Auth0 takes its place, with the roles claim at `https://mock.example/roles`.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-auth0.adoc[leveloffset=+1, opts=optional]

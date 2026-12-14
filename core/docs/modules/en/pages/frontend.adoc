@@ -1,0 +1,67 @@
+= Integrating a frontend
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+There are three ways to connect a SPA. Choose by what you need to keep in the browser.
+
+[cols="2,3,3"]
+|===
+| Approach | Browser keeps | Use when
+
+| BFF (session cookie)
+| Only the cookie, unreachable by JavaScript.
+| The SPA is served by the same application, or from a domain of the same site. This is the safest option.
+
+| `code` handed to the backend
+| A token (ID token or `app-jwt`).
+| The SPA and the API are on different origins, or there is a mobile app.
+
+| Bearer straight from the provider
+| The provider's token.
+| The SPA already uses a provider SDK, and the API only validates the token.
+|===
+
+== BFF
+
+[source,javascript]
+----
+const providers = await (await fetch('/auth/providers')).json();
+// [{ id: 'govbr', loginUrl: '/auth/govbr/login' }, ...]
+
+async function user() {
+  const response = await fetch('/auth/me', { credentials: 'include' });
+  return response.ok ? response.json() : null;   // 401 without a session
+}
+
+function signIn(provider) {
+  window.location = `${provider.loginUrl}?redirect=${encodeURIComponent('/')}`;
+}
+----
+
+`/auth/me` answers 401 instead of redirecting, so as not to break `fetch` calls.
+
+== `code` handed to the backend
+
+The SPA drives the authorization code with PKCE and sends the result to the backend, which keeps the client secret:
+
+[source,javascript]
+----
+// 1. generate the verifier and the challenge (S256), keep the verifier and redirect to the provider
+// 2. on return, with ?code=...:
+const response = await fetch('/auth/govbr/token', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    code: params.get('code'),
+    code_verifier: sessionStorage.getItem('verifier'),
+    redirect_uri: location.origin + '/callback'
+  })
+});
+const { user, access_token, id_token } = await response.json();
+----
+
+The `redirect_uri` must be the same one used in the authorization request and be registered at the provider. With `credential.mode=app-jwt` the response carries `access_token`; in the default mode, `id_token`. See xref:credentials.adoc[Credentials].
+
+== CORS
+
+When the SPA and the API are on different origins, enable Quarkus CORS (`quarkus.http.cors.enabled=true` and `quarkus.http.cors.origins`). The suite does not change this configuration.

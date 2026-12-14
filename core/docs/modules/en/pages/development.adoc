@@ -1,0 +1,46 @@
+= Development and testing
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+== Fake provider (Dev Services)
+
+In `dev` and `test` mode, a provider declared without `client-id` or `auth-server-url` gets a fake OpenID Connect provider, running inside the process itself, without a container. The suite injects its address and credentials:
+
+[source,properties]
+----
+# just declare the provider
+quarkus.oidc-suite.providers.govbr.enabled=true
+----
+
+On the login screen you pick a fictional user. For gov.br they are "Maria Ouro" (gold level, with a company) and "João Bronze". The fake gov.br provider also answers the photo and company queries. Each extension brings its own profile (Google, gov.br, Keycloak, Entra, Okta, Auth0 and Cognito), with users that exercise what is specific to the provider: realm roles, Entra guests, Okta groups and so on.
+
+The fake provider's tokens last one hour. To see what happens when the session outlives the ID token, shorten the lifetime, for example `quarkus.oidc-suite.dev-services.token-lifetime=PT10S`. The fake gov.br provider does not issue a refresh token, like the real one; the Google one does.
+
+To turn it off: `quarkus.oidc-suite.dev-services.enabled=false`. In production, a provider without credentials stops the application from starting, with a message pointing to the missing `client-id`.
+
+== Dev UI
+
+In `dev` mode, the suite's card lists the providers, each one's login link and the available fictional users.
+
+== Testing your application
+
+In `@QuarkusTest` tests, the fake provider is already active, and you can use the `quarkus-oidc-suite-mock` module to start a provider with users of your own:
+
+[source,java]
+----
+// MockProfile: GOOGLE, GOVBR, KEYCLOAK, ENTRA, OKTA, AUTH0 or COGNITO
+MockIdp idp = MockIdp.start(vertx, MockIdpConfig.defaults(MockProfile.GOOGLE)).toCompletionStage().toCompletableFuture().get();
+String idToken = idp.idToken(user, "accounts.google.com");
+----
+
+== Demo application
+
+The `demo` module brings it all together in one application: Google and gov.br side by side, a page that lists the providers and the user, and endpoints protected by role, including a gold-level-only area. To run it:
+
+[source,bash]
+----
+mvn -Pdemo install -DskipTests
+mvn -Pdemo -pl demo quarkus:dev
+----
+
+And open `http://localhost:8080`.
