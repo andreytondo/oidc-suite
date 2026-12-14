@@ -45,11 +45,13 @@ public class OidcSuiteRoutes {
     private final TokenRevocations revocations;
     private final OidcSuiteEvents events;
     private final BackChannelLogout backChannelLogout;
+    private final Observers observers;
 
     @Inject
     OidcSuiteRoutes(OidcSuiteConfig config, ProviderRegistry providers, CodeExchange exchange,
             IdentityProviderManager identities, AppJwt appJwt, OidcSuiteStore store, TokenRevocations revocations,
-            OidcSuiteEvents events, BackChannelLogout backChannelLogout) {
+            OidcSuiteEvents events, BackChannelLogout backChannelLogout, Observers observers) {
+        this.observers = observers;
         this.backChannelLogout = backChannelLogout;
         this.store = store;
         this.revocations = revocations;
@@ -76,11 +78,11 @@ public class OidcSuiteRoutes {
         if (endpoints.token().enabled()) {
             token(router, root + "/:provider/token", limiter,
                     new TokenHandler(root, providers, exchange, identities, appJwt, false,
-                            endpoints.token().requireNonce()));
+                            endpoints.token().requireNonce(), observers, events));
         }
         if (endpoints.refresh().enabled()) {
             token(router, root + "/:provider/refresh", limiter,
-                    new TokenHandler(root, providers, exchange, identities, appJwt, true, false));
+                    new TokenHandler(root, providers, exchange, identities, appJwt, true, false, observers, events));
         }
         if (endpoints.me().enabled()) {
             router.get(root + "/me").handler(this::me);
@@ -98,7 +100,7 @@ public class OidcSuiteRoutes {
         }
     }
 
-    private static void token(Router router, String path, RateLimiter limiter, Handler<RoutingContext> handler) {
+    private void token(Router router, String path, RateLimiter limiter, Handler<RoutingContext> handler) {
         if (limiter != null) {
             router.post(path).order(-1).handler(rateLimited(limiter));
         }
@@ -111,7 +113,7 @@ public class OidcSuiteRoutes {
                 : Optional.empty();
     }
 
-    private static Handler<RoutingContext> rateLimited(RateLimiter limiter) {
+    private Handler<RoutingContext> rateLimited(RateLimiter limiter) {
         return context -> {
             // The body handler comes next; keep the request from delivering data while the store answers.
             context.request().pause();
@@ -121,6 +123,7 @@ public class OidcSuiteRoutes {
                     context.next();
                     return;
                 }
+                observers.rateLimited();
                 context.response().putHeader(HttpHeaders.RETRY_AFTER,
                         String.valueOf(verdict.retryAfter().toSeconds() + 1));
                 Problems.send(context, 429, "Too many requests");

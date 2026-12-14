@@ -66,16 +66,23 @@ public class CodeExchange {
     private final int retries;
     private final Duration discoveryTtl;
     private final Clock clock;
+    private final Observers observers;
     private final Map<String, Cached> discoveries = new ConcurrentHashMap<>();
     private final Map<String, Cached> keySets = new ConcurrentHashMap<>();
 
     @Inject
-    CodeExchange(Vertx vertx, OidcSuiteConfig config) {
+    CodeExchange(Vertx vertx, OidcSuiteConfig config, Observers observers) {
         this(WebClient.create(vertx), config.exchange().timeout(), config.exchange().retries(),
-                config.exchange().discoveryTtl(), Clock.systemUTC());
+                config.exchange().discoveryTtl(), Clock.systemUTC(), observers);
     }
 
     CodeExchange(WebClient client, Duration timeout, int retries, Duration discoveryTtl, Clock clock) {
+        this(client, timeout, retries, discoveryTtl, clock, Observers.NONE);
+    }
+
+    CodeExchange(WebClient client, Duration timeout, int retries, Duration discoveryTtl, Clock clock,
+            Observers observers) {
+        this.observers = observers;
         this.client = client;
         this.timeout = timeout;
         this.retries = retries;
@@ -94,7 +101,7 @@ public class CodeExchange {
                 .add("code", request.code())
                 .add("redirect_uri", request.redirectUri())
                 .add("code_verifier", request.codeVerifier());
-        return tokenEndpoint(provider).chain(endpoint -> post(provider, endpoint, form));
+        return tokenEndpoint(provider).chain(endpoint -> post(provider, "token", endpoint, form));
     }
 
     /** Trades a refresh token for new tokens. The provider decides whether it also rotates the refresh token. */
@@ -102,7 +109,13 @@ public class CodeExchange {
         MultiMap form = MultiMap.caseInsensitiveMultiMap()
                 .add("grant_type", "refresh_token")
                 .add("refresh_token", refreshToken);
-        return tokenEndpoint(provider).chain(endpoint -> post(provider, endpoint, form));
+        return tokenEndpoint(provider).chain(endpoint -> post(provider, "refresh", endpoint, form));
+    }
+
+    /** Asks the provider for its discovery document now, bypassing what is remembered; it is what a health check needs. */
+    Uni<Void> probe(OidcSuiteProvider provider) {
+        return timed(provider, "discovery", fetchJson(authServerUrl(provider) + "/.well-known/openid-configuration",
+                "Discovery")).replaceWithVoid();
     }
 
     private Uni<String> tokenEndpoint(OidcSuiteProvider provider) {
@@ -119,7 +132,7 @@ public class CodeExchange {
             return Uni.createFrom().item(known.document());
         }
         String url = authServerUrl(provider) + "/.well-known/openid-configuration";
-        return fetchJson(url, "Discovery").map(document -> {
+        return timed(provider, "discovery", fetchJson(url, "Discovery")).map(document -> {
             if (document.getString(required) == null) {
                 throw new ExchangeFailedException("Discovery returned no " + required);
             }
@@ -143,7 +156,8 @@ public class CodeExchange {
         if (known != null && fresh && !(refresh && refreshAllowed)) {
             return Uni.createFrom().item(known.document());
         }
-        return discovery(provider, "jwks_uri").chain(document -> fetchJson(document.getString("jwks_uri"), "Keys"))
+        return discovery(provider, "jwks_uri")
+                .chain(document -> timed(provider, "keys", fetchJson(document.getString("jwks_uri"), "Keys")))
                 .invoke(document -> keySets.put(provider.id(),
                         new Cached(document, clock.instant(), clock.instant().plus(discoveryTtl))));
     }
@@ -159,13 +173,13 @@ public class CodeExchange {
                 });
     }
 
-    private Uni<JsonObject> post(OidcSuiteProvider provider, String endpoint, MultiMap form) {
+    private Uni<JsonObject> post(OidcSuiteProvider provider, String operation, String endpoint, MultiMap form) {
         ProviderConfig config = provider.config();
         HttpRequest<?> http = client.postAbs(endpoint).timeout(timeout.toMillis());
         config.clientSecret().ifPresentOrElse(
                 secret -> http.basicAuthentication(config.clientId().orElseThrow(), secret),
                 () -> form.add("client_id", config.clientId().orElseThrow()));
-        return Uni.createFrom().completionStage(() -> http.sendForm(form).toCompletionStage())
+        return timed(provider, operation, Uni.createFrom().completionStage(() -> http.sendForm(form).toCompletionStage())
                 .onFailure().transform(CodeExchange::unavailable)
                 .map(response -> {
                     if (response.statusCode() >= 500) {
@@ -177,7 +191,16 @@ public class CodeExchange {
                                 "The provider rejected the request with status " + response.statusCode());
                     }
                     return response.bodyAsJsonObject();
-                });
+                }));
+    }
+
+    /** Reports how long a call to the provider took and whether it worked. */
+    private <T> Uni<T> timed(OidcSuiteProvider provider, String operation, Uni<T> call) {
+        return Uni.createFrom().deferred(() -> {
+            long start = System.nanoTime();
+            return call.onItemOrFailure().invoke((item, failure) -> observers.providerCall(provider.id(), operation,
+                    Duration.ofNanos(System.nanoTime() - start), failure == null));
+        });
     }
 
     private static Uni<HttpResponse<Buffer>> send(

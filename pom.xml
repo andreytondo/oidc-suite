@@ -55,6 +55,7 @@
         <module>okta</module>
         <module>auth0</module>
         <module>cognito</module>
+        <module>observability</module>
     </modules>
 
     <properties>

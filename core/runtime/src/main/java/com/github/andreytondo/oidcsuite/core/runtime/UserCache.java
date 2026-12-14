@@ -40,11 +40,13 @@ public class UserCache {
 
     private final OidcSuiteStore store;
     private final Duration ttl;
+    private final Observers observers;
 
     @Inject
-    UserCache(OidcSuiteStore store, OidcSuiteConfig config) {
+    UserCache(OidcSuiteStore store, OidcSuiteConfig config, Observers observers) {
         this.store = store;
         this.ttl = config.userCacheTtl();
+        this.observers = observers;
     }
 
     Uni<Optional<OidcSuiteUser>> get(Key key) {
@@ -53,8 +55,10 @@ public class UserCache {
         }
         return store.get(key.storageKey())
                 .map(json -> json.flatMap(UserCache::decode))
+                .invoke(user -> observers.userCacheLookup(user.isPresent()))
                 .onFailure().recoverWithItem(failure -> {
                     LOG.warnf(failure, "Cannot read the user cache; the user will be rebuilt");
+                    observers.userCacheLookup(false);
                     return Optional.empty();
                 });
     }

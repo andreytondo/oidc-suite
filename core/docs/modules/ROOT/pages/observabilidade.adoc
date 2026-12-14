@@ -1,0 +1,38 @@
+= Observabilidade
+
+A extensão `quarkus-oidc-suite-observability` publica métricas Micrometer e a saúde dos provedores. Cada metade só se ativa se a aplicação já tiver a extensão correspondente (`quarkus-micrometer`, `quarkus-smallrye-health`).
+
+[source,xml]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-observability</artifactId>
+</dependency>
+----
+
+== Métricas
+
+As tags são sempre o id do provedor e um resultado curto, nunca texto livre, para o número de séries ficar pequeno.
+
+[cols="2,3,3"]
+|===
+|Métrica |Tags |O que conta
+
+|`oidc.suite.login` |`provider`, `outcome=success\|failure` |Logins concluídos e recusados
+|`oidc.suite.logout` |`provider` |Logouts, inclusive os iniciados pelo provedor
+|`oidc.suite.token.refresh` |`provider` |Renovações de token
+|`oidc.suite.token.requests` |`provider`, `outcome=success\|rejected\|unavailable` |Chamadas aos endpoints `token` e `refresh`
+|`oidc.suite.user.cache` |`result=hit\|miss` |Consultas ao cache de usuários
+|`oidc.suite.rate.limited` |-- |Requisições barradas pelo limite
+|`oidc.suite.provider.calls` |`provider`, `operation`, `outcome` |Timer das chamadas ao provedor (discovery, JWKS, token, refresh)
+|===
+
+== Saúde dos provedores
+
+`GET /q/health/group/oidc-suite` responde 200 se todos os provedores respondem ao _discovery_, e 503 se algum não responde. O resultado fica em cache por `quarkus.oidc-suite.observability.health-cache-ttl` (padrão 30 s), para um _probe_ frequente não vire carga sobre o provedor.
+
+O grupo **não** faz parte do `/q/health/ready` de propósito: com o provedor fora do ar, novos logins falham, mas sessões e tokens `app-jwt` seguem valendo. Tirar a aplicação inteira de circulação transformaria uma falha parcial em total. Use o grupo em alertas, não em readiness.
+
+== Métricas próprias
+
+Para outro sistema de métricas, implemente `OidcSuiteObserver` (todos os métodos têm implementação vazia) e exponha como bean. Os eventos `LoginSucceeded`, `LoginFailed`, `LoggedOut` e `TokensRefreshed` continuam disponíveis via CDI.

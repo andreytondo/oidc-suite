@@ -7,3 +7,4 @@
 * xref:seguranca.adoc[Segurança]
 * xref:desenvolvimento.adoc[Desenvolvimento e testes]
 * xref:solucao-de-problemas.adoc[Solução de problemas]
+* xref:observabilidade.adoc[Observabilidade]
