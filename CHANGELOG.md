@@ -11,7 +11,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
-- CI de segurança: CodeQL, varredura de dependências (OWASP `dependency-check`) e SBOM CycloneDX, que também vai anexado a cada release.
+- CI de segurança: varredura de dependências (OWASP `dependency-check`) e SBOM CycloneDX, que também vai anexado a cada release.
 - `store.require-shared`: com a opção ligada, a aplicação não inicia se o estado ficaria na memória da instância.
 - `THREAT_MODEL.md` e testes de ataques a JWT (`alg=none`, confusão de algoritmo, `kid` forjado, claims editados, corpo grande) no `app-jwt`, no `/token` e no `backchannel-logout`. Nenhum dos testes encontrou falha.
 - `user-cache-encryption-keys`: o cache de usuários é cifrado (AES-256-GCM, com troca de chave) antes de chegar ao armazenamento compartilhado.

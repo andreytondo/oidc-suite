@@ -83,7 +83,7 @@ Fora do escopo: o `quarkus-oidc`, o Quarkus, a JVM, o provedor e o sistema opera
 | T25 | Conta de convidado ou pessoal tratada como da organização | `account_type` e `tid` conferidos; `#EXT#` não vira e-mail | Testes do módulo Entra (`AccountTypesTest`, `TenantKindTest`) |
 | T26 | Vazamento de detalhes internos em erros | Respostas `application/problem+json` genéricas | Cobertura parcial nos testes de endpoint. **Sem teste que varre todas as respostas de erro** |
 | T27 | Dado pessoal em métricas e no health | Tags só com o id do provedor e um resultado curto | `MetricsTest` confere as métricas; que **nenhuma** tag carregue dado pessoal não é testado, só garantido pelo código |
-| T28 | Dependências vulneráveis ou adulteradas | Dependabot diário (Maven e Actions); CodeQL, varredura de CVE nas dependências (OWASP `dependency-check`, falha a partir de CVSS 7) e SBOM CycloneDX por _build_, anexado a cada release (`.github/workflows/security.yml`) | Os workflows. Só o SBOM foi gerado localmente; **CodeQL e `dependency-check` ainda não rodaram** |
+| T28 | Dependências vulneráveis ou adulteradas | Dependabot diário (Maven e Actions); CodeQL (pela configuração padrão do GitHub no repositório), varredura de CVE nas dependências (OWASP `dependency-check`, falha a partir de CVSS 7) e SBOM CycloneDX por _build_, anexado a cada release (`.github/workflows/security.yml`) | Os workflows. O SBOM rodou no CI; o **`dependency-check` ainda não rodou** (só na `main`, semanalmente e sob demanda) |
 
 ## O que este modelo não cobre
 
