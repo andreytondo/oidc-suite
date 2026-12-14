@@ -20,47 +20,26 @@ Cada operação é um comando de um armazenamento chave-valor: `GET`, `SET` com 
 
 O contador criado por `increment` expira depois de `ttl`, e as chamadas seguintes não o prorrogam. É assim que o limite de requisições forma a sua janela.
 
-== Exemplo com Redis
+== Redis
 
-O exemplo usa `quarkus-redis-client`. É um ponto de partida, e vale testá-lo contra o seu Redis antes de usar.
+A extensão `quarkus-oidc-suite-redis` já traz a implementação, sobre o `quarkus-redis-client`:
 
-[source,java]
+[source,xml]
 ----
-@Singleton
-public class RedisStore implements OidcSuiteStore {
-
-    private final ReactiveValueCommands<String, String> values;
-    private final ReactiveKeyCommands<String> keys;
-
-    RedisStore(ReactiveRedisDataSource redis) {
-        this.values = redis.value(String.class);
-        this.keys = redis.key();
-    }
-
-    @Override
-    public Uni<Optional<String>> get(String key) {
-        return values.get(key).map(Optional::ofNullable);
-    }
-
-    @Override
-    public Uni<Void> put(String key, String value, Duration ttl) {
-        return values.psetex(key, ttl.toMillis(), value);
-    }
-
-    @Override
-    public Uni<Void> remove(String key) {
-        return keys.del(key).replaceWithVoid();
-    }
-
-    @Override
-    public Uni<Counter> increment(String key, Duration ttl) {
-        return values.incr(key).chain(count -> keys.pttl(key)
-                // Um contador sem expiração (a instância caiu entre INCR e PEXPIRE) ganha uma.
-                .chain(ms -> ms >= 0 ? Uni.createFrom().item(ms) : keys.pexpire(key, ttl).replaceWith(ttl.toMillis()))
-                .map(ms -> new Counter(count, Duration.ofMillis(ms))));
-    }
-}
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-redis</artifactId>
+</dependency>
 ----
+
+[source,properties]
+----
+quarkus.redis.hosts=redis://redis:6379
+----
+
+Pronto: o cache de usuários, o limite de requisições e as revogações passam a ficar no Redis, e todas as instâncias os enxergam. A expiração é do próprio Redis. Um contador que perdeu a expiração (a instância caiu entre o `INCR` e o `PEXPIRE`) ganha uma no próximo uso, então um cliente nunca fica contado para sempre.
+
+Usa o cliente padrão do `quarkus-redis-client`. Se você precisa de outro armazenamento (Infinispan, um banco), implemente `OidcSuiteStore` como descrito acima; a interface tem só quatro métodos.
 
 == O que acontece quando o armazenamento falha
 

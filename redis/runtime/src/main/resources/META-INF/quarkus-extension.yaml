@@ -1,0 +1,2 @@
+name: OIDC Suite - Redis
+description: Keeps the shared state of the OIDC Suite in Redis

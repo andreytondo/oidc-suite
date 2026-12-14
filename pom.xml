@@ -50,6 +50,7 @@
         <module>google</module>
         <module>govbr</module>
         <module>keycloak</module>
+        <module>redis</module>
         <module>entra</module>
     </modules>
 

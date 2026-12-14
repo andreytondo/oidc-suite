@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- Extensão `quarkus-oidc-suite-redis`: o estado compartilhado no Redis, testado contra um Redis real.
 - `OidcSuiteStore`: interface do estado compartilhado (cache de usuários, limite de requisições e revogações). Um bean da aplicação, por exemplo sobre Redis, substitui o armazenamento em memória.
 - `app-jwt`: `kid` (impressão digital RFC 7638) e `jti` em cada token, `GET /auth/.well-known/jwks.json` e `verification-key-locations`, para trocar a chave sem derrubar sessões.
 - `POST /auth/logout`, que revoga o token da aplicação, ou todos os do usuário com `?all=true`.
