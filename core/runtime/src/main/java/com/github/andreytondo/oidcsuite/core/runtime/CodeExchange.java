@@ -55,15 +55,19 @@ public class CodeExchange {
         }
     }
 
-    private record TokenEndpoint(String url, Instant expiresAt) {
+    private record Cached(JsonObject document, Instant fetchedAt, Instant expiresAt) {
     }
+
+    /** A forced refresh of the signing keys is refused when the keys were fetched this recently. */
+    private static final Duration MIN_JWKS_REFRESH = Duration.ofSeconds(10);
 
     private final WebClient client;
     private final Duration timeout;
     private final int retries;
     private final Duration discoveryTtl;
     private final Clock clock;
-    private final Map<String, TokenEndpoint> tokenEndpoints = new ConcurrentHashMap<>();
+    private final Map<String, Cached> discoveries = new ConcurrentHashMap<>();
+    private final Map<String, Cached> keySets = new ConcurrentHashMap<>();
 
     @Inject
     CodeExchange(Vertx vertx, OidcSuiteConfig config) {
@@ -102,23 +106,56 @@ public class CodeExchange {
     }
 
     private Uni<String> tokenEndpoint(OidcSuiteProvider provider) {
-        TokenEndpoint known = tokenEndpoints.get(provider.id());
-        if (known != null && known.expiresAt().isAfter(clock.instant())) {
-            return Uni.createFrom().item(known.url());
+        return discovery(provider, "token_endpoint").map(document -> document.getString("token_endpoint"));
+    }
+
+    /**
+     * The provider's discovery document, remembered for {@code exchange.discovery-ttl}. A document that lacks
+     * {@code required} is refused and not remembered.
+     */
+    Uni<JsonObject> discovery(OidcSuiteProvider provider, String required) {
+        Cached known = discoveries.get(provider.id());
+        if (known != null && known.expiresAt().isAfter(clock.instant()) && known.document().containsKey(required)) {
+            return Uni.createFrom().item(known.document());
         }
-        String discovery = authServerUrl(provider) + "/.well-known/openid-configuration";
-        return withRetries(Uni.createFrom().deferred(() -> send(client.getAbs(discovery).timeout(timeout.toMillis()))))
+        String url = authServerUrl(provider) + "/.well-known/openid-configuration";
+        return fetchJson(url, "Discovery").map(document -> {
+            if (document.getString(required) == null) {
+                throw new ExchangeFailedException("Discovery returned no " + required);
+            }
+            Instant now = clock.instant();
+            discoveries.put(provider.id(), new Cached(document, now, now.plus(discoveryTtl)));
+            return document;
+        });
+    }
+
+    /**
+     * The provider's signing keys (its {@code jwks_uri}), remembered like the discovery document. With
+     * {@code refresh}, they are fetched again, unless they were fetched a few seconds ago: it is what a key
+     * rotation at the provider needs, and it keeps a stream of forged tokens from turning into a stream of
+     * requests to the provider.
+     */
+    Uni<JsonObject> keys(OidcSuiteProvider provider, boolean refresh) {
+        Cached known = keySets.get(provider.id());
+        Instant now = clock.instant();
+        boolean fresh = known != null && known.expiresAt().isAfter(now);
+        boolean refreshAllowed = known == null || known.fetchedAt().plus(MIN_JWKS_REFRESH).isBefore(now);
+        if (known != null && fresh && !(refresh && refreshAllowed)) {
+            return Uni.createFrom().item(known.document());
+        }
+        return discovery(provider, "jwks_uri").chain(document -> fetchJson(document.getString("jwks_uri"), "Keys"))
+                .invoke(document -> keySets.put(provider.id(),
+                        new Cached(document, clock.instant(), clock.instant().plus(discoveryTtl))));
+    }
+
+    private Uni<JsonObject> fetchJson(String url, String what) {
+        return withRetries(Uni.createFrom().deferred(() -> send(client.getAbs(url).timeout(timeout.toMillis()))))
                 .onFailure().transform(CodeExchange::unavailable)
                 .map(response -> {
                     if (response.statusCode() != 200) {
-                        throw new ExchangeFailedException("Discovery failed with status " + response.statusCode());
+                        throw new ExchangeFailedException(what + " failed with status " + response.statusCode());
                     }
-                    String url = response.bodyAsJsonObject().getString("token_endpoint");
-                    if (url == null) {
-                        throw new ExchangeFailedException("Discovery returned no token_endpoint");
-                    }
-                    tokenEndpoints.put(provider.id(), new TokenEndpoint(url, clock.instant().plus(discoveryTtl)));
-                    return url;
+                    return response.bodyAsJsonObject();
                 });
     }
 

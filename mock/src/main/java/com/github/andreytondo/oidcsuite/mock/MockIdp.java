@@ -51,6 +51,11 @@ public final class MockIdp {
         return context.tokens().sign(claims, Duration.ofHours(1));
     }
 
+    /** Signs {@code claims} with the keys this provider publishes, for tests that need a token of a kind it never issues. */
+    public String sign(Map<String, Object> claims) {
+        return context.tokens().sign(claims, Duration.ofHours(1));
+    }
+
     public int port() {
         return server.actualPort();
     }

@@ -12,6 +12,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.Endpoints;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.RateLimit;
+import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
 import com.github.andreytondo.oidcsuite.core.event.LoggedOut;
 import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
@@ -43,11 +44,13 @@ public class OidcSuiteRoutes {
     private final OidcSuiteStore store;
     private final TokenRevocations revocations;
     private final OidcSuiteEvents events;
+    private final BackChannelLogout backChannelLogout;
 
     @Inject
     OidcSuiteRoutes(OidcSuiteConfig config, ProviderRegistry providers, CodeExchange exchange,
             IdentityProviderManager identities, AppJwt appJwt, OidcSuiteStore store, TokenRevocations revocations,
-            OidcSuiteEvents events) {
+            OidcSuiteEvents events, BackChannelLogout backChannelLogout) {
+        this.backChannelLogout = backChannelLogout;
         this.store = store;
         this.revocations = revocations;
         this.events = events;
@@ -87,6 +90,11 @@ public class OidcSuiteRoutes {
         }
         if (appJwt.enabled() && endpoints.logout().enabled()) {
             router.post(root + "/logout").handler(this::logout);
+        }
+        if (appJwt.enabled() && endpoints.backchannelLogout().enabled()) {
+            router.post(root + "/:provider/backchannel-logout")
+                    .handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES))
+                    .handler(this::backchannelLogout);
         }
     }
 
@@ -141,6 +149,29 @@ public class OidcSuiteRoutes {
             return;
         }
         context.redirect(policy.resolve(context.queryParams().get("redirect")));
+    }
+
+    private void backchannelLogout(RoutingContext context) {
+        OidcSuiteProvider provider = providers.find(context.pathParam("provider")).orElse(null);
+        if (provider == null) {
+            Problems.send(context, 404, "Unknown provider");
+            return;
+        }
+        String token = context.request().getFormAttribute("logout_token");
+        if (token == null) {
+            Problems.send(context, 400, "A logout_token is required");
+            return;
+        }
+        backChannelLogout.handle(provider, token).subscribe().with(ignored -> context.response().setStatusCode(200)
+                .putHeader(HttpHeaders.CACHE_CONTROL, "no-store").end(), failure -> {
+                    if (failure instanceof BackChannelLogout.InvalidLogoutTokenException) {
+                        Problems.send(context, 400, "Invalid logout token");
+                    } else if (failure instanceof CodeExchange.ExchangeFailedException) {
+                        Problems.send(context, 502, "The identity provider is unavailable");
+                    } else {
+                        context.fail(failure);
+                    }
+                });
     }
 
     private void jwks(RoutingContext context) {

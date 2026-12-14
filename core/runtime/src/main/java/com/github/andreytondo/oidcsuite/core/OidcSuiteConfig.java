@@ -190,6 +190,14 @@ public interface OidcSuiteConfig {
          * {@code app-jwt}.
          */
         Endpoint logout();
+
+        /**
+         * {@code POST <root-path>/<provider>/backchannel-logout}: where a provider announces that a user logged
+         * out, so that the application tokens of that user are revoked at once. Register this URL as the
+         * back-channel logout URI of the client at the provider. Served only when {@code credential.mode} is
+         * {@code app-jwt}.
+         */
+        Endpoint backchannelLogout();
     }
 
     @ConfigGroup

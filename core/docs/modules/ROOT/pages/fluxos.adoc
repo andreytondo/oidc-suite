@@ -141,6 +141,8 @@ As duas chaves aparecem no JWKS enquanto estiverem na lista. Os locais aceitam u
 
 *Revogação.* `POST /auth/logout` com o token no `Authorization: Bearer` o revoga, e `POST /auth/logout?all=true` revoga todos os tokens emitidos até agora para aquele usuário, em todos os dispositivos. A resposta é `204`. Os dois casos valem na hora, em todas as instâncias que compartilham o armazenamento (xref:estado-compartilhado.adoc[Estado compartilhado]); com o armazenamento padrão, valem apenas na instância que recebeu o pedido. O evento `LoggedOut` é publicado.
 
+*Logout iniciado pelo provedor.* Registre `https://sua-app/auth/<provedor>/backchannel-logout` como _back-channel logout URI_ do client no provedor (Keycloak, Entra, Okta e outros suportam). Quando o usuário sai lá, o provedor chama essa URL com um `logout_token`; a suíte confere a assinatura com as chaves do provedor, o emissor, a audiência e o evento, aceita cada token uma só vez e revoga na hora todos os tokens da aplicação daquele usuário. O token precisa trazer o `sub` (um com apenas `sid` é recusado). Vale só com `app-jwt`; o cookie de sessão dos fluxos 1 e 2 segue as regras do `quarkus-oidc`.
+
 NOTE: A revogação cobre o token da aplicação. A sessão do usuário no provedor continua valendo; para encerrá-la, use o logout do provedor.
 
 == Cache do usuário
