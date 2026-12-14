@@ -24,13 +24,30 @@ permissions:
 jobs:
   dependencies:
     name: Known vulnerabilities in dependencies
-    # Slow, and a failure here is about the world changing, not about the change under review.
-    if: github.event_name != 'pull_request'
+    # Slow (the first run downloads the NVD database). On a pull request it runs only when a pom changed, and
+    # not for forks or Dependabot, which cannot read the NVD_API_KEY secret.
+    if: >
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check whether a pom changed
+        id: poms
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] &&
+             ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -q 'pom.xml$'; then
+            echo "scan=false" >> "$GITHUB_OUTPUT"
+            echo "No pom changed in this pull request; skipping the scan."
+          else
+            echo "scan=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up JDK 21
+        if: steps.poms.outputs.scan == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -38,31 +55,40 @@ jobs:
           cache: maven
 
       - name: Cache the vulnerability database
+        if: steps.poms.outputs.scan == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/owasp/dependency-check-data
           key: dependency-check-${{ github.run_id }}
           restore-keys: dependency-check-
 
-      - name: Scan the dependencies
-        # Fails from CVSS 7 (high); the report lists everything it found. The demo and the test-only
-        # dependencies are not shipped, so they are skipped.
+      - name: Build the modules
+        if: steps.poms.outputs.scan == 'true'
+        run: mvn -B -q -DskipTests install
+
+      - name: Scan what the applications receive
+        if: steps.poms.outputs.scan == 'true'
+        # Only the runtime artifacts: they are what lands in an application. The deployment modules, the tests,
+        # the demo and the docs bring Testcontainers, the Keycloak admin client and the like, which never ship.
+        # Fails from CVSS 7 (high); the report lists everything it found.
         run: >
-          mvn -B org.owasp:dependency-check-maven:13.1.0:aggregate
+          mvn -B org.owasp:dependency-check-maven:13.1.0:check
+          -pl core/runtime,google/runtime,govbr/runtime,keycloak/runtime,entra/runtime,okta/runtime,auth0/runtime,cognito/runtime,redis/runtime,observability/runtime,mock
           -DfailBuildOnCVSS=7
           -DskipTestScope=true
           -DskipProvidedScope=true
+          -DskipRuntimeScope=false
           -Dformats=HTML,JSON
           -DnvdApiKey="$NVD_API_KEY"
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
-      - name: Keep the report
-        if: always()
+      - name: Keep the reports
+        if: always() && steps.poms.outputs.scan == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: dependency-check-report
-          path: target/dependency-check-report.*
+          path: '**/target/dependency-check-report.*'
 
   sbom:
     name: SBOM
