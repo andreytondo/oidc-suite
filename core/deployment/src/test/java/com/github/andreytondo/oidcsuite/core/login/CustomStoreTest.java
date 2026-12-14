@@ -33,6 +33,7 @@ class CustomStoreTest {
     static final QuarkusExtensionTest TEST = new QuarkusExtensionTest()
             .withApplicationRoot(jar -> jar.addClasses(ProtectedResource.class, TestIdp.class, Browser.class, Spa.class,
                     RecordingStore.class))
+            .overrideConfigKey("quarkus.oidc-suite.store.require-shared", "true")
             .overrideConfigKey("quarkus.oidc-suite.default-provider", "mock")
             .overrideConfigKey("quarkus.oidc-suite.providers.mock.auth-server-url", "${" + TestIdp.ISSUER_PROPERTY + "}")
             .overrideConfigKey("quarkus.oidc-suite.providers.mock.client-id", TestIdp.CONFIG.clientId())

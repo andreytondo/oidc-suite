@@ -106,6 +106,15 @@ public interface OidcSuiteConfig {
          */
         @WithDefault("50000")
         int maxEntries();
+
+        /**
+         * Whether the application refuses to start when the state is kept in this instance's memory, that is,
+         * when no bean implements {@code OidcSuiteStore}. In memory, revocations are lost on restart and not
+         * seen by other instances, and the rate limit counts per instance. Turn it on in production with more
+         * than one instance, or wherever a revoked token must stay revoked.
+         */
+        @WithDefault("false")
+        boolean requireShared();
     }
 
     @ConfigGroup

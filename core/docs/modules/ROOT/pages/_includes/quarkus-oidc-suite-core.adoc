@@ -217,6 +217,27 @@ endif::add-copy-button-to-env-var[]
 |int
 |`+++50000+++`
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-store-require-shared]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-store-require-shared[`+++quarkus.oidc-suite.store.require-shared+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.store.require-shared+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the application refuses to start when the state is kept in this instance's memory, that is, when no bean implements `OidcSuiteStore`. In memory, revocations are lost on restart and not seen by other instances, and the rate limit counts per instance. Turn it on in production with more than one instance, or wherever a revoked token must stay revoked.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_STORE_REQUIRE_SHARED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_STORE_REQUIRE_SHARED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-force-secure]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-force-secure[`+++quarkus.oidc-suite.session-cookie.force-secure+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.session-cookie.force-secure+++[]

@@ -69,7 +69,7 @@ Fora do escopo: o `quarkus-oidc`, o Quarkus, a JVM, o provedor e o sistema opera
 | # | Ameaça | Defesa | Prova |
 | --- | --- | --- | --- |
 | T18 | Força bruta ou inundação de `/token` e `/refresh` | Limite por endereço em janela deslizante, corpo de 16 KiB | `TokenRateLimitTest`, `RateLimiterTest`, `TokenAttacksTest.anOversizedBodyIsRefusedBeforeItIsRead`. **Risco residual:** o endereço vem do proxy (`proxy-address-forwarding`); mal configurado, todos parecem um só cliente, ou um cliente forja o seu endereço |
-| T19 | Revogação perdida: armazenamento em memória com várias instâncias, ou após reinício | Aviso na inicialização; Redis ou armazenamento próprio resolve | Aviso: **sem teste automatizado**. Redis: `RedisSharedStateTest` |
+| T19 | Revogação perdida: armazenamento em memória com várias instâncias, ou após reinício | Aviso na inicialização; com `store.require-shared=true` a aplicação nem inicia sem um armazenamento compartilhado; Redis ou armazenamento próprio resolve | `RequireSharedStoreTest`, `RedisSharedStateTest`. O aviso (sem a opção ligada) **não tem teste automatizado** |
 | T20 | Quem escreve no Redis apaga revogações, zera contadores ou injeta um usuário no cache | Com `user-cache-encryption-keys`, o usuário injetado não decifra (a chave da entrada entra como dado associado) | `ValueCipherTest`, `RedisEncryptedCacheTest`. **Não protegido:** apagar revogações e contadores. Quem escreve no armazenamento deve ser tratado como quem controla a aplicação |
 | T21 | Dado pessoal legível no Redis | Cifra do cache de usuários | `RedisEncryptedCacheTest`. Os dados continuam legíveis na memória da aplicação e nos logs que ela mesma escrever |
 | T22 | Armazenamento fora do ar derruba o login | Limitador e cache falham abertos; revogação falha fechada | `RateLimiterTest.letsRequestsThroughWhenTheStoreFails`; `CustomStoreTest` |
@@ -83,7 +83,7 @@ Fora do escopo: o `quarkus-oidc`, o Quarkus, a JVM, o provedor e o sistema opera
 | T25 | Conta de convidado ou pessoal tratada como da organização | `account_type` e `tid` conferidos; `#EXT#` não vira e-mail | Testes do módulo Entra (`AccountTypesTest`, `TenantKindTest`) |
 | T26 | Vazamento de detalhes internos em erros | Respostas `application/problem+json` genéricas | Cobertura parcial nos testes de endpoint. **Sem teste que varre todas as respostas de erro** |
 | T27 | Dado pessoal em métricas e no health | Tags só com o id do provedor e um resultado curto | `MetricsTest` confere as métricas; que **nenhuma** tag carregue dado pessoal não é testado, só garantido pelo código |
-| T28 | Dependências vulneráveis ou adulteradas | Dependabot diário (Maven e Actions) | Dependabot. Não há varredura de CVE nem SBOM no CI, ainda |
+| T28 | Dependências vulneráveis ou adulteradas | Dependabot diário (Maven e Actions); CodeQL, varredura de CVE nas dependências (OWASP `dependency-check`, falha a partir de CVSS 7) e SBOM CycloneDX por _build_, anexado a cada release (`.github/workflows/security.yml`) | Os workflows. Só o SBOM foi gerado localmente; **CodeQL e `dependency-check` ainda não rodaram** |
 
 ## O que este modelo não cobre
 

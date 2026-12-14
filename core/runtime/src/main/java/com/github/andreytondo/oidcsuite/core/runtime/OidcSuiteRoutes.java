@@ -69,6 +69,12 @@ public class OidcSuiteRoutes {
     void register(@Observes Router router) {
         String root = config.rootPath();
         Endpoints endpoints = config.endpoints();
+        if (config.store().requireShared() && store instanceof InMemoryStore) {
+            throw new io.quarkus.runtime.configuration.ConfigurationException(
+                    "quarkus.oidc-suite.store.require-shared is on, but no OidcSuiteStore bean was declared, so the "
+                            + "state would be kept in this instance's memory. Add quarkus-oidc-suite-redis or a bean "
+                            + "of your own that implements OidcSuiteStore.");
+        }
         if (appJwt.enabled() && store instanceof InMemoryStore && LaunchMode.current() == LaunchMode.NORMAL) {
             LOG.warn("Application tokens are on, but revocations are kept in this instance's memory: they are lost "
                     + "on restart and not seen by other instances. Declare a shared OidcSuiteStore (for example "
