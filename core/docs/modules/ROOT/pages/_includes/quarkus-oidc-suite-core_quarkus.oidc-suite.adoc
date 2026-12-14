@@ -637,6 +637,27 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-enabled[`+++quarkus.oidc-suite.endpoints.backchannel-logout.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled[`+++quarkus.oidc-suite.providers."provider".enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.providers."provider".enabled+++[]
