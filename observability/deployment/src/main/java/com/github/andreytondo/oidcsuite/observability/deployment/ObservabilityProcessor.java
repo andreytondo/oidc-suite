@@ -13,6 +13,8 @@ import io.quarkus.deployment.builditem.FeatureBuildItem;
 /** Each half is registered only if the application has the extension it plugs into. */
 class ObservabilityProcessor {
 
+    /** {@code Capability.METRICS} is deprecated; any metrics extension (Micrometer) provides this capability. */
+    private static final String METRICS_CAPABILITY = "io.quarkus.metrics";
     private static final String FEATURE = "oidc-suite-observability";
 
     @BuildStep
@@ -22,7 +24,7 @@ class ObservabilityProcessor {
 
     @BuildStep
     void metrics(Capabilities capabilities, BuildProducer<AdditionalBeanBuildItem> beans) {
-        if (capabilities.isPresent(Capability.METRICS)) {
+        if (capabilities.isPresent(METRICS_CAPABILITY)) {
             beans.produce(AdditionalBeanBuildItem.unremovableOf(OidcSuiteMetrics.class));
         }
     }
