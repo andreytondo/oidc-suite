@@ -5,6 +5,7 @@ import com.github.andreytondo.oidcsuite.core.OidcSuiteUserResolver;
 import com.github.andreytondo.oidcsuite.core.runtime.AppJwt;
 import com.github.andreytondo.oidcsuite.core.runtime.CodeExchange;
 import com.github.andreytondo.oidcsuite.core.runtime.CurrentUser;
+import com.github.andreytondo.oidcsuite.core.runtime.InMemoryStore;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSecurityEventBridge;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteEvents;
 import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteIdentityAugmentor;
@@ -13,7 +14,9 @@ import com.github.andreytondo.oidcsuite.core.runtime.OidcSuiteTenantConfigResolv
 import com.github.andreytondo.oidcsuite.core.runtime.ProviderRegistry;
 import com.github.andreytondo.oidcsuite.core.runtime.ProviderSelector;
 import com.github.andreytondo.oidcsuite.core.runtime.TenantConfigs;
+import com.github.andreytondo.oidcsuite.core.runtime.TokenRevocations;
 import com.github.andreytondo.oidcsuite.core.runtime.UserCache;
+import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
 
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
@@ -36,12 +39,14 @@ class CoreProcessor {
                 .addBeanClasses(ProviderRegistry.class, TenantConfigs.class, ProviderSelector.class,
                         OidcSuiteTenantConfigResolver.class, OidcSuiteIdentityAugmentor.class,
                         OidcSecurityEventBridge.class, OidcSuiteEvents.class, CurrentUser.class,
-                        UserCache.class, AppJwt.class, CodeExchange.class, OidcSuiteRoutes.class)
+                        UserCache.class, InMemoryStore.class, TokenRevocations.class, AppJwt.class, CodeExchange.class,
+                        OidcSuiteRoutes.class)
                 .build();
     }
 
     @BuildStep
     UnremovableBeanBuildItem keepExtensionPoints() {
-        return UnremovableBeanBuildItem.beanTypes(OidcSuiteProvider.class, OidcSuiteUserResolver.class);
+        return UnremovableBeanBuildItem.beanTypes(OidcSuiteProvider.class, OidcSuiteUserResolver.class,
+                OidcSuiteStore.class);
     }
 }

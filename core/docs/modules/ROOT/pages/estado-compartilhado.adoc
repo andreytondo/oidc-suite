@@ -1,0 +1,85 @@
+= Estado compartilhado
+
+include::./_includes/attributes.adoc[]
+
+A suíte guarda três tipos de estado: os usuários montados para cada token (cache), os contadores do limite de requisições e os tokens revogados. Por padrão tudo fica na memória da instância, o que basta para uma instância só. Com várias instâncias, cada uma teria o seu cache, o seu limite e a sua lista de revogações. Para compartilhar, você declara um bean que implementa `OidcSuiteStore`; ele substitui o padrão, sem nenhuma configuração.
+
+== A interface
+
+[source,java]
+----
+public interface OidcSuiteStore {
+    Uni<Optional<String>> get(String key);
+    Uni<Void> put(String key, String value, Duration ttl);
+    Uni<Void> remove(String key);
+    Uni<Counter> increment(String key, Duration ttl);   // Counter(count, remaining)
+}
+----
+
+Cada operação é um comando de um armazenamento chave-valor: `GET`, `SET` com expiração, `DEL` e `INCR` com `PEXPIRE`. As chaves já chegam prefixadas com `oidc-suite:` e os valores são texto, então a implementação não precisa conhecer os tipos da suíte.
+
+O contador criado por `increment` expira depois de `ttl`, e as chamadas seguintes não o prorrogam. É assim que o limite de requisições forma a sua janela.
+
+== Exemplo com Redis
+
+O exemplo usa `quarkus-redis-client`. É um ponto de partida, e vale testá-lo contra o seu Redis antes de usar.
+
+[source,java]
+----
+@Singleton
+public class RedisStore implements OidcSuiteStore {
+
+    private final ReactiveValueCommands<String, String> values;
+    private final ReactiveKeyCommands<String> keys;
+
+    RedisStore(ReactiveRedisDataSource redis) {
+        this.values = redis.value(String.class);
+        this.keys = redis.key();
+    }
+
+    @Override
+    public Uni<Optional<String>> get(String key) {
+        return values.get(key).map(Optional::ofNullable);
+    }
+
+    @Override
+    public Uni<Void> put(String key, String value, Duration ttl) {
+        return values.psetex(key, ttl.toMillis(), value);
+    }
+
+    @Override
+    public Uni<Void> remove(String key) {
+        return keys.del(key).replaceWithVoid();
+    }
+
+    @Override
+    public Uni<Counter> increment(String key, Duration ttl) {
+        return values.incr(key).chain(count -> keys.pttl(key)
+                // Um contador sem expiração (a instância caiu entre INCR e PEXPIRE) ganha uma.
+                .chain(ms -> ms >= 0 ? Uni.createFrom().item(ms) : keys.pexpire(key, ttl).replaceWith(ttl.toMillis()))
+                .map(ms -> new Counter(count, Duration.ofMillis(ms))));
+    }
+}
+----
+
+== O que acontece quando o armazenamento falha
+
+Uma queda do Redis não deve derrubar o login, então cada uso decide por si:
+
+[cols="1,3"]
+|===
+| Uso | Quando a operação falha
+
+| Cache do usuário
+| Conta como cache vazio: o usuário é montado de novo, e o aviso vai para o log.
+
+| Limite de requisições
+| A requisição passa, e o aviso vai para o log.
+
+| Revogação de tokens
+| O token é recusado com `401`. Aceitá-lo poderia deixar passar um token revogado.
+|===
+
+== Memória
+
+O armazenamento padrão guarda até `quarkus.oidc-suite.store.max-entries` entradas (padrão 50.000). Quando enche, descarta primeiro as expiradas e depois a menos usada recentemente. Em um armazenamento seu, a expiração fica a cargo dele.

@@ -10,6 +10,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- `OidcSuiteStore`: interface do estado compartilhado (cache de usuários, limite de requisições e revogações). Um bean da aplicação, por exemplo sobre Redis, substitui o armazenamento em memória.
+- `app-jwt`: `kid` (impressão digital RFC 7638) e `jti` em cada token, `GET /auth/.well-known/jwks.json` e `verification-key-locations`, para trocar a chave sem derrubar sessões.
+- `POST /auth/logout`, que revoga o token da aplicação, ou todos os do usuário com `?all=true`.
+- `sign-key-location` e `verification-key-locations` também aceitam caminhos de arquivo.
+- `store.max-entries`, o limite do armazenamento em memória.
 - Extensões `quarkus-oidc-suite-keycloak` e `quarkus-oidc-suite-entra`, com perfis `KEYCLOAK` e `ENTRA` no provedor falso.
 - `OidcSuiteProvider.acceptsIssuer`, para provedores cujo emissor traz o _tenant_.
 - `POST /auth/<provedor>/refresh` e `refresh_token` na resposta do `/token`.
@@ -19,10 +24,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - `exchange.timeout`, `exchange.retries` e `exchange.discovery-ttl` para a troca de `code`.
 - `session-cookie.force-secure` e `session-cookie.same-site` para o cookie de sessão.
 - `dev-services.token-lifetime` para simular tokens de vida curta.
-- `user-cache-max-entries`.
 
 ### Alterado
-- O cache de usuários descarta a entrada menos usada em vez de esvaziar tudo.
+- O cache de usuários, o limite de requisições e as revogações usam o `OidcSuiteStore`. Uma falha do armazenamento não impede o login: o cache vira um _miss_ e o limite deixa a requisição passar, mas a checagem de revogação recusa o token.
+- O armazenamento em memória descarta primeiro as entradas expiradas e depois a menos usada, em vez de esvaziar tudo.
 - O endpoint de token descoberto é renovado após `exchange.discovery-ttl`, e falhas do provedor respondem `502`.
 - O provedor falso do gov.br não emite _refresh token_, como o serviço real.
 

@@ -55,10 +55,9 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
-     * How many users the cache holds. When it is full, the one used least recently is dropped.
+     * Where the suite keeps its shared state: cached users, request counters and revoked tokens.
      */
-    @WithDefault("10000")
-    int userCacheMaxEntries();
+    Store store();
 
     /**
      * The session cookie of the providers' login. It is always {@code HttpOnly}.
@@ -86,6 +85,18 @@ public interface OidcSuiteConfig {
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface Store {
+
+        /**
+         * How many entries the default, in-memory store holds. When it is full, expired entries go first and
+         * then the one used least recently. To share the state between instances, declare a bean that
+         * implements {@code OidcSuiteStore}; this setting then has no effect.
+         */
+        @WithDefault("50000")
+        int maxEntries();
+    }
 
     @ConfigGroup
     interface SessionCookie {
@@ -165,6 +176,20 @@ public interface OidcSuiteConfig {
          * {@code GET <root-path>/me}: the signed-in user.
          */
         Endpoint me();
+
+        /**
+         * {@code GET <root-path>/.well-known/jwks.json}: the public keys that verify the application's own
+         * tokens, so that other services can validate them. Served only when {@code credential.mode} is
+         * {@code app-jwt}.
+         */
+        Endpoint jwks();
+
+        /**
+         * {@code POST <root-path>/logout}: revokes the application token sent as {@code Bearer}, or with
+         * {@code ?all=true} every token issued to its user so far. Served only when {@code credential.mode} is
+         * {@code app-jwt}.
+         */
+        Endpoint logout();
     }
 
     @ConfigGroup
@@ -204,8 +229,8 @@ public interface OidcSuiteConfig {
 
         /**
          * Whether requests beyond the limit are answered with {@code 429}. The count is kept per client
-         * address and per instance; behind a proxy, enable {@code quarkus.http.proxy.proxy-address-forwarding}
-         * so that the address is the client's.
+         * address, in the store: per instance with the default one, shared with a store of your own. Behind a
+         * proxy, enable {@code quarkus.http.proxy.proxy-address-forwarding} so that the address is the client's.
          */
         @WithDefault("true")
         boolean enabled();
@@ -265,5 +290,13 @@ public interface OidcSuiteConfig {
          * is not shared between instances.
          */
         Optional<String> signKeyLocation();
+
+        /**
+         * Locations of the RSA public keys (PEM) of previous signing keys. Their tokens are still accepted
+         * and their keys are still published, until you remove them. To rotate, point
+         * {@code sign-key-location} at the new key and list the public half of the old one here for as long
+         * as {@code lifespan}.
+         */
+        Optional<List<String>> verificationKeyLocations();
     }
 }

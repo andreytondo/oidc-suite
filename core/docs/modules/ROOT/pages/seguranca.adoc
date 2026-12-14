@@ -12,8 +12,9 @@ O que a suíte faz por você, e o que continua sendo responsabilidade da aplica�
 * *Nonce.* O `/token` confere o `nonce` quando o cliente o envia, e `endpoints.token.require-nonce=true` o torna obrigatório para `id_token` enviado diretamente.
 * *Emissor.* Cada provedor valida o `iss` esperado; o Google aceita as duas grafias que ele usa, e nenhuma outra.
 * *Segredo no servidor.* A troca de `code` no `POST .../token` usa o `client-secret` no backend. Ele nunca é enviado ao navegador.
-* *Limite de requisições.* `POST .../token` aceita, por padrão, 30 chamadas por minuto de cada endereço; acima disso responde `429` com `Retry-After`. Ajuste em `quarkus.oidc-suite.endpoints.token.rate-limit.*`. Atrás de um proxy, ative `quarkus.http.proxy.proxy-address-forwarding`, senão todos os clientes parecem ter o endereço do proxy.
+* *Limite de requisições.* `POST .../token` aceita, por padrão, 30 chamadas por minuto de cada endereço; acima disso responde `429` com `Retry-After`. Ajuste em `quarkus.oidc-suite.endpoints.token.rate-limit.*`. A contagem fica na memória da instância; para uma contagem única entre instâncias, declare um armazenamento compartilhado (xref:estado-compartilhado.adoc[Estado compartilhado]). Atrás de um proxy, ative `quarkus.http.proxy.proxy-address-forwarding`, senão todos os clientes parecem ter o endereço do proxy.
 * *Provedor lento ou fora do ar.* As chamadas ao provedor têm _timeout_ (`exchange.timeout`, 5 s). A descoberta é repetida `exchange.retries` vez após falha de rede ou erro 5xx; o `code` nunca é reenviado, porque é de uso único. Falhas do provedor viram `502`.
+* *Revogação e rotação do `app-jwt`.* Os tokens da aplicação têm `kid` e `jti`; podem ser revogados um a um ou por usuário (`POST /auth/logout`), e a chave de assinatura pode ser trocada sem derrubar sessões. Veja xref:fluxos.adoc[Fluxos de login]. Se o armazenamento de revogações estiver fora do ar, os tokens são recusados.
 * *Erros genéricos.* As respostas de erro seguem `application/problem+json` e não revelam detalhes internos.
 
 == O que fica com a aplicação
@@ -21,7 +22,7 @@ O que a suíte faz por você, e o que continua sendo responsabilidade da aplica�
 * *HTTPS em produção.* O cookie de sessão e os redirecionamentos dependem disso. Ajuste `quarkus.oidc` e `quarkus.http` conforme a política do seu ambiente.
 * *Segredos.* Não versione `client-secret` nem a chave do `app-jwt`. Use variáveis de ambiente ou um gerenciador de segredos.
 * *Origens do frontend.* Mantenha `allowed-redirect-origins` com o mínimo necessário.
-* *Limite de requisições em escala.* O limitador embutido (veja abaixo) é simples e vale por instância. Em produção, complemente-o com _rate limiting_ no gateway ou no WAF.
+* *Limite de requisições em escala.* O limitador embutido é simples: conta por endereço, em janelas fixas. Em produção, complemente-o com _rate limiting_ no gateway ou no WAF.
 * *Autorização.* O login diz quem é o usuário; quem pode fazer o quê é decisão da aplicação, via roles e `OidcSuiteUserResolver`.
 
 == Cookies de sessão

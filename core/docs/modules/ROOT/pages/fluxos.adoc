@@ -121,6 +121,28 @@ quarkus.oidc-suite.credential.app-jwt.lifespan=PT1H
 
 A resposta passa a ser `{user, access_token, token_type: "Bearer", expires_in}`. O token carrega o usuário já resolvido (roles e atributos), então os resolvers rodam uma vez, na emissão. A chave é uma RSA privada em PEM (PKCS#8); a pública é derivada dela. Em produção, `sign-key-location` é obrigatório. Em `dev` e `test`, sem ele uma chave é gerada na inicialização, o que invalida os tokens a cada reinício e entre instâncias, e a suíte avisa no log.
 
+=== Chaves, rotação e revogação
+
+O `kid` de cada token é a impressão digital (RFC 7638) da chave que o assinou, e as chaves públicas ficam em `GET /auth/.well-known/jwks.json`. Outros serviços podem validar os tokens da aplicação só com essa URL e o `iss` configurado.
+
+*Rotação.* A troca da chave não derruba as sessões em andamento:
+
+. Gere o novo par e guarde a metade pública da chave atual em um arquivo PEM.
+. Aponte `sign-key-location` para a nova chave privada e liste a pública antiga em `verification-key-locations`.
+. Depois de `lifespan` (padrão 1 hora), quando o último token da chave antiga já expirou, retire-a da lista.
+
+[source,properties]
+----
+quarkus.oidc-suite.credential.app-jwt.sign-key-location=/run/secrets/app-jwt-2026-12.pem
+quarkus.oidc-suite.credential.app-jwt.verification-key-locations=/run/secrets/app-jwt-2026-06.pub.pem
+----
+
+As duas chaves aparecem no JWKS enquanto estiverem na lista. Os locais aceitam um caminho de arquivo, um recurso do classpath ou uma URL.
+
+*Revogação.* `POST /auth/logout` com o token no `Authorization: Bearer` o revoga, e `POST /auth/logout?all=true` revoga todos os tokens emitidos até agora para aquele usuário, em todos os dispositivos. A resposta é `204`. Os dois casos valem na hora, em todas as instâncias que compartilham o armazenamento (xref:estado-compartilhado.adoc[Estado compartilhado]); com o armazenamento padrão, valem apenas na instância que recebeu o pedido. O evento `LoggedOut` é publicado.
+
+NOTE: A revogação cobre o token da aplicação. A sessão do usuário no provedor continua valendo; para encerrá-la, use o logout do provedor.
+
 == Cache do usuário
 
-Os resolvers e os dados buscados no provedor rodam uma vez por token, não por requisição. O resultado fica em memória por `quarkus.oidc-suite.user-cache-ttl` (padrão 1 minuto; `PT0S` desliga). Logins recusados nunca são guardados.
+Os resolvers e os dados buscados no provedor rodam uma vez por token, não por requisição. O resultado fica por `quarkus.oidc-suite.user-cache-ttl` (padrão 1 minuto; `PT0S` desliga), na memória da instância ou, se você declarar uma, no armazenamento compartilhado (xref:estado-compartilhado.adoc[Estado compartilhado]). Logins recusados nunca são guardados.

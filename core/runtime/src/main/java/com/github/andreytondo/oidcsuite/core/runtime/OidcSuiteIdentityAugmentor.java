@@ -32,10 +32,12 @@ public class OidcSuiteIdentityAugmentor implements SecurityIdentityAugmentor {
     private final OidcSuiteEvents events;
     private final UserCache cache;
     private final AppJwt appJwt;
+    private final TokenRevocations revocations;
 
     @Inject
     OidcSuiteIdentityAugmentor(ProviderRegistry providers, @All List<OidcSuiteUserResolver> resolvers,
-            OidcSuiteEvents events, UserCache cache, AppJwt appJwt) {
+            OidcSuiteEvents events, UserCache cache, AppJwt appJwt, TokenRevocations revocations) {
+        this.revocations = revocations;
         this.providers = providers;
         this.resolvers = resolvers;
         this.events = events;
@@ -45,8 +47,9 @@ public class OidcSuiteIdentityAugmentor implements SecurityIdentityAugmentor {
 
     @Override
     public Uni<SecurityIdentity> augment(SecurityIdentity identity, AuthenticationRequestContext context) {
-        if (AppJwt.TENANT_ID.equals(identity.getAttribute(OidcUtils.TENANT_ID_ATTRIBUTE))) {
-            return Uni.createFrom().item(withUser(identity, appJwt.toUser(identity)));
+        if (AppJwt.isAppTenant(identity.getAttribute(OidcUtils.TENANT_ID_ATTRIBUTE))) {
+            return revocations.verify((JsonWebToken) identity.getPrincipal())
+                    .replaceWith(() -> withUser(identity, appJwt.toUser(identity)));
         }
         return providerOf(identity)
                 .map(provider -> augment(provider, identity, context))
@@ -63,19 +66,16 @@ public class OidcSuiteIdentityAugmentor implements SecurityIdentityAugmentor {
         OidcSuiteUser fromClaims = provider.toUser(identity);
         UserCache.Key key = new UserCache.Key(provider.id(), fromClaims.subject(), tokenId(identity));
         return cache.get(key)
-                .map(user -> Uni.createFrom().item(withUser(identity, user)))
-                .orElseGet(() -> build(provider, fromClaims, identity, context, key))
+                .chain(cached -> cached.map(user -> Uni.createFrom().item(withUser(identity, user)))
+                        .orElseGet(() -> build(provider, fromClaims, identity, context, key)))
                 .onFailure(LoginDeniedException.class).transform(denied -> deny(provider, denied));
     }
 
     private Uni<SecurityIdentity> build(OidcSuiteProvider provider, OidcSuiteUser fromClaims,
             SecurityIdentity identity, AuthenticationRequestContext context, UserCache.Key key) {
         return provider.enrich(fromClaims, identity)
-                .chain(enriched -> context.runBlocking(() -> {
-                    OidcSuiteUser user = resolve(enriched);
-                    cache.put(key, user);
-                    return withUser(identity, user);
-                }));
+                .chain(enriched -> context.runBlocking(() -> withUser(identity, resolve(enriched))))
+                .chain(built -> cache.put(key, OidcSuiteUser.from(built).orElseThrow()).replaceWith(built));
     }
 
     private static String tokenId(SecurityIdentity identity) {

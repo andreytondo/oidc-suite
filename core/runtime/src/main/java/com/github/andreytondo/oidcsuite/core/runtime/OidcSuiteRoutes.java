@@ -1,6 +1,5 @@
 package com.github.andreytondo.oidcsuite.core.runtime;
 
-import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 
@@ -8,15 +7,20 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.Endpoints;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig.RateLimit;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
-import com.github.andreytondo.oidcsuite.core.runtime.RateLimiter.Verdict;
+import com.github.andreytondo.oidcsuite.core.event.LoggedOut;
+import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
 
+import io.quarkus.oidc.runtime.OidcUtils;
 import io.quarkus.security.identity.IdentityProviderManager;
 import io.quarkus.vertx.http.runtime.security.QuarkusHttpUser;
 import io.quarkus.vertx.http.security.HttpSecurity;
+import io.smallrye.mutiny.Uni;
 import io.vertx.core.Handler;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.json.JsonArray;
@@ -36,10 +40,17 @@ public class OidcSuiteRoutes {
     private final CodeExchange exchange;
     private final IdentityProviderManager identities;
     private final AppJwt appJwt;
+    private final OidcSuiteStore store;
+    private final TokenRevocations revocations;
+    private final OidcSuiteEvents events;
 
     @Inject
     OidcSuiteRoutes(OidcSuiteConfig config, ProviderRegistry providers, CodeExchange exchange,
-            IdentityProviderManager identities, AppJwt appJwt) {
+            IdentityProviderManager identities, AppJwt appJwt, OidcSuiteStore store, TokenRevocations revocations,
+            OidcSuiteEvents events) {
+        this.store = store;
+        this.revocations = revocations;
+        this.events = events;
         this.appJwt = appJwt;
         this.config = config;
         this.providers = providers;
@@ -71,6 +82,12 @@ public class OidcSuiteRoutes {
         if (endpoints.me().enabled()) {
             router.get(root + "/me").handler(this::me);
         }
+        if (appJwt.enabled() && endpoints.jwks().enabled()) {
+            router.get(root + "/.well-known/jwks.json").handler(this::jwks);
+        }
+        if (appJwt.enabled() && endpoints.logout().enabled()) {
+            router.post(root + "/logout").handler(this::logout);
+        }
     }
 
     private static void token(Router router, String path, RateLimiter limiter, Handler<RoutingContext> handler) {
@@ -80,21 +97,26 @@ public class OidcSuiteRoutes {
         router.post(path).handler(BodyHandler.create(false).setBodyLimit(MAX_BODY_BYTES)).handler(handler);
     }
 
-    private static Optional<RateLimiter> rateLimiter(RateLimit limit) {
+    private Optional<RateLimiter> rateLimiter(RateLimit limit) {
         return limit.enabled()
-                ? Optional.of(new RateLimiter(limit.requests(), limit.window(), Clock.systemUTC()))
+                ? Optional.of(new RateLimiter(store, limit.requests(), limit.window()))
                 : Optional.empty();
     }
 
     private static Handler<RoutingContext> rateLimited(RateLimiter limiter) {
         return context -> {
-            Verdict verdict = limiter.check(context.request().remoteAddress().host());
-            if (verdict.allowed()) {
-                context.next();
-                return;
-            }
-            context.response().putHeader(HttpHeaders.RETRY_AFTER, String.valueOf(verdict.retryAfter().toSeconds() + 1));
-            Problems.send(context, 429, "Too many requests");
+            // The body handler comes next; keep the request from delivering data while the store answers.
+            context.request().pause();
+            limiter.check(context.request().remoteAddress().host()).subscribe().with(verdict -> {
+                context.request().resume();
+                if (verdict.allowed()) {
+                    context.next();
+                    return;
+                }
+                context.response().putHeader(HttpHeaders.RETRY_AFTER,
+                        String.valueOf(verdict.retryAfter().toSeconds() + 1));
+                Problems.send(context, 429, "Too many requests");
+            }, context::fail);
         };
     }
 
@@ -119,6 +141,28 @@ public class OidcSuiteRoutes {
             return;
         }
         context.redirect(policy.resolve(context.queryParams().get("redirect")));
+    }
+
+    private void jwks(RoutingContext context) {
+        context.response().putHeader(HttpHeaders.CONTENT_TYPE, "application/json")
+                .putHeader(HttpHeaders.CACHE_CONTROL, "public, max-age=300").end(appJwt.jwks().encode());
+    }
+
+    private void logout(RoutingContext context) {
+        QuarkusHttpUser.getSecurityIdentity(context, identities).subscribe().with(identity -> {
+            OidcSuiteUser user = OidcSuiteUser.from(identity).orElse(null);
+            if (user == null || !AppJwt.isAppTenant(identity.getAttribute(OidcUtils.TENANT_ID_ATTRIBUTE))) {
+                Problems.send(context, 401, "Not signed in");
+                return;
+            }
+            boolean everywhere = "true".equals(context.queryParams().get("all"));
+            Uni<Void> revoked = everywhere ? revocations.revokeAll(user.provider(), user.subject())
+                    : revocations.revoke((JsonWebToken) identity.getPrincipal());
+            revoked.subscribe().with(ignored -> {
+                events.publish(new LoggedOut(user.provider()));
+                context.response().setStatusCode(204).putHeader(HttpHeaders.CACHE_CONTROL, "no-store").end();
+            }, context::fail);
+        }, context::fail);
     }
 
     private void me(RoutingContext context) {

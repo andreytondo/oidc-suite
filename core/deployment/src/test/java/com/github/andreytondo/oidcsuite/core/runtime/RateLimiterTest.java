@@ -4,84 +4,90 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+
+import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
+
+import io.smallrye.mutiny.Uni;
 
 class RateLimiterTest {
 
     private final MutableClock clock = new MutableClock();
-    private final RateLimiter limiter = new RateLimiter(2, Duration.ofMinutes(1), clock);
+    private final RateLimiter limiter = new RateLimiter(new InMemoryStore(100, clock), 2, Duration.ofMinutes(1));
 
     @Test
     void allowsTheConfiguredNumberOfRequestsPerWindow() {
-        assertTrue(limiter.check("a").allowed());
-        assertTrue(limiter.check("a").allowed());
-        assertFalse(limiter.check("a").allowed());
+        assertTrue(check(limiter, "a").allowed());
+        assertTrue(check(limiter, "a").allowed());
+        assertFalse(check(limiter, "a").allowed());
     }
 
     @Test
     void tellsHowLongUntilTheWindowEnds() {
-        limiter.check("a");
-        limiter.check("a");
+        check(limiter, "a");
+        check(limiter, "a");
         clock.advance(Duration.ofSeconds(20));
 
-        assertEquals(Duration.ofSeconds(40), limiter.check("a").retryAfter());
+        assertEquals(Duration.ofSeconds(40), check(limiter, "a").retryAfter());
     }
 
     @Test
     void clientsDoNotShareTheirCount() {
-        limiter.check("a");
-        limiter.check("a");
+        check(limiter, "a");
+        check(limiter, "a");
 
-        assertTrue(limiter.check("b").allowed());
+        assertTrue(check(limiter, "b").allowed());
     }
 
     @Test
     void startsOverWhenTheWindowEnds() {
-        limiter.check("a");
-        limiter.check("a");
-        limiter.check("a");
+        check(limiter, "a");
+        check(limiter, "a");
+        check(limiter, "a");
         clock.advance(Duration.ofMinutes(1));
 
-        assertTrue(limiter.check("a").allowed());
+        assertTrue(check(limiter, "a").allowed());
     }
 
     @Test
-    void forgetsExpiredClientsWhenTheTableIsFull() {
-        for (int i = 0; i < RateLimiter.MAX_TRACKED_CLIENTS; i++) {
-            limiter.check("client-" + i);
-        }
-        clock.advance(Duration.ofMinutes(2));
+    void letsRequestsThroughWhenTheStoreFails() {
+        RateLimiter broken = new RateLimiter(new BrokenStore(), 1, Duration.ofMinutes(1));
 
-        assertTrue(limiter.check("new").allowed());
+        assertTrue(check(broken, "a").allowed());
+        assertTrue(check(broken, "a").allowed());
     }
 
-    private static final class MutableClock extends Clock {
+    private static RateLimiter.Verdict check(RateLimiter limiter, String client) {
+        return limiter.check(client).await().indefinitely();
+    }
 
-        private Instant now = Instant.parse("2030-01-01T00:00:00Z");
+    private static final class BrokenStore implements OidcSuiteStore {
 
-        void advance(Duration duration) {
-            now = now.plus(duration);
+        @Override
+        public Uni<Optional<String>> get(String key) {
+            return down();
         }
 
         @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
+        public Uni<Void> put(String key, String value, Duration ttl) {
+            return down();
         }
 
         @Override
-        public Clock withZone(ZoneId zone) {
-            return this;
+        public Uni<Void> remove(String key) {
+            return down();
         }
 
         @Override
-        public Instant instant() {
-            return now;
+        public Uni<Counter> increment(String key, Duration ttl) {
+            return down();
+        }
+
+        private static <T> Uni<T> down() {
+            return Uni.createFrom().failure(new IllegalStateException("store is down"));
         }
     }
 }

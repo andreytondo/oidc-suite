@@ -30,7 +30,8 @@ public class OidcSuiteTenantConfigResolver implements TenantConfigResolver {
     @Override
     public Uni<OidcTenantConfig> resolve(RoutingContext context, OidcRequestContext<OidcTenantConfig> requestContext) {
         if (isAppToken(context)) {
-            return Uni.createFrom().item(tenants.app());
+            return Uni.createFrom().item(
+                    tenants.app(ProviderSelector.keyIdOf(context.request().getHeader(HttpHeaders.AUTHORIZATION))));
         }
         return Uni.createFrom().item(selector.select(context)
                 .map(OidcSuiteProvider::id)

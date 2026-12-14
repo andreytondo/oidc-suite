@@ -1,69 +1,89 @@
 package com.github.andreytondo.oidcsuite.core.runtime;
 
-import java.time.Clock;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.time.Instant;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.HexFormat;
 import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import org.jboss.logging.Logger;
+
 import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
+import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
+
+import io.smallrye.mutiny.Uni;
+import io.vertx.core.json.JsonObject;
 
 /**
  * Remembers the users built for a token, so that provider calls and resolvers run once per token rather than
- * once per request. Entries expire after the configured time, and a full cache drops the entry used least
- * recently.
+ * once per request. Entries live in the {@link OidcSuiteStore} for the configured time. A store that fails
+ * only costs a rebuild of the user.
  */
 @ApplicationScoped
 public class UserCache {
 
+    private static final Logger LOG = Logger.getLogger(UserCache.class);
+
     record Key(String provider, String subject, String tokenId) {
+
+        /** The token id is hashed, so the store never holds a value that could be replayed. */
+        String storageKey() {
+            return "oidc-suite:user:" + provider + ":" + sha256(subject + '\0' + tokenId);
+        }
     }
 
-    private record Entry(OidcSuiteUser user, Instant expiresAt) {
-    }
-
-    private final Map<Key, Entry> entries;
+    private final OidcSuiteStore store;
     private final Duration ttl;
-    private final Clock clock;
 
     @Inject
-    UserCache(OidcSuiteConfig config) {
-        this(config.userCacheTtl(), config.userCacheMaxEntries(), Clock.systemUTC());
+    UserCache(OidcSuiteStore store, OidcSuiteConfig config) {
+        this.store = store;
+        this.ttl = config.userCacheTtl();
     }
 
-    UserCache(Duration ttl, int maxEntries, Clock clock) {
-        this.ttl = ttl;
-        this.clock = clock;
-        this.entries = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<Key, Entry> eldest) {
-                return size() > maxEntries;
-            }
-        });
+    Uni<Optional<OidcSuiteUser>> get(Key key) {
+        if (ttl.isZero()) {
+            return Uni.createFrom().item(Optional.empty());
+        }
+        return store.get(key.storageKey())
+                .map(json -> json.flatMap(UserCache::decode))
+                .onFailure().recoverWithItem(failure -> {
+                    LOG.warnf(failure, "Cannot read the user cache; the user will be rebuilt");
+                    return Optional.empty();
+                });
     }
 
-    Optional<OidcSuiteUser> get(Key key) {
-        Entry entry = entries.get(key);
-        if (entry == null) {
+    Uni<Void> put(Key key, OidcSuiteUser user) {
+        if (ttl.isZero()) {
+            return Uni.createFrom().voidItem();
+        }
+        return store.put(key.storageKey(), UserJson.of(user).encode(), ttl)
+                .onFailure().recoverWithUni(failure -> {
+                    LOG.warnf(failure, "Cannot write the user cache");
+                    return Uni.createFrom().voidItem();
+                });
+    }
+
+    private static Optional<OidcSuiteUser> decode(String json) {
+        try {
+            return Optional.of(UserJson.from(new JsonObject(json)));
+        } catch (RuntimeException e) {
+            LOG.debug("Ignoring an unreadable user cache entry", e);
             return Optional.empty();
         }
-        if (entry.expiresAt().isAfter(clock.instant())) {
-            return Optional.of(entry.user());
-        }
-        entries.remove(key);
-        return Optional.empty();
     }
 
-    void put(Key key, OidcSuiteUser user) {
-        if (ttl.isZero()) {
-            return;
+    static String sha256(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
-        entries.put(key, new Entry(user, clock.instant().plus(ttl)));
     }
 }

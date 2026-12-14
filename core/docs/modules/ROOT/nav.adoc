@@ -2,6 +2,7 @@
 * xref:fluxos.adoc[Fluxos de login]
 * xref:frontend.adoc[Integrando um frontend]
 * xref:credenciais.adoc[Credenciais]
+* xref:estado-compartilhado.adoc[Estado compartilhado]
 * xref:extensibilidade.adoc[Extensibilidade]
 * xref:seguranca.adoc[Segurança]
 * xref:desenvolvimento.adoc[Desenvolvimento e testes]
