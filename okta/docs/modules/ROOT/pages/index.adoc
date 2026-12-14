@@ -1,0 +1,55 @@
+= Login com Okta
+
+include::./_includes/attributes.adoc[]
+
+Esta extensão adiciona o login com o Okta à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]: a URL do provedor sai do domínio e do servidor de autorização, o usuário traz `preferred_username`, `given_name`, `family_name` e `locale`, e os grupos chegam como roles.
+
+== Instalação
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-okta</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuração
+
+No Okta, crie uma aplicação _Web_ (OIDC) com `<sua-aplicação>/auth/okta/callback` como URI de redirecionamento.
+
+[source,properties]
+----
+quarkus.oidc-suite.okta.domain=dev-123456.okta.com
+quarkus.oidc-suite.providers.okta.client-id=${OKTA_CLIENT_ID}
+quarkus.oidc-suite.providers.okta.client-secret=${OKTA_CLIENT_SECRET}
+----
+
+`domain` e `authorization-server` formam o `auth-server-url`: com `default` (o padrão), `https://dev-123456.okta.com/oauth2/default`. Use `authorization-server=org` para o servidor da organização (`https://dev-123456.okta.com`), ou um id de servidor próprio. Se preferir, informe `quarkus.oidc-suite.providers.okta.auth-server-url` direto.
+
+== Grupos
+
+O `quarkus-oidc` lê a _claim_ `groups` como roles. Ela só vem no ID token se o servidor de autorização tiver uma _claim_ `groups` e um escopo `groups`. Depois de criá-los, ligue `quarkus.oidc-suite.okta.groups-scope=true` para o login pedir o escopo. Com ele desligado (o padrão), o login não pede `groups`, porque um servidor sem esse escopo recusaria o login.
+
+== Refresh token
+
+O Okta só emite _refresh token_ com o escopo `offline_access` (e se a aplicação permitir o _grant_ `refresh_token`):
+
+[source,properties]
+----
+quarkus.oidc-suite.okta.offline-access=true
+----
+
+== Audiência e tokens Bearer
+
+A suíte exige que o `aud` do token contenha o `client-id`. Os _access tokens_ do servidor `default` trazem `api://default`; se a sua API os recebe como Bearer, informe a audiência:
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.okta.audience=api://default
+----
+
+== Desenvolvimento
+
+Sem credenciais, em `dev` e `test`, um Okta falso entra no lugar, com dois usuários, um deles em dois grupos.

@@ -100,6 +100,79 @@ public enum MockProfile {
         }
     },
 
+    /** Okta puts the groups of the user in a {@code groups} claim, when the authorization server is set up to. */
+    OKTA {
+        @Override
+        boolean issuesRefreshTokens() {
+            return true;
+        }
+
+        @Override
+        List<MockUser> defaultUsers() {
+            return List.of(
+                    MockUser.of("00u1a2b3c4d5e6f7g8h9", "Maria Okta", "maria@example.com")
+                            .withClaim("preferred_username", "maria@example.com")
+                            .withClaim("given_name", "Maria")
+                            .withClaim("family_name", "Okta")
+                            .withClaim("groups", List.of("Everyone", "Admins")),
+                    MockUser.of("00u9h8g7f6e5d4c3b2a1", "João Okta", "joao@example.com")
+                            .withClaim("preferred_username", "joao@example.com")
+                            .withClaim("groups", List.of("Everyone")));
+        }
+
+        @Override
+        Map<String, Object> extraClaims(MockUser user) {
+            return Map.of("email_verified", true);
+        }
+    },
+
+    /** Auth0 keeps custom claims, such as the roles, under a namespace of the application. */
+    AUTH0 {
+        @Override
+        boolean issuesRefreshTokens() {
+            return true;
+        }
+
+        @Override
+        List<MockUser> defaultUsers() {
+            return List.of(
+                    MockUser.of("auth0|65a1b2c3d4e5f60718293a4b", "Maria Auth0", "maria@example.com")
+                            .withClaim("nickname", "maria")
+                            .withClaim("https://mock.example/roles", List.of("admin", "editor")),
+                    MockUser.of("google-oauth2|110169484474386276334", "João Auth0", "joao@example.com")
+                            .withClaim("nickname", "joao"));
+        }
+
+        @Override
+        Map<String, Object> extraClaims(MockUser user) {
+            return Map.of("email_verified", true);
+        }
+    },
+
+    /** Amazon Cognito prefixes its own claims with {@code cognito:} and the custom attributes with {@code custom:}. */
+    COGNITO {
+        @Override
+        boolean issuesRefreshTokens() {
+            return true;
+        }
+
+        @Override
+        List<MockUser> defaultUsers() {
+            return List.of(
+                    MockUser.of("a1b2c3d4-5678-90ab-cdef-111111111111", "Maria Cognito", "maria@example.com")
+                            .withClaim("cognito:username", "maria")
+                            .withClaim("cognito:groups", List.of("admins", "users"))
+                            .withClaim("custom:tenant", "acme"),
+                    MockUser.of("a1b2c3d4-5678-90ab-cdef-222222222222", "João Cognito", "joao@example.com")
+                            .withClaim("cognito:username", "joao"));
+        }
+
+        @Override
+        Map<String, Object> extraClaims(MockUser user) {
+            return Map.of("email_verified", true, "token_use", "id");
+        }
+    },
+
     /** gov.br documents no refresh token: once the short-lived ID token expires, the user signs in again. */
     GOVBR {
         @Override

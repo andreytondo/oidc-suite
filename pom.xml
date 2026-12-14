@@ -52,6 +52,9 @@
         <module>keycloak</module>
         <module>redis</module>
         <module>entra</module>
+        <module>okta</module>
+        <module>auth0</module>
+        <module>cognito</module>
     </modules>
 
     <properties>

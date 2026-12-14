@@ -1,0 +1,5 @@
+name: quarkus-oidc-suite-okta
+title: OIDC Suite - Okta
+version: dev
+nav:
+  - modules/ROOT/nav.adoc
