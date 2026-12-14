@@ -13,7 +13,7 @@ Inclua, se possível, a versão afetada, os passos para reproduzir e o impacto q
 
 ## Escopo
 
-Vulnerabilidades no código deste repositório: roteamento de provedor, validação de tokens e audiência, redirecionamentos, troca de `code`, emissão do `app-jwt` e o provedor falso dos Dev Services. Falhas do `quarkus-oidc`, do Quarkus ou dos provedores de identidade devem ser reportadas aos respectivos projetos.
+Vulnerabilidades no código deste repositório: roteamento de provedor, validação de tokens e audiência, redirecionamentos, troca de `code`, emissão, revogação e rotação do `app-jwt` (inclusive o JWKS), o logout iniciado pelo provedor (`backchannel-logout`), o armazenamento compartilhado (`OidcSuiteStore`, módulo Redis) e o provedor falso dos Dev Services. Falhas do `quarkus-oidc`, do Quarkus ou dos provedores de identidade devem ser reportadas aos respectivos projetos.
 
 O provedor falso (`quarkus-oidc-suite-mock`) existe apenas para desenvolvimento e testes e nunca deve ser exposto em produção.
 
