@@ -47,10 +47,15 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Generate the SBOM
+        run: >
+          mvn -B org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
+          -DoutputFormat=json -DoutputName=sbom -DincludeTestScope=false
+
       - name: Create the GitHub release
         run: |
           flags=""
           case "$TAG" in *-*) flags="--prerelease" ;; esac
-          gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes $flags
+          gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes $flags target/sbom.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

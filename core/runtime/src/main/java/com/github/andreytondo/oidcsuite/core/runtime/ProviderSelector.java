@@ -75,4 +75,21 @@ public class ProviderSelector {
             return Optional.empty();
         }
     }
+
+    /** Reads the {@code kid} header of a JWT without verifying it; it only picks which key verifies the token. */
+    static String keyIdOf(String authorizationHeader) {
+        if (authorizationHeader == null || !authorizationHeader.startsWith(BEARER_PREFIX)) {
+            return null;
+        }
+        String[] parts = authorizationHeader.substring(BEARER_PREFIX.length()).split("\\.");
+        if (parts.length != 3) {
+            return null;
+        }
+        try {
+            byte[] header = Base64.getUrlDecoder().decode(parts[0]);
+            return new JsonObject(io.vertx.core.buffer.Buffer.buffer(header)).getString("kid");
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
 }

@@ -1,0 +1,95 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-domain]] [.property-path]##link:#quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-domain[`+++quarkus.oidc-suite.auth0.domain+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.auth0.domain+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The Auth0 domain, such as `minha-empresa.us.auth0.com`, or a custom domain. It gives the `auth-server-url`, unless that one is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_AUTH0_DOMAIN+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_AUTH0_DOMAIN+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-api-audience]] [.property-path]##link:#quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-api-audience[`+++quarkus.oidc-suite.auth0.api-audience+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.auth0.api-audience+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The identifier of the API the access tokens are for. It is sent as the `audience` parameter of the login; without it Auth0 issues opaque access tokens that only work at its `/userinfo`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_AUTH0_API_AUDIENCE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_AUTH0_API_AUDIENCE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-roles-claim]] [.property-path]##link:#quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-roles-claim[`+++quarkus.oidc-suite.auth0.roles-claim+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.auth0.roles-claim+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The claim that carries the roles of the user, such as `https://minha-app.example/roles`. Auth0 puts custom claims in the tokens only under a namespace, through an Action that adds them.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_AUTH0_ROLES_CLAIM+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_AUTH0_ROLES_CLAIM+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-offline-access]] [.property-path]##link:#quarkus-oidc-suite-auth0_quarkus-oidc-suite-auth0-offline-access[`+++quarkus.oidc-suite.auth0.offline-access+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.auth0.offline-access+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the login asks for `offline_access`, so Auth0 issues a refresh token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_AUTH0_OFFLINE_ACCESS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_AUTH0_OFFLINE_ACCESS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+|===
+

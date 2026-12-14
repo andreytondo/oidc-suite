@@ -1,0 +1,75 @@
+= Estado compartilhado
+
+include::./_includes/attributes.adoc[]
+
+A suíte guarda três tipos de estado: os usuários montados para cada token (cache), os contadores do limite de requisições e os tokens revogados. Por padrão tudo fica na memória da instância, o que basta para uma instância só. Com várias instâncias, cada uma teria o seu cache, o seu limite e a sua lista de revogações. Para compartilhar, você declara um bean que implementa `OidcSuiteStore`; ele substitui o padrão, sem nenhuma configuração.
+
+== A interface
+
+[source,java]
+----
+public interface OidcSuiteStore {
+    Uni<Optional<String>> get(String key);
+    Uni<Void> put(String key, String value, Duration ttl);
+    Uni<Void> remove(String key);
+    Uni<Counter> increment(String key, Duration ttl);   // Counter(count, remaining)
+}
+----
+
+Cada operação é um comando de um armazenamento chave-valor: `GET`, `SET` com expiração, `DEL` e `INCR` com `PEXPIRE`. As chaves já chegam prefixadas com `oidc-suite:` e os valores são texto, então a implementação não precisa conhecer os tipos da suíte.
+
+O contador criado por `increment` expira depois de `ttl`, e as chamadas seguintes não o prorrogam. É assim que o limite de requisições forma a sua janela. O limite é deslizante: lê também o contador da janela anterior com `get`, que deve devolver o valor do contador como texto decimal (o Redis faz isso com `INCR`); um armazenamento que não o faça só reduz o limite a janelas fixas.
+
+== Cifrando o cache de usuários
+
+O cache guarda o `OidcSuiteUser` (e-mail, CPF no gov.br). Para que ele não fique legível no Redis, informe uma ou mais chaves de 32 bytes em Base64:
+
+[source,properties]
+----
+quarkus.oidc-suite.user-cache-encryption-keys=${USER_CACHE_KEY}
+----
+
+Gere uma com `openssl rand -base64 32`. O valor é cifrado com AES-256-GCM, e a chave da própria entrada entra como dado associado, então uma entrada copiada para outra chave não decifra. A primeira chave cifra e todas decifram: para trocar, ponha a nova na frente e retire a antiga depois de `user-cache-ttl`. Uma entrada que não decifra é só um _cache miss_. Sem chaves, e com armazenamento compartilhado, a suíte avisa na inicialização que guarda os usuários em texto aberto.
+
+== Redis
+
+A extensão `quarkus-oidc-suite-redis` já traz a implementação, sobre o `quarkus-redis-client`:
+
+[source,xml]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-redis</artifactId>
+</dependency>
+----
+
+[source,properties]
+----
+quarkus.redis.hosts=redis://redis:6379
+----
+
+Pronto: o cache de usuários, o limite de requisições e as revogações passam a ficar no Redis, e todas as instâncias os enxergam. A expiração é do próprio Redis. Um contador que perdeu a expiração (a instância caiu entre o `INCR` e o `PEXPIRE`) ganha uma no próximo uso, então um cliente nunca fica contado para sempre.
+
+Usa o cliente padrão do `quarkus-redis-client`. Se você precisa de outro armazenamento (Infinispan, um banco), implemente `OidcSuiteStore` como descrito acima; a interface tem só quatro métodos.
+
+== O que acontece quando o armazenamento falha
+
+Uma queda do Redis não deve derrubar o login, então cada uso decide por si:
+
+[cols="1,3"]
+|===
+| Uso | Quando a operação falha
+
+| Cache do usuário
+| Conta como cache vazio: o usuário é montado de novo, e o aviso vai para o log.
+
+| Limite de requisições
+| A requisição passa, e o aviso vai para o log.
+
+| Revogação de tokens
+| O token é recusado com `401`. Aceitá-lo poderia deixar passar um token revogado.
+|===
+
+== Memória
+
+O armazenamento padrão guarda até `quarkus.oidc-suite.store.max-entries` entradas (padrão 50.000). Quando enche, descarta primeiro as expiradas e depois a menos usada recentemente. Em um armazenamento seu, a expiração fica a cargo dele.

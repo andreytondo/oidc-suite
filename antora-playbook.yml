@@ -13,6 +13,9 @@ content:
         - govbr/docs
         - keycloak/docs
         - entra/docs
+        - okta/docs
+        - auth0/docs
+        - cognito/docs
 
 ui:
   bundle:

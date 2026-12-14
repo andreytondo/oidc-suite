@@ -1,0 +1,53 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-oidc-suite-cognito_quarkus-oidc-suite-cognito-region]] [.property-path]##link:#quarkus-oidc-suite-cognito_quarkus-oidc-suite-cognito-region[`+++quarkus.oidc-suite.cognito.region+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.cognito.region+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The AWS region of the user pool, such as `sa-east-1`. Together with `user-pool-id` it gives the `auth-server-url`, unless that one is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_COGNITO_REGION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_COGNITO_REGION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-cognito_quarkus-oidc-suite-cognito-user-pool-id]] [.property-path]##link:#quarkus-oidc-suite-cognito_quarkus-oidc-suite-cognito-user-pool-id[`+++quarkus.oidc-suite.cognito.user-pool-id+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.cognito.user-pool-id+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The id of the user pool, such as `sa-east-1_AbCdEfGhI`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_COGNITO_USER_POOL_ID+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_COGNITO_USER_POOL_ID+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+|===
+

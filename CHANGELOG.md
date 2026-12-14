@@ -7,9 +7,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Segurança
+- O limite de requisições passa a usar janela deslizante: não é mais possível gastar o limite no fim de uma janela e de novo no começo da seguinte.
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- CI de segurança: varredura de dependências (OWASP `dependency-check`) e SBOM CycloneDX, que também vai anexado a cada release.
+- `store.require-shared`: com a opção ligada, a aplicação não inicia se o estado ficaria na memória da instância.
+- `THREAT_MODEL.md` e testes de ataques a JWT (`alg=none`, confusão de algoritmo, `kid` forjado, claims editados, corpo grande) no `app-jwt`, no `/token` e no `backchannel-logout`. Nenhum dos testes encontrou falha.
+- `user-cache-encryption-keys`: o cache de usuários é cifrado (AES-256-GCM, com troca de chave) antes de chegar ao armazenamento compartilhado.
+- `backchannel-logout` com limite de requisições próprio (`endpoints.backchannel-logout.rate-limit.*`) e aviso na inicialização, em produção, quando o `app-jwt` usa o armazenamento em memória.
+- Extensão `quarkus-oidc-suite-observability`: métricas Micrometer (`oidc.suite.*`) e o grupo de saúde `/q/health/group/oidc-suite`. O núcleo ganhou `OidcSuiteObserver`, e `TokenHandler` passa a publicar `LoginSucceeded` e `TokensRefreshed`.
+- Extensões `quarkus-oidc-suite-okta`, `-auth0` e `-cognito`, com perfis `OKTA`, `AUTH0` e `COGNITO` no provedor falso, e o utilitário `Claims`, para extensões lerem claims de lista.
+- Entra: _group overage_ (mais de 200 grupos) resolvido pelo Microsoft Graph, atributo `account_type` (`organizational`, `personal`, `guest`) e `tenant=consumers`/`organizations` que separam contas pessoais das de trabalho. O `preferred_username` de convidados (`#EXT#`) deixa de ser tomado como e-mail.
+- `POST /auth/<provedor>/backchannel-logout`: o logout iniciado pelo provedor revoga na hora os tokens `app-jwt` do usuário. O `logout_token` é verificado (assinatura, emissor, audiência, evento, sem `nonce`) e aceito uma só vez.
+- Extensão `quarkus-oidc-suite-redis`: o estado compartilhado no Redis, testado contra um Redis real.
+- `OidcSuiteStore`: interface do estado compartilhado (cache de usuários, limite de requisições e revogações). Um bean da aplicação, por exemplo sobre Redis, substitui o armazenamento em memória.
+- `app-jwt`: `kid` (impressão digital RFC 7638) e `jti` em cada token, `GET /auth/.well-known/jwks.json` e `verification-key-locations`, para trocar a chave sem derrubar sessões.
+- `POST /auth/logout`, que revoga o token da aplicação, ou todos os do usuário com `?all=true`.
+- `sign-key-location` e `verification-key-locations` também aceitam caminhos de arquivo.
+- `store.max-entries`, o limite do armazenamento em memória.
 - Extensões `quarkus-oidc-suite-keycloak` e `quarkus-oidc-suite-entra`, com perfis `KEYCLOAK` e `ENTRA` no provedor falso.
 - `OidcSuiteProvider.acceptsIssuer`, para provedores cujo emissor traz o _tenant_.
 - `POST /auth/<provedor>/refresh` e `refresh_token` na resposta do `/token`.
@@ -19,10 +35,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - `exchange.timeout`, `exchange.retries` e `exchange.discovery-ttl` para a troca de `code`.
 - `session-cookie.force-secure` e `session-cookie.same-site` para o cookie de sessão.
 - `dev-services.token-lifetime` para simular tokens de vida curta.
-- `user-cache-max-entries`.
 
 ### Alterado
-- O cache de usuários descarta a entrada menos usada em vez de esvaziar tudo.
+- O cache de usuários, o limite de requisições e as revogações usam o `OidcSuiteStore`. Uma falha do armazenamento não impede o login: o cache vira um _miss_ e o limite deixa a requisição passar, mas a checagem de revogação recusa o token.
+- O armazenamento em memória descarta primeiro as entradas expiradas e depois a menos usada, em vez de esvaziar tudo.
 - O endpoint de token descoberto é renovado após `exchange.discovery-ttl`, e falhas do provedor respondem `502`.
 - O provedor falso do gov.br não emite _refresh token_, como o serviço real.
 

@@ -2,6 +2,7 @@ package com.github.andreytondo.oidcsuite.entra.deployment;
 
 import com.github.andreytondo.oidcsuite.core.deployment.DevProviderBuildItem;
 import com.github.andreytondo.oidcsuite.entra.EntraProvider;
+import com.github.andreytondo.oidcsuite.entra.GraphClient;
 import com.github.andreytondo.oidcsuite.mock.MockProfile;
 
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
@@ -19,7 +20,8 @@ class EntraProcessor {
 
     @BuildStep
     AdditionalBeanBuildItem provider() {
-        return AdditionalBeanBuildItem.unremovableOf(EntraProvider.class);
+        return AdditionalBeanBuildItem.builder().setUnremovable().addBeanClasses(EntraProvider.class, GraphClient.class)
+                .build();
     }
 
     @BuildStep

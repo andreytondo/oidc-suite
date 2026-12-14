@@ -55,10 +55,19 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
-     * How many users the cache holds. When it is full, the one used least recently is dropped.
+     * Keys, in Base64 (32 bytes each, for example {@code openssl rand -base64 32}), that encrypt the cached users
+     * with AES-256-GCM before they reach the store. The user holds personal data, such as the CPF at gov.br, and
+     * a shared store such as Redis keeps it outside this process. The first key encrypts; every key can decrypt,
+     * so a key is replaced by adding the new one in front and dropping the old one once its entries have
+     * expired (see {@code user-cache-ttl}). Without keys the users are stored in clear text. An entry that
+     * cannot be decrypted is a cache miss, never an error.
      */
-    @WithDefault("10000")
-    int userCacheMaxEntries();
+    Optional<List<String>> userCacheEncryptionKeys();
+
+    /**
+     * Where the suite keeps its shared state: cached users, request counters and revoked tokens.
+     */
+    Store store();
 
     /**
      * The session cookie of the providers' login. It is always {@code HttpOnly}.
@@ -86,6 +95,27 @@ public interface OidcSuiteConfig {
      */
     @ConfigDocMapKey("provider")
     Map<String, ProviderConfig> providers();
+
+    @ConfigGroup
+    interface Store {
+
+        /**
+         * How many entries the default, in-memory store holds. When it is full, expired entries go first and
+         * then the one used least recently. To share the state between instances, declare a bean that
+         * implements {@code OidcSuiteStore}; this setting then has no effect.
+         */
+        @WithDefault("50000")
+        int maxEntries();
+
+        /**
+         * Whether the application refuses to start when the state is kept in this instance's memory, that is,
+         * when no bean implements {@code OidcSuiteStore}. In memory, revocations are lost on restart and not
+         * seen by other instances, and the rate limit counts per instance. Turn it on in production with more
+         * than one instance, or wherever a revoked token must stay revoked.
+         */
+        @WithDefault("false")
+        boolean requireShared();
+    }
 
     @ConfigGroup
     interface SessionCookie {
@@ -165,6 +195,67 @@ public interface OidcSuiteConfig {
          * {@code GET <root-path>/me}: the signed-in user.
          */
         Endpoint me();
+
+        /**
+         * {@code GET <root-path>/.well-known/jwks.json}: the public keys that verify the application's own
+         * tokens, so that other services can validate them. Served only when {@code credential.mode} is
+         * {@code app-jwt}.
+         */
+        Endpoint jwks();
+
+        /**
+         * {@code POST <root-path>/logout}: revokes the application token sent as {@code Bearer}, or with
+         * {@code ?all=true} every token issued to its user so far. Served only when {@code credential.mode} is
+         * {@code app-jwt}.
+         */
+        Endpoint logout();
+
+        /**
+         * {@code POST <root-path>/<provider>/backchannel-logout}: where a provider announces that a user logged
+         * out, so that the application tokens of that user are revoked at once. Register this URL as the
+         * back-channel logout URI of the client at the provider. Served only when {@code credential.mode} is
+         * {@code app-jwt}.
+         */
+        BackchannelLogoutEndpoint backchannelLogout();
+    }
+
+    @ConfigGroup
+    interface BackchannelLogoutEndpoint {
+
+        /**
+         * Whether the endpoint is served.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * Limits how often one address may call the endpoint. The caller is the provider, not a user, so the
+         * default is more generous than the token endpoint's. A request beyond it is turned away before its
+         * token is read.
+         */
+        LogoutRateLimit rateLimit();
+    }
+
+    @ConfigGroup
+    interface LogoutRateLimit {
+
+        /**
+         * Whether requests beyond the limit are answered with {@code 429}.
+         */
+        @WithDefault("true")
+        boolean enabled();
+
+        /**
+         * How many requests one address may make in each window.
+         */
+        @WithDefault("120")
+        int requests();
+
+        /**
+         * The length of the window.
+         */
+        @WithDefault("PT1M")
+        Duration window();
     }
 
     @ConfigGroup
@@ -204,8 +295,8 @@ public interface OidcSuiteConfig {
 
         /**
          * Whether requests beyond the limit are answered with {@code 429}. The count is kept per client
-         * address and per instance; behind a proxy, enable {@code quarkus.http.proxy.proxy-address-forwarding}
-         * so that the address is the client's.
+         * address, in the store: per instance with the default one, shared with a store of your own. Behind a
+         * proxy, enable {@code quarkus.http.proxy.proxy-address-forwarding} so that the address is the client's.
          */
         @WithDefault("true")
         boolean enabled();
@@ -265,5 +356,13 @@ public interface OidcSuiteConfig {
          * is not shared between instances.
          */
         Optional<String> signKeyLocation();
+
+        /**
+         * Locations of the RSA public keys (PEM) of previous signing keys. Their tokens are still accepted
+         * and their keys are still published, until you remove them. To rotate, point
+         * {@code sign-key-location} at the new key and list the public half of the old one here for as long
+         * as {@code lifespan}.
+         */
+        Optional<List<String>> verificationKeyLocations();
     }
 }

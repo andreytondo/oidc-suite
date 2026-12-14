@@ -1,0 +1,5 @@
+name: quarkus-oidc-suite-auth0
+title: OIDC Suite - Auth0
+version: dev
+nav:
+  - modules/ROOT/nav.adoc

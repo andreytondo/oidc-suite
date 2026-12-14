@@ -82,6 +82,15 @@ final class Spa {
                 .header("Authorization", "Bearer " + token).GET().build());
     }
 
+    HttpResponse<String> postWithBearer(String path, String token) {
+        return send(HttpRequest.newBuilder(URI.create(Browser.APP + path))
+                .header("Authorization", "Bearer " + token).POST(HttpRequest.BodyPublishers.noBody()).build());
+    }
+
+    HttpResponse<String> get(String path) {
+        return send(HttpRequest.newBuilder(URI.create(Browser.APP + path)).GET().build());
+    }
+
     /** Signs {@code subject} in with the code flow and returns the body of the token endpoint response. */
     JsonObject signIn(String subject) {
         return new JsonObject(exchange(authorizationCode(subject), VERIFIER).body());

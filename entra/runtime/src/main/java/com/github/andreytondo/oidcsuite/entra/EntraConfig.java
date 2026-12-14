@@ -1,8 +1,10 @@
 package com.github.andreytondo.oidcsuite.entra;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
+import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
@@ -36,4 +38,35 @@ public interface EntraConfig {
      */
     @WithDefault("false")
     boolean offlineAccess();
+
+    /**
+     * Microsoft Graph, which the extension asks for the groups of users who are in too many of them for the
+     * token to list.
+     */
+    Graph graph();
+
+    @ConfigGroup
+    interface Graph {
+
+        /**
+         * Whether the groups of a user whose token only points to them (group overage, above 200 groups) are
+         * fetched from Graph. It adds the {@code User.Read} scope to the login, which the user consents to
+         * with the sign-in itself. When off, or when Graph cannot be reached, the user signs in without those
+         * groups and gets the attribute {@code groups_overage}.
+         */
+        @WithDefault("true")
+        boolean resolveGroupOverage();
+
+        /**
+         * Base URL of Microsoft Graph. National clouds use their own, such as {@code https://graph.microsoft.us}.
+         */
+        @WithDefault("https://graph.microsoft.com")
+        String url();
+
+        /**
+         * How long a call to Graph may take before it is given up.
+         */
+        @WithDefault("PT5S")
+        Duration timeout();
+    }
 }

@@ -22,7 +22,8 @@ public class ProtectedResource {
     @Produces(MediaType.TEXT_PLAIN)
     public String describe() {
         OidcSuiteUser user = currentUser.require();
-        return "subject=%s;email=%s;tid=%s;roles=%s".formatted(user.subject(), user.email(), user.attributes().get("tid"),
+        return "subject=%s;email=%s;tid=%s;account_type=%s;overage=%s;roles=%s".formatted(user.subject(), user.email(),
+                user.attributes().get("tid"), user.attributes().get("account_type"), user.attributes().get("groups_overage"),
                 user.roles().stream().sorted().toList());
     }
 }

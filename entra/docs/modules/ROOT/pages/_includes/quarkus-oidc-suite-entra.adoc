@@ -70,5 +70,87 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++false+++`
 
+a| [[quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-graph-resolve-group-overage]] [.property-path]##link:#quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-graph-resolve-group-overage[`+++quarkus.oidc-suite.entra.graph.resolve-group-overage+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.entra.graph.resolve-group-overage+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the groups of a user whose token only points to them (group overage, above 200 groups) are fetched from Graph. It adds the `User.Read` scope to the login, which the user consents to with the sign-in itself. When off, or when Graph cannot be reached, the user signs in without those groups and gets the attribute `groups_overage`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENTRA_GRAPH_RESOLVE_GROUP_OVERAGE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENTRA_GRAPH_RESOLVE_GROUP_OVERAGE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-graph-url]] [.property-path]##link:#quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-graph-url[`+++quarkus.oidc-suite.entra.graph.url+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.entra.graph.url+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Base URL of Microsoft Graph. National clouds use their own, such as `https://graph.microsoft.us`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENTRA_GRAPH_URL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENTRA_GRAPH_URL+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++https://graph.microsoft.com+++`
+
+a| [[quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-graph-timeout]] [.property-path]##link:#quarkus-oidc-suite-entra_quarkus-oidc-suite-entra-graph-timeout[`+++quarkus.oidc-suite.entra.graph.timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.entra.graph.timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long a call to Graph may take before it is given up.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENTRA_GRAPH_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENTRA_GRAPH_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-entra_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT5S+++`
+
 |===
 
+ifndef::no-duration-note[]
+[NOTE]
+[id=duration-note-anchor-quarkus-oidc-suite-entra_quarkus-oidc-suite]
+.About the Duration format
+====
+To write duration values, use the standard `java.time.Duration` format.
+See the link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html#parse(java.lang.CharSequence)[Duration#parse() Java API documentation] for more information.
+
+You can also use a simplified format, starting with a number:
+
+* If the value is only a number, it represents time in seconds.
+* If the value is a number followed by `ms`, it represents time in milliseconds.
+
+In other cases, the simplified format is translated to the `java.time.Duration` format for parsing:
+
+* If the value is a number followed by `h`, `m`, or `s`, it is prefixed with `PT`.
+* If the value is a number followed by `d`, it is prefixed with `P`.
+====
+endif::no-duration-note[]

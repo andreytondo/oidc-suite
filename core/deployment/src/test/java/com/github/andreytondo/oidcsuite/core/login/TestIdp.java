@@ -24,6 +24,7 @@ public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
 
     public static final String ISSUER_PROPERTY = "test.idp.issuer";
     private static final String SIGNER_PROPERTY = "test.idp.signer";
+    private static final String CLAIMS_SIGNER_PROPERTY = "test.idp.claims-signer";
     public static final MockIdpConfig CONFIG = MockIdpConfig.defaults(MockProfile.GOVBR);
     public static final MockUser MARIA = CONFIG.users().get(0);
     public static final MockUser JOAO = CONFIG.users().get(1);
@@ -68,6 +69,13 @@ public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
         return signer.apply(user.subject(), issuer);
     }
 
+    /** Any claims, signed with the keys the running provider publishes. */
+    @SuppressWarnings("unchecked")
+    public String sign(java.util.Map<String, Object> claims) {
+        return ((java.util.function.Function<java.util.Map<String, Object>, String>) System.getProperties()
+                .get(CLAIMS_SIGNER_PROPERTY)).apply(claims);
+    }
+
     public static String issuer() {
         return System.getProperty(ISSUER_PROPERTY);
     }
@@ -78,6 +86,8 @@ public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
         idp = MockIdp.start(vertx, config).toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         System.setProperty(ISSUER_PROPERTY, idp.issuer());
         System.getProperties().put(SIGNER_PROPERTY, (BiFunction<String, String, String>) this::signIdToken);
+        System.getProperties().put(CLAIMS_SIGNER_PROPERTY,
+                (java.util.function.Function<java.util.Map<String, Object>, String>) idp::sign);
     }
 
     private String signIdToken(String subject, String issuer) {
@@ -90,6 +100,7 @@ public final class TestIdp implements BeforeAllCallback, AfterAllCallback {
     public void afterAll(ExtensionContext context) throws Exception {
         System.clearProperty(ISSUER_PROPERTY);
         System.getProperties().remove(SIGNER_PROPERTY);
+        System.getProperties().remove(CLAIMS_SIGNER_PROPERTY);
         idp.stop().toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         vertx.close().toCompletionStage().toCompletableFuture().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }

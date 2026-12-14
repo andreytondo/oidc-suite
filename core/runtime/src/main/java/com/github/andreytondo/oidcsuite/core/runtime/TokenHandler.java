@@ -8,6 +8,8 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import com.github.andreytondo.oidcsuite.core.OidcSuiteProvider;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
+import com.github.andreytondo.oidcsuite.core.event.LoginSucceeded;
+import com.github.andreytondo.oidcsuite.core.event.TokensRefreshed;
 import com.github.andreytondo.oidcsuite.core.runtime.CodeExchange.ExchangeFailedException;
 
 import io.quarkus.oidc.AccessTokenCredential;
@@ -40,9 +42,14 @@ final class TokenHandler implements Handler<RoutingContext> {
     private final AppJwt appJwt;
     private final boolean refreshing;
     private final boolean nonceRequired;
+    private final Observers observers;
+    private final OidcSuiteEvents events;
 
     TokenHandler(String rootPath, ProviderRegistry providers, CodeExchange exchange,
-            IdentityProviderManager identities, AppJwt appJwt, boolean refreshing, boolean nonceRequired) {
+            IdentityProviderManager identities, AppJwt appJwt, boolean refreshing, boolean nonceRequired,
+            Observers observers, OidcSuiteEvents events) {
+        this.observers = observers;
+        this.events = events;
         this.appJwt = appJwt;
         this.refreshing = refreshing;
         this.nonceRequired = nonceRequired;
@@ -67,9 +74,9 @@ final class TokenHandler implements Handler<RoutingContext> {
         }
         tokens(provider, body)
                 .chain(tokens -> authenticate(context, provider, tokens, body.getString("nonce"))
-                        .map(identity -> respond(context, identity, tokens)))
+                        .map(identity -> respond(context, provider, identity, tokens)))
                 .subscribe().with(ignored -> {
-                }, failure -> fail(context, failure));
+                }, failure -> fail(context, provider, failure));
     }
 
     private static JsonObject body(RoutingContext context) {
@@ -145,8 +152,11 @@ final class TokenHandler implements Handler<RoutingContext> {
         }
     }
 
-    private Void respond(RoutingContext context, SecurityIdentity identity, Tokens tokens) {
+    private Void respond(RoutingContext context, OidcSuiteProvider provider, SecurityIdentity identity,
+            Tokens tokens) {
         OidcSuiteUser user = OidcSuiteUser.from(identity).orElseThrow();
+        observers.tokenRequest(provider.id(), "success");
+        events.publish(refreshing ? new TokensRefreshed(provider.id()) : new LoginSucceeded(user));
         JsonObject response = new JsonObject().put("user", UserJson.of(user));
         if (appJwt.enabled()) {
             response.put("access_token", appJwt.issue(user)).put("token_type", "Bearer")
@@ -171,12 +181,14 @@ final class TokenHandler implements Handler<RoutingContext> {
         return null;
     }
 
-    private static void fail(RoutingContext context, Throwable failure) {
+    private void fail(RoutingContext context, OidcSuiteProvider provider, Throwable failure) {
         if (failure instanceof IllegalArgumentException) {
             Problems.send(context, 400, "Missing id_token, code or refresh_token parameters");
         } else if (failure instanceof ExchangeFailedException exchange && exchange.unavailable()) {
+            observers.tokenRequest(provider.id(), "unavailable");
             Problems.send(context, 502, "The identity provider is unavailable");
         } else if (failure instanceof AuthenticationFailedException || failure instanceof ExchangeFailedException) {
+            observers.tokenRequest(provider.id(), "rejected");
             Problems.send(context, 401, "Sign-in failed");
         } else {
             context.fail(failure);

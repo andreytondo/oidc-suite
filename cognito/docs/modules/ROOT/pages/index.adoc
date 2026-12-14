@@ -1,0 +1,47 @@
+= Login com Amazon Cognito
+
+include::./_includes/attributes.adoc[]
+
+Esta extensão adiciona o login com um _user pool_ do Amazon Cognito à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]: a URL do provedor sai da região e do pool, os grupos viram roles e os atributos personalizados viram atributos do usuário.
+
+== Instalação
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-cognito</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuração
+
+No _user pool_, crie um _app client_ com segredo, o _domain_ da _hosted UI_ e `<sua-aplicação>/auth/cognito/callback` como _callback URL_.
+
+[source,properties]
+----
+quarkus.oidc-suite.cognito.region=sa-east-1
+quarkus.oidc-suite.cognito.user-pool-id=sa-east-1_AbCdEfGhI
+quarkus.oidc-suite.providers.cognito.client-id=${COGNITO_CLIENT_ID}
+quarkus.oidc-suite.providers.cognito.client-secret=${COGNITO_CLIENT_SECRET}
+----
+
+`region` e `user-pool-id` formam o `auth-server-url` (`https://cognito-idp.sa-east-1.amazonaws.com/sa-east-1_AbCdEfGhI`).
+
+== O usuário
+
+* `cognito:groups` vira `OidcSuiteUser.roles()`.
+* `attributes` traz `cognito:username`, `phone_number` e todos os atributos personalizados do pool, com o prefixo `custom:` (por exemplo, `custom:tenant`).
+
+== Tokens Bearer
+
+O Cognito escreve o _client id_ em `client_id`, e não em `aud`, nos _access tokens_. A suíte exige o `aud`, então, como Bearer, use o *ID token* (que traz o `aud`); ele também é o que a SPA entrega em `POST /auth/cognito/token`.
+
+== Logout
+
+O Cognito não anuncia um `end_session_endpoint` no documento de descoberta (o logout fica na _hosted UI_, com os parâmetros `client_id` e `logout_uri`). O logout do provedor, portanto, não é encadeado pela suíte; os tokens e o cookie da aplicação são encerrados normalmente.
+
+== Desenvolvimento
+
+Sem credenciais, em `dev` e `test`, um Cognito falso entra no lugar, com `cognito:groups` e um atributo `custom:tenant`.

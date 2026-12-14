@@ -175,26 +175,68 @@ endif::add-copy-button-to-env-var[]
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
 |`+++PT1M+++`
 
-a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-max-entries]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-max-entries[`+++quarkus.oidc-suite.user-cache-max-entries+++`]##
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-encryption-keys]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-user-cache-encryption-keys[`+++quarkus.oidc-suite.user-cache-encryption-keys+++`]##
 ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.oidc-suite.user-cache-max-entries+++[]
+config_property_copy_button:+++quarkus.oidc-suite.user-cache-encryption-keys+++[]
 endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-How many users the cache holds. When it is full, the one used least recently is dropped.
+Keys, in Base64 (32 bytes each, for example `openssl rand -base64 32`), that encrypt the cached users with AES-256-GCM before they reach the store. The user holds personal data, such as the CPF at gov.br, and a shared store such as Redis keeps it outside this process. The first key encrypts; every key can decrypt, so a key is replaced by adding the new one in front and dropping the old one once its entries have expired (see `user-cache-ttl`). Without keys the users are stored in clear text. An entry that cannot be decrypted is a cache miss, never an error.
 
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_USER_CACHE_MAX_ENTRIES+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_USER_CACHE_ENCRYPTION_KEYS+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_OIDC_SUITE_USER_CACHE_MAX_ENTRIES+++`
+Environment variable: `+++QUARKUS_OIDC_SUITE_USER_CACHE_ENCRYPTION_KEYS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-store-max-entries]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-store-max-entries[`+++quarkus.oidc-suite.store.max-entries+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.store.max-entries+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How many entries the default, in-memory store holds. When it is full, expired entries go first and then the one used least recently. To share the state between instances, declare a bean that implements `OidcSuiteStore`; this setting then has no effect.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_STORE_MAX_ENTRIES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_STORE_MAX_ENTRIES+++`
 endif::add-copy-button-to-env-var[]
 --
 |int
-|`+++10000+++`
+|`+++50000+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-store-require-shared]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-store-require-shared[`+++quarkus.oidc-suite.store.require-shared+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.store.require-shared+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the application refuses to start when the state is kept in this instance's memory, that is, when no bean implements `OidcSuiteStore`. In memory, revocations are lost on restart and not seen by other instances, and the rate limit counts per instance. Turn it on in production with more than one instance, or wherever a revoked token must stay revoked.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_STORE_REQUIRE_SHARED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_STORE_REQUIRE_SHARED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
 
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-force-secure]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-session-cookie-force-secure[`+++quarkus.oidc-suite.session-cookie.force-secure+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -385,6 +427,27 @@ endif::add-copy-button-to-env-var[]
 |string
 |
 
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-verification-key-locations]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-credential-app-jwt-verification-key-locations[`+++quarkus.oidc-suite.credential.app-jwt.verification-key-locations+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.credential.app-jwt.verification-key-locations+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Locations of the RSA public keys (PEM) of previous signing keys. Their tokens are still accepted and their keys are still published, until you remove them. To rotate, point `sign-key-location` at the new key and list the public half of the old one here for as long as `lifespan`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_VERIFICATION_KEY_LOCATIONS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_CREDENTIAL_APP_JWT_VERIFICATION_KEY_LOCATIONS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-providers-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-providers-enabled[`+++quarkus.oidc-suite.endpoints.providers.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.oidc-suite.endpoints.providers.enabled+++[]
@@ -477,7 +540,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Whether requests beyond the limit are answered with `429`. The count is kept per client address and per instance; behind a proxy, enable `quarkus.http.proxy.proxy-address-forwarding` so that the address is the client's.
+Whether requests beyond the limit are answered with `429`. The count is kept per client address, in the store: per instance with the default one, shared with a store of your own. Behind a proxy, enable `quarkus.http.proxy.proxy-address-forwarding` so that the address is the client's.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -573,6 +636,132 @@ endif::add-copy-button-to-env-var[]
 --
 |boolean
 |`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-jwks-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-jwks-enabled[`+++quarkus.oidc-suite.endpoints.jwks.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.jwks.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_JWKS_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_JWKS_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-logout-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-logout-enabled[`+++quarkus.oidc-suite.endpoints.logout.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.logout.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_LOGOUT_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_LOGOUT_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-enabled[`+++quarkus.oidc-suite.endpoints.backchannel-logout.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the endpoint is served.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-enabled[`+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether requests beyond the limit are answered with `429`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-requests]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-requests[`+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.requests+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.requests+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How many requests one address may make in each window.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_REQUESTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_REQUESTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++120+++`
+
+a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-window]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-endpoints-backchannel-logout-rate-limit-window[`+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.window+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.endpoints.backchannel-logout.rate-limit.window+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The length of the window.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_WINDOW+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_ENDPOINTS_BACKCHANNEL_LOGOUT_RATE_LIMIT_WINDOW+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-oidc-suite-core_quarkus-oidc-suite[icon:question-circle[title=More information about the Duration format]]
+|`+++PT1M+++`
 
 a| [[quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled]] [.property-path]##link:#quarkus-oidc-suite-core_quarkus-oidc-suite-providers-provider-enabled[`+++quarkus.oidc-suite.providers."provider".enabled+++`]##
 ifdef::add-copy-button-to-config-props[]

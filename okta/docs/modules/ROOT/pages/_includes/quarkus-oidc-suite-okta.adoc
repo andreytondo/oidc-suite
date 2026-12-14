@@ -1,0 +1,95 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-domain]] [.property-path]##link:#quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-domain[`+++quarkus.oidc-suite.okta.domain+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.okta.domain+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The Okta domain, such as `dev-123456.okta.com`. Together with `authorization-server` it gives the `auth-server-url`, unless that one is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_OKTA_DOMAIN+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_OKTA_DOMAIN+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-authorization-server]] [.property-path]##link:#quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-authorization-server[`+++quarkus.oidc-suite.okta.authorization-server+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.okta.authorization-server+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The id of the authorization server users sign in to. `default` is the one every Okta account has; `org` is the organization authorization server, which cannot issue tokens for your own APIs.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_OKTA_AUTHORIZATION_SERVER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_OKTA_AUTHORIZATION_SERVER+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++default+++`
+
+a| [[quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-offline-access]] [.property-path]##link:#quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-offline-access[`+++quarkus.oidc-suite.okta.offline-access+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.okta.offline-access+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the login asks for `offline_access`, so Okta issues a refresh token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_OKTA_OFFLINE_ACCESS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_OKTA_OFFLINE_ACCESS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-groups-scope]] [.property-path]##link:#quarkus-oidc-suite-okta_quarkus-oidc-suite-okta-groups-scope[`+++quarkus.oidc-suite.okta.groups-scope+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.oidc-suite.okta.groups-scope+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the login asks for the `groups` scope, which puts the groups of the user in the ID token. The authorization server needs a `groups` claim and scope for that; without them Okta refuses the login, so it is off by default.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_OIDC_SUITE_OKTA_GROUPS_SCOPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_OIDC_SUITE_OKTA_GROUPS_SCOPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+|===
+
