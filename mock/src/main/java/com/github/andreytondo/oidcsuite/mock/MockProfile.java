@@ -74,7 +74,24 @@ public enum MockProfile {
                     MockUser.of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-joao", "João Fabrikam", "joao@fabrikam.example")
                             .withClaim("tid", "44444444-4444-4444-4444-444444444444")
                             .withClaim("oid", "22222222-2222-2222-2222-222222222202")
-                            .withClaim("preferred_username", "joao@fabrikam.example"));
+                            .withClaim("preferred_username", "joao@fabrikam.example"),
+                    // A personal Microsoft account: the fixed tenant id of consumer accounts.
+                    MockUser.of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-ana", "Ana Pessoal", "ana@outlook.example")
+                            .withClaim("tid", "9188040d-6c67-4c5b-b112-36a304b66dad")
+                            .withClaim("oid", "00000000-0000-0000-4444-000000000003")
+                            .withClaim("preferred_username", "ana@outlook.example"),
+                    // A guest of the Contoso tenant: signed in at another tenant, so idp differs from iss.
+                    MockUser.of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-carlos", "Carlos Convidado", "carlos@parceiro.example")
+                            .withClaim("tid", "11111111-1111-1111-1111-111111111111")
+                            .withClaim("oid", "22222222-2222-2222-2222-222222222204")
+                            .withClaim("preferred_username", "carlos_parceiro.example#EXT#@contoso.example")
+                            .withClaim("idp", "https://sts.windows.net/55555555-5555-5555-5555-555555555555/"),
+                    // In so many groups that Entra leaves them out of the token and points to Graph instead.
+                    MockUser.of("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-bia", "Bia Muitos Grupos", "bia@contoso.example")
+                            .withClaim("tid", "11111111-1111-1111-1111-111111111111")
+                            .withClaim("oid", "22222222-2222-2222-2222-222222222205")
+                            .withClaim("preferred_username", "bia@contoso.example")
+                            .withClaim("_claim_names", Map.of("groups", "src1")));
         }
 
         @Override

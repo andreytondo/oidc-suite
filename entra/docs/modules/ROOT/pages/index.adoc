@@ -45,8 +45,36 @@ Tokens de um _tenant_ fora da lista são recusados (401), inclusive como Bearer.
 == O usuário
 
 * `OidcSuiteUser.roles()` recebe os _app roles_ da _claim_ `roles` e, se o Entra os emitir, os ids de `groups`.
-* `attributes` traz `tid`, `oid`, `preferred_username` e `groups`.
+* `attributes` traz `tid`, `oid`, `preferred_username`, `groups` e `account_type`.
 * O ID token v2 muitas vezes não traz `email`; nesse caso, `preferred_username` é usado quando parece um endereço, e `emailVerified` fica `false`.
+
+=== Tipos de conta
+
+`account_type` diz de onde vem a conta:
+
+[cols="1,3"]
+|===
+| Valor | Quando
+
+| `organizational`
+| Conta do diretório que emitiu o token.
+
+| `personal`
+| Conta Microsoft pessoal (Outlook, Xbox), que sempre vem do _tenant_ `9188040d-6c67-4c5b-b112-36a304b66dad`.
+
+| `guest`
+| Convidado: a conta vive em outro diretório, então a _claim_ `idp` difere do emissor. O `preferred_username` dele (`usuario_dominio#EXT#@seu-tenant...`) não é um endereço de e-mail e não é usado como tal; o e-mail vem da _claim_ `email`.
+|===
+
+`tenant=consumers` só aceita contas pessoais, e `tenant=organizations` só contas de trabalho ou escola. Com `common`, ambas entram. A regra vale também para tokens Bearer.
+
+=== Muitos grupos (_group overage_)
+
+Um usuário em mais de 200 grupos tem o token sem `groups`: o Entra só aponta que eles estão no Graph. A extensão busca a lista com o _access token_ do próprio login (`POST /v1.0/me/getMemberObjects`) e a põe em `groups` e em `roles()`. Para isso o login pede também o escopo `User.Read`, que o usuário aceita junto com o login.
+
+* Isso só funciona nos fluxos em que a aplicação tem o _access token_ do usuário: o login no servidor e a troca de `code` em `POST /auth/entra/token`. Um ID token enviado sozinho, ou um Bearer que não é do Graph, não permite a consulta.
+* Quando a consulta não é possível ou falha, o usuário entra *sem* esses grupos e recebe `attributes.groups_overage=true`, para a aplicação decidir. Falhar para menos acesso é o lado seguro.
+* `quarkus.oidc-suite.entra.graph.resolve-group-overage=false` desliga a consulta e o escopo; `graph.url` troca o endereço (nuvens nacionais) e `graph.timeout` limita a espera.
 
 == Refresh token
 

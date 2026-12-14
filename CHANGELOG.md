@@ -10,6 +10,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- Entra: _group overage_ (mais de 200 grupos) resolvido pelo Microsoft Graph, atributo `account_type` (`organizational`, `personal`, `guest`) e `tenant=consumers`/`organizations` que separam contas pessoais das de trabalho. O `preferred_username` de convidados (`#EXT#`) deixa de ser tomado como e-mail.
 - `POST /auth/<provedor>/backchannel-logout`: o logout iniciado pelo provedor revoga na hora os tokens `app-jwt` do usuário. O `logout_token` é verificado (assinatura, emissor, audiência, evento, sem `nonce`) e aceito uma só vez.
 - Extensão `quarkus-oidc-suite-redis`: o estado compartilhado no Redis, testado contra um Redis real.
 - `OidcSuiteStore`: interface do estado compartilhado (cache de usuários, limite de requisições e revogações). Um bean da aplicação, por exemplo sobre Redis, substitui o armazenamento em memória.
