@@ -17,6 +17,7 @@ import com.github.andreytondo.oidcsuite.core.OidcSuiteConfig;
 import com.github.andreytondo.oidcsuite.core.OidcSuiteUser;
 import com.github.andreytondo.oidcsuite.core.store.OidcSuiteStore;
 
+import io.quarkus.runtime.LaunchMode;
 import io.smallrye.mutiny.Uni;
 import io.vertx.core.json.JsonObject;
 
@@ -41,12 +42,19 @@ public class UserCache {
     private final OidcSuiteStore store;
     private final Duration ttl;
     private final Observers observers;
+    private final Optional<ValueCipher> cipher;
 
     @Inject
     UserCache(OidcSuiteStore store, OidcSuiteConfig config, Observers observers) {
         this.store = store;
         this.ttl = config.userCacheTtl();
         this.observers = observers;
+        this.cipher = ValueCipher.of(config.userCacheEncryptionKeys());
+        if (!ttl.isZero() && cipher.isEmpty() && !(store instanceof InMemoryStore)
+                && LaunchMode.current() == LaunchMode.NORMAL) {
+            LOG.warn("Cached users go to a shared store in clear text. Set "
+                    + "quarkus.oidc-suite.user-cache-encryption-keys to encrypt them.");
+        }
     }
 
     Uni<Optional<OidcSuiteUser>> get(Key key) {
@@ -54,7 +62,7 @@ public class UserCache {
             return Uni.createFrom().item(Optional.empty());
         }
         return store.get(key.storageKey())
-                .map(json -> json.flatMap(UserCache::decode))
+                .map(json -> json.flatMap(value -> open(value, key.storageKey())).flatMap(UserCache::decode))
                 .invoke(user -> observers.userCacheLookup(user.isPresent()))
                 .onFailure().recoverWithItem(failure -> {
                     LOG.warnf(failure, "Cannot read the user cache; the user will be rebuilt");
@@ -67,11 +75,23 @@ public class UserCache {
         if (ttl.isZero()) {
             return Uni.createFrom().voidItem();
         }
-        return store.put(key.storageKey(), UserJson.of(user).encode(), ttl)
+        return store.put(key.storageKey(), seal(UserJson.of(user).encode(), key.storageKey()), ttl)
                 .onFailure().recoverWithUni(failure -> {
                     LOG.warnf(failure, "Cannot write the user cache");
                     return Uni.createFrom().voidItem();
                 });
+    }
+
+    private String seal(String json, String entryKey) {
+        return cipher.map(c -> c.encrypt(json, entryKey)).orElse(json);
+    }
+
+    /** With keys, only an entry that decrypts is used: a clear one was not written by this configuration. */
+    private Optional<String> open(String value, String entryKey) {
+        if (cipher.isPresent()) {
+            return cipher.get().decrypt(value, entryKey);
+        }
+        return ValueCipher.isEncrypted(value) ? Optional.empty() : Optional.of(value);
     }
 
     private static Optional<OidcSuiteUser> decode(String json) {

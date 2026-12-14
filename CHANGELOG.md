@@ -7,9 +7,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Segurança
+- O limite de requisições passa a usar janela deslizante: não é mais possível gastar o limite no fim de uma janela e de novo no começo da seguinte.
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- `user-cache-encryption-keys`: o cache de usuários é cifrado (AES-256-GCM, com troca de chave) antes de chegar ao armazenamento compartilhado.
 - `backchannel-logout` com limite de requisições próprio (`endpoints.backchannel-logout.rate-limit.*`) e aviso na inicialização, em produção, quando o `app-jwt` usa o armazenamento em memória.
 - Extensão `quarkus-oidc-suite-observability`: métricas Micrometer (`oidc.suite.*`) e o grupo de saúde `/q/health/group/oidc-suite`. O núcleo ganhou `OidcSuiteObserver`, e `TokenHandler` passa a publicar `LoginSucceeded` e `TokensRefreshed`.
 - Extensões `quarkus-oidc-suite-okta`, `-auth0` e `-cognito`, com perfis `OKTA`, `AUTH0` e `COGNITO` no provedor falso, e o utilitário `Claims`, para extensões lerem claims de lista.

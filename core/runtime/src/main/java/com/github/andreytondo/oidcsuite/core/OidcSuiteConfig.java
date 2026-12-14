@@ -55,6 +55,16 @@ public interface OidcSuiteConfig {
     Duration userCacheTtl();
 
     /**
+     * Keys, in Base64 (32 bytes each, for example {@code openssl rand -base64 32}), that encrypt the cached users
+     * with AES-256-GCM before they reach the store. The user holds personal data, such as the CPF at gov.br, and
+     * a shared store such as Redis keeps it outside this process. The first key encrypts; every key can decrypt,
+     * so a key is replaced by adding the new one in front and dropping the old one once its entries have
+     * expired (see {@code user-cache-ttl}). Without keys the users are stored in clear text. An entry that
+     * cannot be decrypted is a cache miss, never an error.
+     */
+    Optional<List<String>> userCacheEncryptionKeys();
+
+    /**
      * Where the suite keeps its shared state: cached users, request counters and revoked tokens.
      */
     Store store();

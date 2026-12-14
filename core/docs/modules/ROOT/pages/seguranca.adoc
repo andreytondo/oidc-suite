@@ -24,9 +24,9 @@ O que a suíte faz por você, e o que continua sendo responsabilidade da aplica�
 * *Segredos.* Não versione `client-secret` nem a chave do `app-jwt`. Use variáveis de ambiente ou um gerenciador de segredos.
 * *Origens do frontend.* Mantenha `allowed-redirect-origins` com o mínimo necessário.
 * *Armazenamento compartilhado com mais de uma instância.* Com o armazenamento em memória, revogações, `jti` de logout já usados e contagens do limite valem só para a instância que os recebeu, e se perdem quando ela reinicia: um token revogado volta a valer. Com mais de uma instância, ou se a revogação precisa sobreviver a reinícios, use o Redis ou outro armazenamento seu. Em produção com `app-jwt` e o armazenamento padrão, a suíte registra um aviso na inicialização.
-* *Proteção do Redis.* O cache de usuários guarda o `OidcSuiteUser` (e-mail, CPF no gov.br) como JSON. Use autenticação e TLS no Redis, restrinja a rede e ajuste `user-cache.ttl` (ou zero, para desligar o cache) conforme a política de retenção de dados.
+* *Proteção do Redis.* O cache de usuários guarda o `OidcSuiteUser` (e-mail, CPF no gov.br) como JSON. Cifre-o com `user-cache-encryption-keys` (xref:estado-compartilhado.adoc[Estado compartilhado]); a chave protege contra o vazamento do Redis, não contra quem tem a chave da aplicação. Use também autenticação e TLS no Redis, restrinja a rede e ajuste `user-cache.ttl` (ou zero, para desligar o cache) conforme a política de retenção de dados.
 * *Observabilidade.* As métricas usam só o id do provedor e um resultado curto. O grupo `/q/health/group/oidc-suite` revela quais provedores a aplicação usa e se estão no ar; não exponha a porta de gestão publicamente.
-* *Limite de requisições em escala.* O limitador embutido é simples: conta por endereço, em janelas fixas. Em produção, complemente-o com _rate limiting_ no gateway ou no WAF.
+* *Limite de requisições em escala.* O limitador embutido é simples: conta por endereço, em janela deslizante (a janela atual mais a parte da anterior que ainda vale, o que impede gastar o limite no fim de uma janela e de novo no começo da seguinte). Em produção, complemente-o com _rate limiting_ no gateway ou no WAF.
 * *Autorização.* O login diz quem é o usuário; quem pode fazer o quê é decisão da aplicação, via roles e `OidcSuiteUserResolver`.
 
 == Cookies de sessão

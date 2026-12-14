@@ -18,7 +18,18 @@ public interface OidcSuiteStore {
 
 Cada operação é um comando de um armazenamento chave-valor: `GET`, `SET` com expiração, `DEL` e `INCR` com `PEXPIRE`. As chaves já chegam prefixadas com `oidc-suite:` e os valores são texto, então a implementação não precisa conhecer os tipos da suíte.
 
-O contador criado por `increment` expira depois de `ttl`, e as chamadas seguintes não o prorrogam. É assim que o limite de requisições forma a sua janela.
+O contador criado por `increment` expira depois de `ttl`, e as chamadas seguintes não o prorrogam. É assim que o limite de requisições forma a sua janela. O limite é deslizante: lê também o contador da janela anterior com `get`, que deve devolver o valor do contador como texto decimal (o Redis faz isso com `INCR`); um armazenamento que não o faça só reduz o limite a janelas fixas.
+
+== Cifrando o cache de usuários
+
+O cache guarda o `OidcSuiteUser` (e-mail, CPF no gov.br). Para que ele não fique legível no Redis, informe uma ou mais chaves de 32 bytes em Base64:
+
+[source,properties]
+----
+quarkus.oidc-suite.user-cache-encryption-keys=${USER_CACHE_KEY}
+----
+
+Gere uma com `openssl rand -base64 32`. O valor é cifrado com AES-256-GCM, e a chave da própria entrada entra como dado associado, então uma entrada copiada para outra chave não decifra. A primeira chave cifra e todas decifram: para trocar, ponha a nova na frente e retire a antiga depois de `user-cache-ttl`. Uma entrada que não decifra é só um _cache miss_. Sem chaves, e com armazenamento compartilhado, a suíte avisa na inicialização que guarda os usuários em texto aberto.
 
 == Redis
 

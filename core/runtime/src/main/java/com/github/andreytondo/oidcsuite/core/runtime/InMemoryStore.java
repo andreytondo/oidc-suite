@@ -49,7 +49,8 @@ public class InMemoryStore implements OidcSuiteStore {
     @Override
     public Uni<Optional<String>> get(String key) {
         synchronized (entries) {
-            return Uni.createFrom().item(Optional.ofNullable(live(key)).map(Entry::value));
+            return Uni.createFrom()
+                    .item(Optional.ofNullable(live(key)).map(e -> e.value() != null ? e.value() : String.valueOf(e.count())));
         }
     }
 

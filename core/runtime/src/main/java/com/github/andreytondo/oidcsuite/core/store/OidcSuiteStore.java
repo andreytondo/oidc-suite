@@ -31,7 +31,9 @@ public interface OidcSuiteStore {
 
     /**
      * Adds one to the counter under {@code key}, creating it at one when it is absent or expired. A counter
-     * created by this call expires after {@code ttl}; later calls do not extend it.
+     * created by this call expires after {@code ttl}; later calls do not extend it. {@link #get} returns the
+     * value of a counter as decimal text (as Redis does for {@code INCR}); the rate limit reads the previous
+     * window that way, and a store that cannot only makes the limit behave as fixed windows.
      */
     Uni<Counter> increment(String key, Duration ttl);
 

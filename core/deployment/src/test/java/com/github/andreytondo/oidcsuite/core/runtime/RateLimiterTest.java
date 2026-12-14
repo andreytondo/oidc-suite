@@ -16,7 +16,7 @@ import io.smallrye.mutiny.Uni;
 class RateLimiterTest {
 
     private final MutableClock clock = new MutableClock();
-    private final RateLimiter limiter = new RateLimiter(new InMemoryStore(100, clock), 2, Duration.ofMinutes(1));
+    private final RateLimiter limiter = new RateLimiter(new InMemoryStore(100, clock), 2, Duration.ofMinutes(1), "", clock);
 
     @Test
     void allowsTheConfiguredNumberOfRequestsPerWindow() {
@@ -47,8 +47,30 @@ class RateLimiterTest {
         check(limiter, "a");
         check(limiter, "a");
         check(limiter, "a");
-        clock.advance(Duration.ofMinutes(1));
+        clock.advance(Duration.ofMinutes(2));
 
+        assertTrue(check(limiter, "a").allowed());
+    }
+
+    @Test
+    void aBurstAtTheEndOfAWindowStillCountsAtTheStartOfTheNext() {
+        clock.advance(Duration.ofSeconds(50));
+        assertTrue(check(limiter, "a").allowed());
+        assertTrue(check(limiter, "a").allowed());
+        clock.advance(Duration.ofSeconds(15));
+
+        // 5 s into the next window, 55 s of the previous one are still covered: the two earlier requests count
+        assertFalse(check(limiter, "a").allowed());
+    }
+
+    @Test
+    void theEarlierWindowFadesAsTimePasses() {
+        clock.advance(Duration.ofSeconds(50));
+        check(limiter, "a");
+        check(limiter, "a");
+        clock.advance(Duration.ofSeconds(70));
+
+        // 60 s into the next window nothing of the previous one is left
         assertTrue(check(limiter, "a").allowed());
     }
 
