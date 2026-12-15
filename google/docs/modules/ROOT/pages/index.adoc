@@ -2,6 +2,8 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 Esta extensão adiciona o login com Google à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite], com restrição de domínio, suporte ao Google Identity Services (botão e One Tap) e acesso offline.
 
 == Instalação

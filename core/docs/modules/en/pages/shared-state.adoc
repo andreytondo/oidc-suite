@@ -1,0 +1,86 @@
+= Shared state
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+The suite keeps three kinds of state: the users built for each token (cache), the rate-limit counters and the revoked tokens. By default everything lives in the instance's memory, which is enough for a single instance. With several instances, each would have its own cache, its own limit and its own revocation list. To share them, you declare a bean that implements `OidcSuiteStore`; it replaces the default, with no configuration.
+
+== The interface
+
+[source,java]
+----
+public interface OidcSuiteStore {
+    Uni<Optional<String>> get(String key);
+    Uni<Void> put(String key, String value, Duration ttl);
+    Uni<Void> remove(String key);
+    Uni<Counter> increment(String key, Duration ttl);   // Counter(count, remaining)
+}
+----
+
+Each operation is a command of a key-value store: `GET`, `SET` with expiry, `DEL` and `INCR` with `PEXPIRE`. Keys already arrive prefixed with `oidc-suite:` and values are text, so the implementation does not need to know the suite's types.
+
+A counter created by `increment` expires after `ttl`, and later calls do not extend it. That is how the rate limit forms its window. The limit is sliding: it also reads the previous window's counter with `get`, which must return the counter's value as decimal text (Redis does this with `INCR`); a store that does not only reduces the limit to fixed windows.
+
+== Encrypting the user cache
+
+The cache holds the `OidcSuiteUser` (e-mail, CPF at gov.br). To keep it unreadable in Redis, provide one or more 32-byte keys in Base64:
+
+[source,properties]
+----
+quarkus.oidc-suite.user-cache-encryption-keys=${USER_CACHE_KEY}
+----
+
+Generate one with `openssl rand -base64 32`. The value is encrypted with AES-256-GCM, and the entry's own key goes in as associated data, so an entry copied to another key does not decrypt. The first key encrypts and all keys decrypt: to rotate, put the new one first and drop the old one after `user-cache-ttl`. An entry that does not decrypt is just a cache miss. Without keys, and with a shared store, the suite warns at startup that it stores users in clear text.
+
+== Redis
+
+The `quarkus-oidc-suite-redis` extension already brings the implementation, on top of `quarkus-redis-client`:
+
+[source,xml]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-redis</artifactId>
+</dependency>
+----
+
+[source,properties]
+----
+quarkus.redis.hosts=redis://redis:6379
+----
+
+That's it: the user cache, the rate limit and the revocations now live in Redis, and every instance sees them. Expiry is Redis's own. A counter that lost its expiry (the instance died between the `INCR` and the `PEXPIRE`) gets one on next use, so a client is never counted forever.
+
+It uses the default `quarkus-redis-client` client. If you need another store (Infinispan, a database), implement `OidcSuiteStore` as described above; the interface has only four methods.
+
+== What happens when the store fails
+
+A Redis outage should not take login down, so each use decides for itself:
+
+[cols="1,3"]
+|===
+| Use | When the operation fails
+
+| User cache
+| Counts as an empty cache: the user is rebuilt, and the warning goes to the log.
+
+| Rate limit
+| The request goes through, and the warning goes to the log.
+
+| Token revocation
+| The token is refused with `401`. Accepting it could let a revoked token through.
+|===
+
+== Memory
+
+The default store keeps up to `quarkus.oidc-suite.store.max-entries` entries (default 50,000). When it fills up, it drops expired ones first and then the least recently used. In a store of your own, expiry is up to it.
+
+== Requiring the shared store
+
+With `app-jwt` and the in-memory store, the suite logs a warning at startup in production: revocations are lost on restart and are not seen across instances. To make that an error, set:
+
+[source,properties]
+----
+quarkus.oidc-suite.store.require-shared=true
+----
+
+Without a declared `OidcSuiteStore` bean, the application does not start. We recommend turning it on in production with more than one instance, or wherever a revoked token must stay revoked after a restart.

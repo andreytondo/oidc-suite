@@ -30,6 +30,24 @@ include::./_includes/attributes.adoc[]
 | Um provedor falso aparece em produção
 | Os Dev Services só atuam em `dev` e `test`, e só para provedores sem `client-id` e `auth-server-url`.
 
+| `401` com um token `app-jwt` que parecia válido
+| O token foi revogado (`POST /auth/logout`, ou o provedor chamou o `backchannel-logout`), expirou, ou foi assinado por uma chave que não está mais em `verification-key-locations`. Com o armazenamento em memória e várias instâncias, a revogação vale só para a instância que a recebeu.
+
+| `429` em `/auth/<provedor>/token` ou `/refresh`
+| O limite de requisições por endereço foi atingido (`Retry-After` diz quando tentar de novo). Atrás de um proxy, ative `quarkus.http.proxy.proxy-address-forwarding`, senão todos os clientes parecem ter o mesmo endereço e dividem o limite.
+
+| O provedor chama o `backchannel-logout` e recebe `400`
+| O `logout_token` foi recusado: assinatura, emissor ou audiência errados, sem o evento de logout, com `nonce`, sem `sub` ou já usado. O motivo vai ao log da suíte em nível `debug`.
+
+| A aplicação não sobe e cita `store.require-shared`
+| A opção está ligada e nenhum bean `OidcSuiteStore` foi declarado. Adicione `quarkus-oidc-suite-redis` ou um bean seu, ou desligue a opção.
+
+| A aplicação não sobe e cita `user-cache-encryption-keys`
+| Uma chave não está em Base64 ou não tem 32 bytes. Gere com `openssl rand -base64 32`.
+
+| Os usuários somem do cache depois de uma troca de chave de cifra
+| É o esperado se a chave antiga saiu da lista: as entradas que não decifram viram _cache miss_ e o usuário é montado de novo. Para uma troca sem perda, ponha a nova chave na frente e mantenha a antiga até passar o `user-cache-ttl`.
+
 | O provedor escolhido não é o esperado
 | Confira a ordem de seleção (caminho, sessão, `iss` do Bearer, `default-provider`) em xref:index.adoc[Início].
 |===

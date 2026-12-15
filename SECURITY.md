@@ -1,5 +1,7 @@
 # Política de segurança
 
+*English below / em inglês mais abaixo.*
+
 ## Versões suportadas
 
 Recebe correções de segurança apenas a última versão publicada. Enquanto a versão principal for `0`, não há suporte a versões anteriores.
@@ -24,3 +26,32 @@ O que a suíte defende, contra quem e com que prova (ou sem ela) está em [THREA
 ## Configuração segura
 
 As garantias da suíte e o que fica a cargo da aplicação estão descritos na página [Segurança](core/docs/modules/ROOT/pages/seguranca.adoc) da documentação.
+
+---
+
+# Security policy
+
+## Supported versions
+
+Only the latest published version receives security fixes.
+
+## How to report a vulnerability
+
+**Do not open a public issue.** Use GitHub's private reporting:
+<https://github.com/andreytondo/oidc-suite/security/advisories/new>
+
+Include, if possible, the affected version, the steps to reproduce and the impact you see. You will get an answer within 7 days, and the fix and disclosure are agreed with whoever reported it.
+
+## Scope
+
+Vulnerabilities in this repository's code: provider routing, token and audience validation, redirects, the `code` exchange, issuance, revocation and rotation of the `app-jwt` (including the JWKS), provider-initiated logout (`backchannel-logout`), the shared store (`OidcSuiteStore`, Redis module) and the Dev Services fake provider. Flaws in `quarkus-oidc`, Quarkus or the identity providers should be reported to their respective projects.
+
+The fake provider (`quarkus-oidc-suite-mock`) exists only for development and tests and must never be exposed in production.
+
+## Threat model
+
+What the suite defends against, and with what proof (or without it), is in [THREAT_MODEL.en.md](THREAT_MODEL.en.md).
+
+## Secure configuration
+
+The suite's guarantees and what is left to the application are described on the [Security](core/docs/modules/en/pages/security.adoc) page of the documentation.

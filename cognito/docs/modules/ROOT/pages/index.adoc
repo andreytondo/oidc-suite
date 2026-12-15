@@ -2,6 +2,8 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 Esta extensão adiciona o login com um _user pool_ do Amazon Cognito à xref:quarkus-oidc-suite-core::index.adoc[OIDC Suite]: a URL do provedor sai da região e do pool, os grupos viram roles e os atributos personalizados viram atributos do usuário.
 
 == Instalação
@@ -45,3 +47,8 @@ O Cognito não anuncia um `end_session_endpoint` no documento de descoberta (o l
 == Desenvolvimento
 
 Sem credenciais, em `dev` e `test`, um Cognito falso entra no lugar, com `cognito:groups` e um atributo `custom:tenant`.
+
+[[extension-configuration-reference]]
+== Referência de configuração
+
+include::_includes/quarkus-oidc-suite-cognito.adoc[leveloffset=+1, opts=optional]

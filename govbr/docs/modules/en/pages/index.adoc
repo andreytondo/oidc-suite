@@ -1,0 +1,104 @@
+= Login with gov.br
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+This extension adds gov.br login (Login Único, Brazil's federal single sign-on) to the xref:quarkus-oidc-suite-core:en:index.adoc[OIDC Suite]. The citizen is identified by the CPF (the Brazilian taxpayer number), and the suite brings the account level, the seals, the photo and the linked companies.
+
+== Installation
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-govbr</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuration
+
+The credentials are those of your application at Login Único. Settings common to all providers live under `quarkus.oidc-suite.providers.govbr`; gov.br's options, under `quarkus.oidc-suite.govbr`.
+
+[source,properties]
+----
+quarkus.oidc-suite.providers.govbr.client-id=${GOVBR_CLIENT_ID}
+quarkus.oidc-suite.providers.govbr.client-secret=${GOVBR_CLIENT_SECRET}
+quarkus.oidc-suite.govbr.environment=production
+----
+
+`environment` is `staging` (default, for the test environment) or `production`. The server URL only needs to be set in `providers.govbr.auth-server-url` to point to another address.
+
+Register at Login Único the return URI `<your-application>/auth/govbr/callback` and the logout one.
+
+The default scopes are `openid email profile govbr_confiabilidades govbr_confiabilidades_idtoken`. With `quarkus.oidc-suite.govbr.companies.enabled=true`, `govbr_empresa` is added as well.
+
+== The user
+
+[cols="1,3"]
+|===
+| Field | Content
+
+| `subject` and `attributes.cpf` | The CPF, digits only.
+| `attributes.level` | `bronze`, `silver` or `gold`.
+| `attributes.seals` | Identifiers of the reliability seals.
+| `attributes.amr` | Authentication methods used.
+| `attributes.social_name`, `attributes.phone_number` | When the citizen has them.
+|===
+
+The level and seals come in the ID token (`reliability_info`), so there is no extra call to gov.br at login.
+
+== Account level
+
+The level becomes hierarchical roles: a gold account has `govbr:nivel:ouro`, `govbr:nivel:prata` and `govbr:nivel:bronze`. Just use `@RolesAllowed`:
+
+[source,java]
+----
+@GET
+@Path("/vault")
+@RolesAllowed("govbr:nivel:prata")
+public String vault() { ... }
+----
+
+To refuse accounts below a level already at login:
+
+[source,properties]
+----
+quarkus.oidc-suite.govbr.minimum-level=silver
+----
+
+== Photo and companies
+
+`GovBrApi` queries the gov.br services with the citizen's access token:
+
+[source,java]
+----
+@Inject GovBrApi govBr;
+@Inject SecurityIdentity identity;
+
+Uni<byte[]> photo = govBr.photo(identity);
+Uni<List<GovBrCompany>> companies = govBr.companies(identity);   // requires companies.enabled=true
+----
+
+IMPORTANT: the access token exists only for those who signed in through the `quarkus-oidc` session. In the `POST /auth/govbr/token` flow and with `credential.mode=app-jwt` these queries are not available.
+
+== Short session
+
+The gov.br ID token lasts 60 seconds and Login Único does not provide a refresh token. gov.br's own documentation recommends that the application keep a session of its own. For that, use `quarkus.oidc-suite.credential.mode=app-jwt` in SPAs.
+
+== Development
+
+Without a `client-id`, in `dev` and `test` mode, the extension uses a fake gov.br with the users "Maria Ouro" (CPF 12345678909, gold level, one company) and "João Bronze" (CPF 52998224725, bronze level).
+
+== Troubleshooting
+
+* *Login refused by level:* `minimum-level` is above the account's level. Citizens raise their account in the gov.br app itself.
+* *Level or seals missing:* the `govbr_confiabilidades_idtoken` scope must be enabled for your application at Login Único.
+* *Photo and companies unavailable:* they only work in the `quarkus-oidc` session, not with `app-jwt` or at `POST /auth/govbr/token`.
+* *Staging:* `environment=staging` (default) points to the test environment; use `production` only with production credentials.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-govbr.adoc[leveloffset=+1, opts=optional]

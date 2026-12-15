@@ -2,7 +2,7 @@
 
 Este documento lista o que a suíte defende, contra quem e com que prova. Cada ameaça aponta para o teste que a cobre. Quando não há teste, está escrito: **sem teste automatizado**. Ele não substitui uma auditoria independente. Foi escrito por quem mantém o código, com os mesmos pontos cegos de quem o escreveu.
 
-Veja também a página [Segurança](core/docs/modules/ROOT/pages/seguranca.adoc), que descreve o que a suíte garante e o que fica com a aplicação, e a [política de segurança](SECURITY.md).
+Veja também a página [Segurança](core/docs/modules/ROOT/pages/seguranca.adoc) (em inglês: [Security](core/docs/modules/en/pages/security.adoc)), que descreve o que a suíte garante e o que fica com a aplicação, e a [política de segurança](SECURITY.md).
 
 ## Ativos
 
@@ -83,7 +83,7 @@ Fora do escopo: o `quarkus-oidc`, o Quarkus, a JVM, o provedor e o sistema opera
 | T25 | Conta de convidado ou pessoal tratada como da organização | `account_type` e `tid` conferidos; `#EXT#` não vira e-mail | Testes do módulo Entra (`AccountTypesTest`, `TenantKindTest`) |
 | T26 | Vazamento de detalhes internos em erros | Respostas `application/problem+json` genéricas | Cobertura parcial nos testes de endpoint. **Sem teste que varre todas as respostas de erro** |
 | T27 | Dado pessoal em métricas e no health | Tags só com o id do provedor e um resultado curto | `MetricsTest` confere as métricas; que **nenhuma** tag carregue dado pessoal não é testado, só garantido pelo código |
-| T28 | Dependências vulneráveis ou adulteradas | Dependabot diário (Maven e Actions); CodeQL (pela configuração padrão do GitHub no repositório), varredura de CVE nas dependências (OWASP `dependency-check`, falha a partir de CVSS 7) e SBOM CycloneDX por _build_, anexado a cada release (`.github/workflows/security.yml`) | Os workflows. O SBOM rodou no CI; o **`dependency-check` ainda não rodou** (só na `main`, semanalmente e sob demanda) |
+| T28 | Dependências vulneráveis ou adulteradas | Dependabot diário (Maven e Actions); CodeQL (pela configuração padrão do GitHub no repositório), varredura de CVE nas dependências (OWASP `dependency-check`, falha a partir de CVSS 7) e SBOM CycloneDX por _build_, anexado a cada release (`.github/workflows/security.yml`) | Os workflows. O SBOM e o `dependency-check` rodaram no CI em 2026-12-14: nenhum artefato de _runtime_ tinha CVE com CVSS 7 ou mais. A varredura cobre só os artefatos de _runtime_; Testcontainers e o cliente administrativo do Keycloak (só de teste e de _build_) tinham CVEs e ficaram de fora de propósito. O scan roda na `main`, semanalmente, sob demanda e em PRs que alteram um `pom.xml` |
 
 ## O que este modelo não cobre
 

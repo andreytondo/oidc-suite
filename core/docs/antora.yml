@@ -3,3 +3,4 @@ title: OIDC Suite
 version: dev
 nav:
   - modules/ROOT/nav.adoc
+  - modules/en/nav.adoc

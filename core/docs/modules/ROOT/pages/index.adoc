@@ -2,14 +2,29 @@
 
 include::./_includes/attributes.adoc[]
 
+_English version: xref:en:index.adoc[English]._
+
 A OIDC Suite padroniza o login com provedores OpenID Connect em aplicações Quarkus. Ela é construída sobre o `quarkus-oidc`: cada provedor vira um _tenant_ já configurado, e a extensão acrescenta o que normalmente se reescreve a cada projeto, como rotas de login prontas, um modelo de usuário único, eventos e pontos de extensão.
 
 Este módulo é o núcleo. Os provedores vêm em extensões à parte, que você adiciona conforme a necessidade:
 
 * xref:quarkus-oidc-suite-google::index.adoc[Google]
 * xref:quarkus-oidc-suite-govbr::index.adoc[gov.br]
+* xref:quarkus-oidc-suite-keycloak::index.adoc[Keycloak]
+* xref:quarkus-oidc-suite-entra::index.adoc[Microsoft Entra ID]
+* xref:quarkus-oidc-suite-okta::index.adoc[Okta]
+* xref:quarkus-oidc-suite-auth0::index.adoc[Auth0]
+* xref:quarkus-oidc-suite-cognito::index.adoc[Amazon Cognito]
 
 Qualquer outro provedor OpenID Connect funciona só com configuração, sem extensão dedicada.
+
+Há também extensões de apoio:
+
+* `quarkus-oidc-suite-redis`: o estado compartilhado (cache, limite de requisições, revogações) no Redis. Veja xref:estado-compartilhado.adoc[Estado compartilhado].
+* `quarkus-oidc-suite-observability`: métricas Micrometer e a saúde dos provedores. Veja xref:observabilidade.adoc[Observabilidade].
+* `quarkus-oidc-suite-mock`: um provedor OpenID Connect falso para desenvolvimento e testes. Veja xref:desenvolvimento.adoc[Desenvolvimento e testes].
+
+NOTE: Antes de ir para produção, leia xref:seguranca.adoc[Segurança], em especial a seção sobre estado compartilhado: com mais de uma instância e `app-jwt`, o armazenamento padrão (memória) não basta.
 
 == Instalação
 
@@ -22,6 +37,18 @@ Adicione o núcleo (os provedores o trazem como dependência) ao `pom.xml`:
     <artifactId>quarkus-oidc-suite-core</artifactId>
     <version>{project-version}</version>
 </dependency>
+----
+
+Os artefatos são publicados no GitHub Packages, que exige autenticação mesmo para pacotes públicos: crie um _personal access token_ com o escopo `read:packages`, declare-o no `~/.m2/settings.xml` com o `id` `github` e adicione o repositório ao `pom.xml`:
+
+[source,xml]
+----
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/andreytondo/oidc-suite</url>
+  </repository>
+</repositories>
 ----
 
 Para manter as versões alinhadas, importe o BOM `quarkus-oidc-suite-bom`.
@@ -87,7 +114,7 @@ As configurações ficam em três lugares. O que é comum a todos os provedores 
 |===
 | Opção | Prefixo | Documentada em
 
-| `root-path`, `default-provider`, redirecionamentos, `user-cache-ttl`, `credential.*`, `endpoints.*`
+| `root-path`, `default-provider`, redirecionamentos, `user-cache-ttl`, `user-cache-encryption-keys`, `store.*`, `credential.*`, `endpoints.*`
 | `quarkus.oidc-suite.*`
 | xref:index.adoc#extension-configuration-reference[Core]
 
@@ -107,6 +134,8 @@ As configurações ficam em três lugares. O que é comum a todos os provedores 
 | `quarkus.oidc-suite.govbr.*`
 | xref:quarkus-oidc-suite-govbr::index.adoc#extension-configuration-reference[gov.br]
 |===
+
+Os demais provedores seguem o mesmo padrão: `quarkus.oidc-suite.keycloak.*` (`url`, `realm`), `quarkus.oidc-suite.entra.*` (`tenant`, `allowed-tenants`, `offline-access`, `graph.*`), `quarkus.oidc-suite.okta.*` (`domain`, `authorization-server`, `groups-scope`, `offline-access`), `quarkus.oidc-suite.auth0.*` (`domain`, `api-audience`, `roles-claim`, `offline-access`) e `quarkus.oidc-suite.cognito.*` (`region`, `user-pool-id`). Cada um está na página da respectiva extensão.
 
 Por exemplo, para o gov.br o `client-id` é `quarkus.oidc-suite.providers.govbr.client-id`, e o nível mínimo é `quarkus.oidc-suite.govbr.minimum-level`.
 

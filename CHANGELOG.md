@@ -2,15 +2,21 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui.
 
-O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Enquanto a versão principal for `0`, a API pode mudar entre versões menores.
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
+
+## [1.0.0] - 2026-12-14
+
+Primeira versão publicada. A `0.1.0` abaixo nunca foi lançada, e o seu conteúdo está incluído aqui.
 
 ### Segurança
 - O limite de requisições passa a usar janela deslizante: não é mais possível gastar o limite no fim de uma janela e de novo no começo da seguinte.
 - Tokens Bearer emitidos pelo provedor para outro client eram aceitos. O tenant agora exige o `client-id` no `aud` (ou `providers.<id>.audience`).
 
 ### Adicionado
+- Documentação em inglês (módulo `en` de cada componente do site, `README.en.md` e `THREAT_MODEL.en.md`), e as páginas dos provedores passam a incluir a referência de configuração.
+- O motivo da recusa de um `logout_token` vai ao log em nível `debug`.
 - CI de segurança: varredura de dependências (OWASP `dependency-check`) e SBOM CycloneDX, que também vai anexado a cada release.
 - `store.require-shared`: com a opção ligada, a aplicação não inicia se o estado ficaria na memória da instância.
 - `THREAT_MODEL.md` e testes de ataques a JWT (`alg=none`, confusão de algoritmo, `kid` forjado, claims editados, corpo grande) no `app-jwt`, no `/token` e no `backchannel-logout`. Nenhum dos testes encontrou falha.
@@ -42,7 +48,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O endpoint de token descoberto é renovado após `exchange.discovery-ttl`, e falhas do provedor respondem `502`.
 - O provedor falso do gov.br não emite _refresh token_, como o serviço real.
 
-## [0.1.0] - Primeira versão
+## [0.1.0] - Primeira versão (nunca publicada)
 
 ### Adicionado
 - Extensões `quarkus-oidc-suite-core`, `-google` e `-govbr` sobre o `quarkus-oidc`, com um tenant por provedor.
@@ -54,5 +60,5 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Dev Services com provedor falso, card no Dev UI e aplicação de demonstração.
 - Documentação em português (Antora).
 
-[Não lançado]: https://github.com/andreytondo/oidc-suite/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/andreytondo/oidc-suite/releases/tag/v0.1.0
+[Não lançado]: https://github.com/andreytondo/oidc-suite/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/andreytondo/oidc-suite/releases/tag/v1.0.0

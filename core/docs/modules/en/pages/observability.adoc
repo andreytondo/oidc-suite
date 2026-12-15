@@ -1,0 +1,40 @@
+= Observability
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+The `quarkus-oidc-suite-observability` extension publishes Micrometer metrics and provider health. Each half activates only if the application already has the matching extension (`quarkus-micrometer`, `quarkus-smallrye-health`).
+
+[source,xml]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-observability</artifactId>
+</dependency>
+----
+
+== Metrics
+
+Tags are always the provider id and a short outcome, never free text, so the number of series stays small.
+
+[cols="2,3,3"]
+|===
+|Metric |Tags |What it counts
+
+|`oidc.suite.login` |`provider`, `outcome=success\|failure` |Completed and refused logins
+|`oidc.suite.logout` |`provider` |Logouts, including provider-initiated ones
+|`oidc.suite.token.refresh` |`provider` |Token renewals
+|`oidc.suite.token.requests` |`provider`, `outcome=success\|rejected\|unavailable` |Calls to the `token` and `refresh` endpoints
+|`oidc.suite.user.cache` |`result=hit\|miss` |User cache lookups
+|`oidc.suite.rate.limited` |-- |Requests turned away by the rate limit
+|`oidc.suite.provider.calls` |`provider`, `operation`, `outcome` |Timer of the calls to the provider (discovery, JWKS, token, refresh)
+|===
+
+== Provider health
+
+`GET /q/health/group/oidc-suite` answers 200 if all providers answer their discovery request, and 503 if any does not. The result is cached for `quarkus.oidc-suite.observability.health-cache-ttl` (default 30 s), so a frequent probe does not turn into load on the provider.
+
+The group is deliberately **not** part of `/q/health/ready`: with the provider down, new logins fail, but sessions and `app-jwt` tokens keep working. Taking the whole application out of rotation would turn a partial outage into a total one. Use the group for alerts, not for readiness.
+
+== Your own metrics
+
+For another metrics system, implement `OidcSuiteObserver` (every method has an empty default implementation) and expose it as a bean. The `LoginSucceeded`, `LoginFailed`, `LoggedOut` and `TokensRefreshed` events remain available through CDI.

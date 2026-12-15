@@ -188,6 +188,7 @@ public class OidcSuiteRoutes {
         backChannelLogout.handle(provider, token).subscribe().with(ignored -> context.response().setStatusCode(200)
                 .putHeader(HttpHeaders.CACHE_CONTROL, "no-store").end(), failure -> {
                     if (failure instanceof BackChannelLogout.InvalidLogoutTokenException) {
+                        LOG.debugf("Refused a logout token for %s: %s", provider.id(), failure.getMessage());
                         Problems.send(context, 400, "Invalid logout token");
                     } else if (failure instanceof CodeExchange.ExchangeFailedException) {
                         Problems.send(context, 502, "The identity provider is unavailable");

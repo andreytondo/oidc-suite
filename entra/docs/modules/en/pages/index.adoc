@@ -1,0 +1,99 @@
+= Login with Microsoft Entra ID
+
+include::ROOT:page$_includes/attributes.adoc[]
+
+_Portuguese version: xref:ROOT:index.adoc[Português]._
+
+This extension adds Microsoft Entra ID (formerly Azure AD) login to the xref:quarkus-oidc-suite-core:en:index.adoc[OIDC Suite], for single-tenant and multi-tenant applications.
+
+== Installation
+
+[source,xml,subs=attributes+]
+----
+<dependency>
+    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <artifactId>quarkus-oidc-suite-entra</artifactId>
+    <version>{project-version}</version>
+</dependency>
+----
+
+== Configuration
+
+Register the application in Entra ID, add `<your-application>/auth/entra/callback` as a redirect URI (platform _Web_) and create a client secret.
+
+[source,properties]
+----
+quarkus.oidc-suite.entra.tenant=<your-tenant-id>
+quarkus.oidc-suite.providers.entra.client-id=${ENTRA_CLIENT_ID}
+quarkus.oidc-suite.providers.entra.client-secret=${ENTRA_CLIENT_SECRET}
+----
+
+`tenant` accepts a tenant id or domain, or `organizations`, `consumers` and `common` (the default) for multi-tenant applications.
+
+== Who can sign in
+
+Entra puts the tenant in the token's issuer (`https://login.microsoftonline.com/<tid>/v2.0`), so a fixed issuer does not serve a multi-tenant application. The extension checks the issuer against the `tid` claim and against the allowed tenants:
+
+* With `tenant` equal to an id, only that tenant gets in.
+* With `organizations`, `consumers` or `common`, any tenant gets in, unless you restrict it:
+
+[source,properties]
+----
+quarkus.oidc-suite.entra.allowed-tenants=11111111-1111-1111-1111-111111111111,22222222-2222-2222-2222-222222222222
+----
+
+Tokens from a tenant outside the list are refused (401), including as Bearer.
+
+== The user
+
+* `OidcSuiteUser.roles()` receives the app roles from the `roles` claim and, if Entra emits them, the ids in `groups`.
+* `attributes` carries `tid`, `oid`, `preferred_username`, `groups` and `account_type`.
+* The v2 ID token often lacks `email`; in that case `preferred_username` is used when it looks like an address, and `emailVerified` stays `false`.
+
+=== Account types
+
+`account_type` says where the account comes from:
+
+[cols="1,3"]
+|===
+| Value | When
+
+| `organizational`
+| An account of the directory that issued the token.
+
+| `personal`
+| A personal Microsoft account (Outlook, Xbox), which always comes from tenant `9188040d-6c67-4c5b-b112-36a304b66dad`.
+
+| `guest`
+| A guest: the account lives in another directory, so the `idp` claim differs from the issuer. Its `preferred_username` (`user_domain#EXT#@your-tenant...`) is not an e-mail address and is not used as one; the e-mail comes from the `email` claim.
+|===
+
+`tenant=consumers` accepts only personal accounts, and `tenant=organizations` only work or school accounts. With `common`, both get in. The rule also applies to Bearer tokens.
+
+=== Many groups (group overage)
+
+A user in more than 200 groups has a token without `groups`: Entra only points out that they are in Graph. The extension fetches the list with the login's own access token (`POST /v1.0/me/getMemberObjects`) and puts it in `groups` and in `roles()`. For that, login also requests the `User.Read` scope, which the user accepts along with the login.
+
+* This works only in flows where the application has the user's access token: server-side login and the `code` exchange at `POST /auth/entra/token`. An ID token sent alone, or a Bearer that is not a Graph token, does not allow the query.
+* When the query is not possible or fails, the user gets in *without* those groups and receives `attributes.groups_overage=true`, so the application can decide. Failing toward less access is the safe side.
+* `quarkus.oidc-suite.entra.graph.resolve-group-overage=false` turns off the query and the scope; `graph.url` changes the address (national clouds) and `graph.timeout` bounds the wait.
+
+== Refresh token
+
+Entra only issues a refresh token with the `offline_access` scope:
+
+[source,properties]
+----
+quarkus.oidc-suite.entra.offline-access=true
+----
+
+With that, `POST /auth/entra/refresh` works (see xref:quarkus-oidc-suite-core:en:flows.adoc[Login flows]).
+
+== Development
+
+Without credentials, in `dev` and `test`, a fake Entra takes its place, with users from two different tenants.
+
+[[extension-configuration-reference]]
+== Configuration reference
+
+include::ROOT:page$_includes/quarkus-oidc-suite-entra.adoc[leveloffset=+1, opts=optional]
