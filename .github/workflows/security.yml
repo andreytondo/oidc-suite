@@ -85,7 +85,7 @@ jobs:
 
       - name: Keep the reports
         if: always() && steps.poms.outputs.scan == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dependency-check-report
           path: '**/target/dependency-check-report.*'
@@ -109,7 +109,7 @@ jobs:
           -DoutputFormat=json -DoutputName=bom -DincludeTestScope=false
 
       - name: Keep the SBOM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: target/bom.json
