@@ -11,7 +11,7 @@ Esta extensão adiciona o login com o Microsoft Entra ID (antigo Azure AD) à xr
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-entra</artifactId>
     <version>{project-version}</version>
 </dependency>

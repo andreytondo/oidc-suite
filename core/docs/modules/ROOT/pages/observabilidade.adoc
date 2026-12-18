@@ -5,7 +5,7 @@ A extensão `quarkus-oidc-suite-observability` publica métricas Micrometer e a 
 [source,xml]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-observability</artifactId>
 </dependency>
 ----

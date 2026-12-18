@@ -11,7 +11,7 @@ Esta extensão adiciona o login com um _realm_ do Keycloak à xref:quarkus-oidc-
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-keycloak</artifactId>
     <version>{project-version}</version>
 </dependency>

@@ -33,7 +33,7 @@ Adicione o núcleo (os provedores o trazem como dependência) ao `pom.xml`:
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-core</artifactId>
     <version>{project-version}</version>
 </dependency>

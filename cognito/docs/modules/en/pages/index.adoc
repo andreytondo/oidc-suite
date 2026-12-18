@@ -11,7 +11,7 @@ This extension adds login with an Amazon Cognito user pool to the xref:quarkus-o
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-cognito</artifactId>
     <version>{project-version}</version>
 </dependency>
