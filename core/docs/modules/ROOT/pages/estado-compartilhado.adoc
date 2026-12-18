@@ -38,7 +38,7 @@ A extensão `quarkus-oidc-suite-redis` já traz a implementação, sobre o `quar
 [source,xml]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-redis</artifactId>
 </dependency>
 ----

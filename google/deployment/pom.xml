@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.github.andreytondo.oidcsuite</groupId>
+        <groupId>io.github.andreytondo.oidcsuite</groupId>
         <artifactId>quarkus-oidc-suite-google-parent</artifactId>
         <version>999-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
@@ -13,7 +13,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.github.andreytondo.oidcsuite</groupId>
+            <groupId>io.github.andreytondo.oidcsuite</groupId>
             <artifactId>quarkus-oidc-suite-core-deployment</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -22,7 +22,7 @@
             <artifactId>quarkus-arc-deployment</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.github.andreytondo.oidcsuite</groupId>
+            <groupId>io.github.andreytondo.oidcsuite</groupId>
             <artifactId>quarkus-oidc-suite-google</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -37,7 +37,7 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.github.andreytondo.oidcsuite</groupId>
+            <groupId>io.github.andreytondo.oidcsuite</groupId>
             <artifactId>quarkus-oidc-suite-core-deployment</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>

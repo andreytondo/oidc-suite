@@ -11,7 +11,7 @@ Esta extensão adiciona o login com o Auth0 à xref:quarkus-oidc-suite-core::ind
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-auth0</artifactId>
     <version>{project-version}</version>
 </dependency>

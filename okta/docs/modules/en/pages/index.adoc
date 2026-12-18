@@ -11,7 +11,7 @@ This extension adds Okta login to the xref:quarkus-oidc-suite-core:en:index.adoc
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-okta</artifactId>
     <version>{project-version}</version>
 </dependency>

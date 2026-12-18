@@ -43,6 +43,7 @@ Primeira versão publicada. A `0.1.0` abaixo nunca foi lançada, e o seu conteú
 - `dev-services.token-lifetime` para simular tokens de vida curta.
 
 ### Alterado
+- O `groupId` passa a ser `io.github.andreytondo.oidcsuite` (era `com.github.andreytondo.oidcsuite`), o namespace aceito pelo Maven Central. Os pacotes Java não mudam.
 - O cache de usuários, o limite de requisições e as revogações usam o `OidcSuiteStore`. Uma falha do armazenamento não impede o login: o cache vira um _miss_ e o limite deixa a requisição passar, mas a checagem de revogação recusa o token.
 - O armazenamento em memória descarta primeiro as entradas expiradas e depois a menos usada, em vez de esvaziar tudo.
 - O endpoint de token descoberto é renovado após `exchange.discovery-ttl`, e falhas do provedor respondem `502`.

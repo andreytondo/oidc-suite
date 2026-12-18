@@ -11,7 +11,7 @@ Esta extensão adiciona o login com o Okta à xref:quarkus-oidc-suite-core::inde
 [source,xml,subs=attributes+]
 ----
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-okta</artifactId>
     <version>{project-version}</version>
 </dependency>

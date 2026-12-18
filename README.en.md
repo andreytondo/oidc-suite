@@ -22,7 +22,7 @@ Login with OpenID Connect providers for Quarkus applications, built on top of `q
 
 ```xml
 <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-govbr</artifactId>
     <version>${oidc-suite.version}</version>
 </dependency>
@@ -73,7 +73,7 @@ In the application's `pom.xml`, add the repository and the BOM, and then the ext
 <dependencyManagement>
   <dependencies>
     <dependency>
-      <groupId>com.github.andreytondo.oidcsuite</groupId>
+      <groupId>io.github.andreytondo.oidcsuite</groupId>
       <artifactId>quarkus-oidc-suite-bom</artifactId>
       <version>1.0.0</version>
       <type>pom</type>
@@ -84,7 +84,7 @@ In the application's `pom.xml`, add the repository and the BOM, and then the ext
 
 <dependencies>
   <dependency>
-    <groupId>com.github.andreytondo.oidcsuite</groupId>
+    <groupId>io.github.andreytondo.oidcsuite</groupId>
     <artifactId>quarkus-oidc-suite-google</artifactId>
   </dependency>
 </dependencies>
